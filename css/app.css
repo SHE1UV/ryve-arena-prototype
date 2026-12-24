@@ -387,3 +387,17 @@ body.shop .pod::before{left:32%;right:32%;bottom:23.6%;height:4.5%}
 /* широкие мониторы: вся страница шире */
 @media(min-width:1600px){:root{--max:1640px}.top>div,main,.foot{max-width:var(--max)}}
 @media(min-width:2200px){:root{--max:2040px}}
+/* события: предмет целиком внутри карточки, фон размыт и окрашен под него */
+.ev{height:216px;overflow:hidden;isolation:isolate;--c:#7B3BD6}.ev-snow{--c:#1F7BE0}.ev-cup{--c:#1E9A6B}
+.ev .bgi{z-index:-1}.ev .bgi img{filter:blur(9px) brightness(.62) saturate(1.15);scale:1.12}
+.ev .bgi::after{background:radial-gradient(58% 92% at 76% 52%,color-mix(in srgb,var(--c) 52%,#0000),#0000 100%),linear-gradient(90deg,#000000D9 8%,#00000066 50%,#0000 78%)}
+.ev .ob{right:4%;top:0;bottom:0;height:auto;width:42%;display:grid;place-items:center;filter:none}
+.ev .ob::before{content:"";position:absolute;left:12%;right:12%;bottom:14%;height:22px;background:radial-gradient(closest-side,#000c,#0000);border-radius:50%}
+.ev .ob img{position:relative;width:100%;height:150px;object-fit:contain;filter:drop-shadow(0 10px 14px #0008)}
+.ev-give .ob img{scale:1.04}.ev-cup .ob img{scale:1.08}
+.ev:hover .ob{translate:0 -4px}
+.ev .tx{left:22px;right:47%;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:8px}.ev h3{line-height:1.15;text-wrap:balance}.ev p{line-height:1.5}
+.evs{padding-top:0!important}
+@media(max-width:860px){.ev{height:180px}.ev .ob img{height:124px}.ev .tx{left:18px}.evs{margin-top:14px}}
+.evs{margin-top:0}.ev-snow .bgi img{filter:blur(9px) brightness(.5) sepia(1) hue-rotate(178deg) saturate(2.6)}
+.ev .ob::before{bottom:calc(50% - 82px)}.ev-give .ob::before{bottom:calc(50% - 72px)}@media(max-width:860px){.ev .ob::before{bottom:calc(50% - 70px)}.ev-give .ob::before{bottom:calc(50% - 60px)}}
