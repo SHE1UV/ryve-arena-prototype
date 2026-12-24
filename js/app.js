@@ -222,6 +222,7 @@ let pageKey='';
 function render(){const r=route();if(!PAGES[r[0]])r[0]='home';const sk=r[0]==='shop'&&r[1],bar=sk;document.body.classList.toggle('shop',!!bar);document.body.classList.toggle('inchat',r[0]==='chat');
   const k=sk?'shop/'+r[1]:r.join('/');if(k!==pageKey){$('#main').replaceChildren();pageKey=k}
   paint($('#top'),top_(r));paint($('#tabs'),tabs_(r));paint($('#foot'),foot_());paint($('#main'),PAGES[r[0]](r));document.title=TITLE[r[0]]+' | RYVE ARENA';
+  const th=$('.ths [aria-pressed=true]');if(th){const b=th.parentNode,x=th.offsetLeft-b.offsetLeft;if(x<b.scrollLeft||x+th.offsetWidth>b.scrollLeft+b.clientWidth)b.scrollLeft=x-(b.clientWidth-th.offsetWidth)/2}
   mountArena();const gg=$('.many .games');if(gg){const c=gg.children;gg.style.setProperty('--three',c[2].offsetLeft+c[2].offsetWidth-c[0].offsetLeft+'px')}const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;save()}
 function onRoute(){const r=route(),k=r[0]==='shop'&&r[1]?'shop/'+r[1]:r.join('/'),fresh=k!==pageKey;U.err={};if(fresh)U.q='';closeSheet();
   const go=()=>{render();if(fresh)scrollTo(0,0);const c=$('.cat[aria-pressed=true]');if(c&&c.parentNode.scrollWidth>c.parentNode.clientWidth)c.parentNode.scrollTo({left:c.offsetLeft-c.parentNode.clientWidth/2+c.clientWidth/2,behavior:fresh?'auto':'smooth'})};
