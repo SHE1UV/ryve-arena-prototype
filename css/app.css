@@ -313,4 +313,3 @@ label.f{display:block;color:var(--t2);margin-bottom:14px}label.f .inp{margin-top
 @media(max-width:600px){.pr h2{max-width:45vw}}
 @media(max-width:350px){.sbig .hero-ch img{right:-124px}}
 .two>.pane+.pane{margin-top:0}.steps.eq{grid-template-columns:repeat(4,1fr)}
-.fb{display:flex;gap:20px}@media(max-width:600px){.fb{gap:14px;flex:none}.foot{gap:12px}}
