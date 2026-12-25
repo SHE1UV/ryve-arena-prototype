@@ -172,7 +172,7 @@ const ctx=()=>{const r=route(),g=SHOP[r[1]]?r[1]:'pubg',G=SHOP[g],C=G.cats.find(
   return{g,G,C,k,m,fl,fi,l,n,it,v,build:!!C.build,key:`${k}/${it.id}${it.qv?'@'+v:''}`,price:it.qv?it.qv[v][1]:it.p}};
 /* товар на сцене: крупная картинка, если есть, и точная середина предмета */
 const hd=(img,alt)=>{const f=FIT[img]||[30,50,50];return`<img src="${IMG}${HD.has(img)?img.replace('shop/','shop/hd/'):img}" alt="${esc(alt)}" style="--ih:${f[0]/100};--cx:-${f[1]}%;--cm:-${f[2]}%" draggable="false">`};
-const scene=(st,key,img,alt,wide)=>`<div class="amb">${pic(`stage/${st||'base'}-pc.webp`)}${pic(`stage/${st||'base'}-pc.webp`)}</div><div class="sc">${pic(`stage/${st||'base'}-pc.webp`,'','bgp pc')}${pic(`stage/${st||'base'}-ph.webp`,'','bgp mob')}${st?'<div class="live3d" data-keep></div>':''}</div>${st?'':'<i class="tint"></i>'}<i class="pool"></i><div class="itm in-${U.dir}" data-key="${key}">${hd(img,alt)}</div>`;
+const scene=(st,key,img,alt,wide)=>`<div class="sc">${pic(`stage/${st||'base'}-pc.webp`,'','bgp pc')}${pic(`stage/${st||'base'}-ph.webp`,'','bgp mob')}${st?'<div class="live3d" data-keep></div>':''}</div>${st?'':'<i class="tint"></i>'}<i class="pool"></i><div class="itm in-${U.dir}" data-key="${key}">${hd(img,alt)}</div>`;
 function shopPage(){const c=ctx(),{G,C,l,n,it,k}=c,q=S.cart[c.key]||0,at=i=>l[(i+l.length)%l.length],many=G.cats.length>4;
   const found=U.q.trim()?G.cats.flatMap(x=>all(x).map(i=>({i,x}))).filter(({i,x})=>{const h=(i.n+' '+(i.full||'')+' '+(i.sub||'')+' '+x.n).toLowerCase().replace(/ /g,''),s=U.q.toLowerCase().replace(/\s/g,'');return h.includes(s)}).slice(0,8):null;
   const modes=C.modes?C.modes.map(m=>m[0]):0;
