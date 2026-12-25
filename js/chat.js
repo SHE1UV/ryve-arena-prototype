@@ -2,6 +2,7 @@
    Состояние S.cx и S.sent хранится в браузере, файлы лежат в IndexedDB. Ответы собеседников в прототипе разыграны. */
 const CH=(()=>{
 const SEED={
+ clan:[{by:'Лидер',t:'Клановая война в субботу в 20:00. Отметьтесь, кто играет',at:'13:10',day:-1,pin:1},{by:'Лидер',poll:{q:'Кто играет в субботу?',o:['Играю','В запас','Не могу'],n:[14,3,5]},at:'13:11',day:-1},{by:'Kite',t:'Наш сквад в деле, берём Erangel',at:'16:05',rx:{'🔥':7}},{by:'Лидер',t:'Топ клана за неделю: RYVE Wolves. Так держать!',at:'16:30',rx:{'👏':18,'❤️':6}}],
  team:[{by:'Mirra',t:'Разобрала вчерашний матч: теряем круг на ротациях, выходим поздно',at:'22:14',day:-1,rx:{'👍':2}},{by:'Osk',t:'Согласен. Давайте дальше выходить на второй зоне',at:'22:16',day:-1},
   {by:'Vektor',t:'В 19:00 разминка, потом кастомки. Все будут?',at:'17:05'},{by:'Mirra',t:'Буду к 19:10',at:'17:22',re:2},{by:'Osk',t:'Я на месте. Кто берёт снайперку?',at:'17:40',rx:{'🔥':1}},
   {by:'Mirra',poll:{q:'Во сколько играем завтра?',o:['18:00','19:30','21:00'],n:[1,1,0]},at:'17:48'},
@@ -12,11 +13,11 @@ const SEED={
  pubg:[{by:'Drax',t:'Кто пробовал новый режим?',at:'15:20'},{by:'Moss',t:'Вчера играли, весело',at:'15:22',rx:{'👍':3}},{by:'Moss',stk:'again',at:'15:23'}],
  dm:[{by:'Kite',t:'Привет! Видел, ты ищешь сквад. Сыграем вечером?',at:'16:40'}],
  'dm-Nova':[{by:'Nova',t:'Скинула раскиды на Mirage, посмотри до завтра',at:'14:05',day:-1},{own:1,t:'Спасибо, вечером разберу',at:'14:20',day:-1,rx:{'👍':1}}]};
-const REPLY={team:['Принято','Я за','Ок, буду в лобби','Поддерживаю. Микрофон проверю заранее'],cup:['Удачи!','Судья сейчас ответит','Увидимся в комнате'],lfg:['Напиши в личку','А какая роль нужна?','Могу сегодня'],pubg:['Согласен','Попробую вечером'],dm:['Отлично, тогда в 20:00?','Кину приглашение в лобби','Договорились','А какая у тебя роль?']};
+const REPLY={clan:['Принято, записал','Ждём в субботу','Отлично!'],team:['Принято','Я за','Ок, буду в лобби','Поддерживаю. Микрофон проверю заранее'],cup:['Удачи!','Судья сейчас ответит','Увидимся в комнате'],lfg:['Напиши в личку','А какая роль нужна?','Могу сегодня'],pubg:['Согласен','Попробую вечером'],dm:['Отлично, тогда в 20:00?','Кину приглашение в лобби','Договорились','А какая у тебя роль?']};
 const QUICK=['👍','❤️','🔥','😂','😮','😢','👏'];
 const EMO='😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 😘 😎 🤩 🥳 😏 😒 😔 😢 😭 😤 😡 🤯 😳 🥶 😱 🤔 🤫 🙄 😴 🤝 👍 👎 👏 🙏 💪 👌 ✌️ 🤞 👊 👋 🔥 ⭐ ⚡ 💥 💯 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🎮 🕹️ 🎯 🏆 🥇 🥈 🥉 🎁 🎉 🚀 🚗 ✈️ 🪂 🔫 💣 🛡️ ⚔️ 🗺️ ⏰ ✅ ❌ ❓ ❗ 🍗 ☕ 🍕'.split(' ');
 const STK=[['again','Ещё раз'],['carry','Затащу'],['lag','Лагает'],['laugh','Смешно'],['lobby','В лобби'],['nice','Красиво'],['oops','Упс'],['tilt','Тильт']];
-const ON=['Mirra','Vektor','Osk','Kite','Nova','Drax','Судья'];
+const ON=['Лидер','Mirra','Vektor','Osk','Kite','Nova','Drax','Судья'];
 const X=()=>{const x=S.cx||(S.cx={});for(const k of['pin','mute','top','rd','nw','rx','del','ed','dr','vt'])x[k]=x[k]||{};return x};
 const V={cid:'',re:'',ed:'',sep:'',bot:1,fresh:0,emo:'',find:null,q:'',fd:'all',ty:{},wt:{},fl:''};
 const URLS={};let R=null,au=null,auId='',rate=1,uid=0;
@@ -39,15 +40,16 @@ const msgs=c=>{const x=X(),seed=(SEED[c.id]||[]).map((m,i)=>Object.assign({},m,{
 const isMe=(m,c)=>!guest()&&(m.own&&(!c.team||!m.by||m.by===me())||c.team&&m.by===me());
 const unr=c=>{const x=X();return(x.rd[c.id]?0:c.un||0)+(x.nw[c.id]||0)};
 const total_=()=>guest()?0:chats().filter(c=>!X().mute[c.id]).reduce((s,c)=>s+unr(c),0);
-const kind=c=>c.dm?'dm':c.id==='news'?'news':'grp';
+const kind=c=>c.dm?'dm':c.team?'team':c.clan?'clan':'';
+const FE={dm:['Личных сообщений пока нет','<button class="b s" data-a="cnew">Написать игроку</button>'],team:['Ты пока не в команде','<a class="b s" href="#/teams">Найти команду</a>'],clan:['Ты пока не в клане','']};
 const brief=m=>m.stk?'Стикер':m.voc?'Голосовое сообщение':m.img?(m.t||'Фото'):m.poll?'Опрос: '+m.poll.q:m.t||'';
 const canW=c=>!guest()&&c.id!=='news'&&!(c.dm&&S.block[c.n]);
 const read_=m=>!m.ts||Date.now()-m.ts>1500;
 const lbl=d=>{const o=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(new Date().setHours(0,0,0,0)))/864e5);return o===0?'Сегодня':o===-1?'Вчера':d.getDate()+' '+MG[d.getMonth()]};
-const seen=c=>{if(V.ty[c.id])return`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`;if(c.dm)return S.block[c.n]?'Заблокирован':ON.includes(c.n)?'<span class="onl">в сети</span>':'недавно в сети';if(c.team){const r=roster();return pl(r.length,'участник','участника','участников')+', '+r.filter(m=>ON.includes(m[0])).length+' в сети'}return c.id==='news'?'Канал, 12 480 подписчиков':c.id==='cup'?'56 участников, 31 в сети':c.id==='lfg'?'1 204 участника, 86 в сети':'3 910 участников, 214 в сети'};
+const seen=c=>{if(V.ty[c.id])return`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`;if(c.dm)return S.block[c.n]?'Заблокирован':ON.includes(c.n)?'<span class="onl">в сети</span>':'недавно в сети';if(c.team){const r=roster();return pl(r.length,'участник','участника','участников')+', '+r.filter(m=>ON.includes(m[0])).length+' в сети'}return c.clan?'38 участников, 12 в сети':c.id==='news'?'Канал, 12 480 подписчиков':c.id==='cup'?'56 участников, 31 в сети':c.id==='lfg'?'1 204 участника, 86 в сети':'3 910 участников, 214 в сети'};
 
 /* ---- кусочки ---- */
-const ava=c=>`<span class="cav">${c.team?crest(MINE):c.id==='news'?`<span class="in nws">${ic('horn')}</span>`:c.id==='cup'?`<span class="in" style="background:#8A4B0F">${ic('cup')}</span>`:c.id==='lfg'?`<span class="in" style="background:#5B2BB5">${ic('team')}</span>`:c.id==='pubg'?`<span class="in" style="background:#0E6577">${ic('pad')}</span>`:ini(c.n,c.c)}${c.dm&&ON.includes(c.n)?'<i class="ond"></i>':''}</span>`;
+const ava=c=>`<span class="cav">${c.team?crest(MINE):c.clan?crest({c:['#F2B45A','#6B3E0A'],k:1}):c.id==='news'?`<span class="in nws">${ic('horn')}</span>`:c.id==='cup'?`<span class="in" style="background:#8A4B0F">${ic('cup')}</span>`:c.id==='lfg'?`<span class="in" style="background:#5B2BB5">${ic('team')}</span>`:c.id==='pubg'?`<span class="in" style="background:#0E6577">${ic('pad')}</span>`:ini(c.n,c.c)}${c.dm&&ON.includes(c.n)?'<i class="ond"></i>':''}</span>`;
 const mk=(s,q)=>{s=esc(s);if(!q)return s;const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.replace(new RegExp('('+e+')','gi'),'<mark>$1</mark>')};
 const fmt=(t,q)=>t.split(/(https?:\/\/[^\s]+|@[\p{L}\d_]+)/u).map((s,i)=>i%2?s[0]==='@'?`<b class="mn">${esc(s)}</b>`:`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:mk(s,q)).join('');
 const big=t=>t&&/^(\p{Extended_Pictographic}|\uFE0F|\u200d|\s){1,8}$/u.test(t);
@@ -57,13 +59,13 @@ const mmss=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function row(c,cur){const x=X(),l=msgs(c),m=l.at(-1),n=unr(c),d=x.dr[c.id],on=c.id===cur,mu=x.mute[c.id];
   const p=V.ty[c.id]?`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`:d&&!on?`<em>Черновик:</em> ${esc(d)}`:m?(isMe(m,c)?'Ты: ':c.dm||c.id==='news'?'':m.by+': ')+esc(brief(m)):'Начни разговор';
   return`<a class="ci" data-key="r-${esc(c.id)}" data-chat="${esc(c.id)}" href="#/chat/${esc(c.id)}"${on?' aria-current="page"':''}>${ava(c)}<div><b>${esc(c.n)}${mu?ic('mute'):''}</b><p>${p}</p></div><div class="ci-e"><time>${m&&isMe(m,c)?tick(m):''}${m?(m.day===-1?'вчера':m.at):''}</time>${n&&!on?`<u class="${mu?'mu':''}">${n}</u>`:x.top[c.id]||c.team&&x.top[c.id]===undefined?`<i class="pn">${ic('pin')}</i>`:''}</div></a>`}
-function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const F_=[['all','Все'],['dm','Личные'],['grp','Группы'],['news','Каналы']].filter(f=>f[0]==='all'||l.some(c=>kind(c)===f[0]));
+function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const F_=[['all','Все'],['dm','Личные'],['team','Команда'],['clan','Кланы']];
   const isTop=c=>x.top[c.id]===undefined?!!c.team:x.top[c.id],ord=c=>Math.max(0,...(S.sent[c.id]||[]).map(m=>m.ts||0));
   l=l.map((c,i)=>[c,i]).sort((a,b)=>isTop(b[0])-isTop(a[0])||ord(b[0])-ord(a[0])||a[1]-b[1]).map(a=>a[0]);
   let body;
   if(q){const a=l.filter(c=>c.n.toLowerCase().includes(q)),h=l.flatMap(c=>msgs(c).filter(m=>(m.t||'').toLowerCase().includes(q)).map(m=>[c,m])).reverse().slice(0,20);
     body=(a.length?a.map(c=>row(c,cur)).join(''):'')+(h.length?`<p class="cl-h">Сообщения</p>`+h.map(([c,m])=>`<button class="ci" data-a="cgo" data-v="${esc(c.id)}|${m.id}">${ava(c)}<div><b>${esc(c.n)}</b><p>${isMe(m,c)?'Ты':m.by}: ${mk(m.t,V.q.trim())}</p></div><div class="ci-e"><time>${m.at}</time></div></button>`).join(''):'')||'<p class="cl-0">Ничего не нашлось</p>'}
-  else body=l.filter(c=>V.fd==='all'||kind(c)===V.fd).map(c=>row(c,cur)).join('')+(V.fd==='all'?`<a class="ci" data-key="help" href="#/help"><span class="cav"><span class="in hlpi">${ic('help')}</span></span><div><b>Поддержка</b><p>Вопросы о заказах и турнирах</p></div>${unTk()?`<div class="ci-e"><u>${unTk()}</u></div>`:''}</a>`:'');
+  else body=(l.filter(c=>V.fd==='all'||kind(c)===V.fd).map(c=>row(c,cur)).join('')||`<div class="cl-0"><p>${guest()?'Войди, чтобы видеть свои чаты':FE[V.fd][0]}</p>${guest()?'<button class="b s" data-a="login">Войти</button>':FE[V.fd][1]}</div>`)+(V.fd==='all'?`<a class="ci" data-key="help" href="#/help"><span class="cav"><span class="in hlpi">${ic('help')}</span></span><div><b>Поддержка</b><p>Вопросы о заказах и турнирах</p></div>${unTk()?`<div class="ci-e"><u>${unTk()}</u></div>`:''}</a>`:'');
   return`<div class="clist"><div class="cl-t"><h1>Общение</h1><button class="ib" data-a="cnew" aria-label="Новое сообщение">${ic('pen')}</button></div><div class="cl-q">${ic('find')}<input class="inp" id="cq" type="search" placeholder="Поиск" aria-label="Поиск по чатам и сообщениям" autocomplete="off" value="${esc(V.q)}"></div>
   <div class="cfd" role="group" aria-label="Папки">${F_.map(([k,n])=>{const u=l.filter(c=>(k==='all'||kind(c)===k)&&unr(c)&&!x.mute[c.id]).length;return`<button data-a="cfd" data-v="${k}" aria-pressed="${V.fd===k}">${n}${u?`<small>${u}</small>`:''}</button>`}).join('')}</div><div class="cl-b">${body}</div></div>`}
 
@@ -115,7 +117,7 @@ const find_=id=>{const c=chat(V.cid);return c&&msgs(c).find(m=>m.id===id)};
 
 /* ---- отправка и ответ собеседника ---- */
 function push(cid,o){const m=Object.assign({id:'s'+Date.now().toString(36)+uid++,by:me(),own:1,at:hm(),ts:Date.now()},o);(S.sent[cid]=S.sent[cid]||[]).push(m);X().top;V.sep='';if(cid===V.cid)V.bot=1;render();setTimeout(()=>{if(V.cid===cid)render()},1600);answer(cid);return m}
-function answer(cid){const c=chat(cid);if(!c||V.wt[cid]||cid==='news')return;const L=REPLY[cid]||REPLY.dm,by=c.dm?c.n:c.team?roster().map(m=>m[0]).filter(n=>n!==me())[0]:cid==='cup'?'Nova':cid==='lfg'?'Tenzo':'Moss';if(!by)return;
+function answer(cid){const c=chat(cid);if(!c||V.wt[cid]||cid==='news')return;const L=REPLY[cid]||REPLY.dm,by=c.dm?c.n:c.team?roster().map(m=>m[0]).filter(n=>n!==me())[0]:cid==='clan'?'Лидер':cid==='cup'?'Nova':cid==='lfg'?'Tenzo':'Moss';if(!by)return;
   const n=(S.sent[cid]||[]).filter(m=>!m.own).length;if(!c.dm&&n>=L.length)return;
   V.wt[cid]=1;setTimeout(()=>{if(guest()||S.block[c.n]){delete V.wt[cid];return}V.ty[cid]=by;if(route()[0]==='chat')render();
     setTimeout(()=>{delete V.ty[cid];delete V.wt[cid];if(guest()||S.block[c.n]||!chat(cid)||!S.sent[cid])return;const t=L[n%L.length];S.sent[cid].push({id:'r'+Date.now().toString(36)+uid++,by,t,at:hm(),ts:Date.now()});
@@ -171,12 +173,12 @@ const A={
  crate(){rate=rate===1?1.5:rate===1.5?2:1;if(au)au.playbackRate=rate;render();prog()},
  cfind(){V.find=V.find?null:{q:'',i:0};render();const i=$('#cf');i&&i.focus()}, cfn(v){const f=V.find;if(!f.n)return;f.i=(f.i+ +v+f.n)%f.n;render();jump(f.id)},
  cnew(){need(()=>pick_('Новое сообщение','dmto',PLAYERS.map(p=>[p.n,`<span class="cav">${ini(p.n,p.c)}${ON.includes(p.n)?'<i class="ond"></i>':''}</span>`,p.n,GAMES[p.g].n+', '+p.role.toLowerCase()])))},
- cwho(v){if(guest()||v===me()||v==='Судья'||v==='RYVE')return;const p=PLAYERS.find(p=>p.n===v),r=roster().find(m=>m[0]===v);open_(v,`<div class="cwh"><span class="cav">${ini(v,col(v))}</span><p>${r?r[1]+' в '+esc(MINE.n):p?p.role+', '+p.lv.toLowerCase():'Игрок'}</p>${p?`<p class="note">${p.about}</p>`:''}</div><div class="row"><button class="b go" data-a="cdm" data-v="${esc(v)}">Написать</button><button class="b" data-a="cat" data-v="${esc(v)}">Упомянуть</button></div>`)},
+ cwho(v){if(guest()||v===me()||v==='Судья'||v==='RYVE'||v==='Лидер')return;const p=PLAYERS.find(p=>p.n===v),r=roster().find(m=>m[0]===v);open_(v,`<div class="cwh"><span class="cav">${ini(v,col(v))}</span><p>${r?r[1]+' в '+esc(MINE.n):p?p.role+', '+p.lv.toLowerCase():'Игрок'}</p>${p?`<p class="note">${p.about}</p>`:''}</div><div class="row"><button class="b go" data-a="cdm" data-v="${esc(v)}">Написать</button><button class="b" data-a="cat" data-v="${esc(v)}">Упомянуть</button></div>`)},
  cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
  ctop(v){shut();const x=X().top,c=chat(v),t=x[v]===undefined?!!c.team:x[v];x[v]=t?0:1;render()}, cmute(v){shut();const x=X().mute;x[v]?delete x[v]:x[v]=1;const o=sheet.open;render();if(o)A.cinfo(v);toast(x[v]?'Звук выключен':'Звук включён')},
  cread(v){shut();const x=X(),c=chat(v);if(unr(c)){x.rd[v]=1;delete x.nw[v]}else x.nw[v]=1;render()},
- cinfo(v){const c=chat(v),l=msgs(c),im=l.flatMap(m=>m.img||[]),mu=X().mute[v],mem=c.team?roster().map(m=>[m[0],m[1]]):c.dm||c.id==='news'?[]:[...new Set(l.map(m=>m.by))].map(n=>[n,n==='Судья'?'Администратор':ON.includes(n)?'в сети':'недавно в сети']);
-  open_('О чате',`<div class="cwh">${ava(c)}<h3>${esc(c.n)}</h3><p>${seen(c)}</p></div>${guest()?'':`<div class="cib"><button data-a="cmute" data-v="${esc(v)}">${ic(mu?'bell':'mute')}${mu?'Включить звук':'Без звука'}</button><button data-a="cif">${ic('find')}Поиск</button>${c.team?`<a href="#/teams/my">${ic('team')}Команда</a>`:c.id==='cup'?`<a href="#/cups/open">${ic('cup')}Турнир</a>`:c.dm?`<button data-a="block" data-v="${esc(c.n)}">${ic('shield')}${S.block[c.n]?'Разблокировать':'Заблокировать'}</button>`:`<a href="#/cups">${ic('cup')}Турниры</a>`}</div>`}
+ cinfo(v){const c=chat(v),l=msgs(c),im=l.flatMap(m=>m.img||[]),mu=X().mute[v],mem=c.team?roster().map(m=>[m[0],m[1]]):c.dm||c.id==='news'?[]:[...new Set(l.map(m=>m.by))].map(n=>[n,n==='Судья'||n==='Лидер'?n==='Лидер'?'Глава клана':'Администратор':ON.includes(n)?'в сети':'недавно в сети']);
+  open_('О чате',`<div class="cwh">${ava(c)}<h3>${esc(c.n)}</h3><p>${seen(c)}</p></div>${guest()?'':`<div class="cib"><button data-a="cmute" data-v="${esc(v)}">${ic(mu?'bell':'mute')}${mu?'Включить звук':'Без звука'}</button><button data-a="cif">${ic('find')}Поиск</button>${c.team?`<a href="#/teams/my">${ic('team')}Команда</a>`:c.id==='cup'?`<a href="#/cups/open">${ic('cup')}Турнир</a>`:c.dm?`<button data-a="block" data-v="${esc(c.n)}">${ic('shield')}${S.block[c.n]?'Разблокировать':'Заблокировать'}</button>`:c.clan?`<a href="#/teams">${ic('team')}Команды</a>`:`<a href="#/cups">${ic('cup')}Турниры</a>`}</div>`}
   ${im.length?`<h4>Фото</h4><div class="cim">${im.slice(-9).reverse().map(k=>`<button data-a="cph" data-v="${k}" aria-label="Открыть фото">${src(k)?`<img src="${src(k)}" alt="">`:''}</button>`).join('')}</div>`:''}
   ${mem.length?`<h4>Участники</h4><div class="cpk">${mem.map(([n,s])=>`<button data-a="cwho" data-v="${esc(n)}"><span class="cav">${ini(n,col(n))}${ON.includes(n)?'<i class="ond"></i>':''}</span><span><b>${esc(n)}</b><small>${s}</small></span></button>`).join('')}</div>`:''}${c.dm&&!guest()?`<button class="b w bad" data-a="report" data-v="${esc(c.n)}">Пожаловаться</button>`:''}`)},
  cif(){closeSheet();V.find={q:'',i:0};render();const i=$('#cf');i&&i.focus()}};
