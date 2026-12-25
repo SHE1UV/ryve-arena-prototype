@@ -370,7 +370,7 @@ button.ti:hover{background:#ffffff17}.ti[aria-pressed=true],.ti.on{border-color:
 }
 @media(min-width:601px) and (max-width:860px){body.shop main{--k:1.7775;--h:min(68vw,var(--fit))}.sc .pc{display:block}.sc .bgp.mob{display:none}.act .b{min-width:220px}}
 /* низкие телефоны: категории и плитки ниже, сцене больше места */
-@media(max-width:600px) and (max-height:740px){body.shop main{--top:98px;--bar:104px}.cats{height:38px}.cats img{display:none}.shop .ti:not(.bi){flex-direction:row;gap:7px;text-align:left}body.shop main:has(.bld){--bar:142px}body.shop main:not(:has(.dh)){--bar:70px}}
+@media(max-width:600px) and (max-height:740px){body.shop main{--top:98px;--bar:104px}.cats{height:38px}.shop .ti:not(.bi){flex-direction:row;gap:7px;text-align:left}body.shop main:has(.bld){--bar:142px}body.shop main:not(:has(.dh)){--bar:70px}}
 @media(max-width:860px) and (max-height:500px){body.shop main{--vh:520px}}
 /* края дока и строки категорий на одной линии, плитки заполняют всю ширину */
 .dock{width:100%}.ti{max-width:420px}
@@ -708,3 +708,105 @@ body:not(.shop) main{overflow-x:clip}
 .tc-i .dt{top:auto;bottom:10px}.tc-i .pz,.tc-i .ty{top:auto;bottom:10px}.tc-b{padding-top:14px}.fr-p{left:auto;right:16px}
 .oi{flex:none;width:56px;height:56px;border-radius:14px;background:var(--p2);display:grid;place-items:center}.oi img{width:42px;height:42px;object-fit:contain}
 @media(max-width:600px){.infb{width:34px;height:34px;top:calc(var(--top) + 10px)}.infb svg{width:18px;height:18px}.infb::after{content:"";position:absolute;inset:-5px;border-radius:50%}}
+
+/* живая 3D-плитка UC: картинку пака прячем, пока плитка на сцене */
+.stg.solo .itm,.stg.solo .pool{visibility:hidden;pointer-events:none}
+
+/* телефон и планшет: назад, разделы и поиск в одной строке сверху, фильтры внизу у номиналов, остальная высота отдана подиуму */
+@media(max-width:860px){
+  body.shop main:has(.cats){--top:66px;--low:calc(var(--bar) - 10px)}
+  .shop main:has(.cats) .shead{flex-wrap:nowrap;gap:8px;height:50px;align-items:center}
+  .shop main:has(.cats) .shead>.ib{flex:none}
+  .shop main:has(.cats) .gt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shop main:has(.cats) .shead .cats{order:0;flex:1 1 0;min-width:0;height:50px}
+  .shop main:has(.cats) .shead .srch{order:1;flex:none;width:44px;min-width:0;margin:0}
+  .shop main:has(.cats) .srch .inp{width:100%;min-width:0}
+  .shop main:has(.cats) .srch:not(:focus-within):has(.inp:placeholder-shown) .inp{padding:0;color:#0000;cursor:pointer}
+  .shop main:has(.cats) .srch:not(:focus-within):has(.inp:placeholder-shown) .inp::placeholder{color:#0000}
+  .shop main:has(.cats) .srch:not(:focus-within):has(.inp:placeholder-shown) svg{left:13px}
+  .shop main:has(.cats) .shead:has(.srch:focus-within,.inp:not(:placeholder-shown)) .cats{display:none}
+  .shop main:has(.cats) .shead .srch:is(:focus-within,:has(.inp:not(:placeholder-shown))){flex:1 1 0}
+  /* сводка: маленький значок, зона нажатия больше самого значка */
+  .shop main:has(.cats) .infb{top:66px;right:var(--pad);width:28px;height:28px}
+  .shop main:has(.cats) .infb svg{width:15px;height:15px}
+  .shop main:has(.cats) .infb::after{content:"";position:absolute;inset:-6px -10px -12px}
+  .shop main:has(.cats):has(.srch:focus-within,.srch .inp:not(:placeholder-shown)) .infb{visibility:hidden}
+  /* способ получения слева не двигается, фильтры номиналов занимают остальное и листаются, если не влезли */
+  .shop .bld .dh .dw:not(:only-child){flex:none}
+  .shop .bld .dh .fx{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .shop .bld .dh .fx button:nth-child(n){display:grid;flex:1 0 auto;padding:0 11px;white-space:nowrap}
+  /* номиналы UC одной строкой, листаются вбок; полный список (последний фильтр, «Все») сеткой вниз по странице */
+  body.shop main:has(.cats):has(.bld):not(:has(.fx button:last-child[aria-pressed=true])){min-height:calc(var(--vh) + var(--foot))}
+  .shop .bld:not(:has(.fx button:last-child[aria-pressed=true])) .tl{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .shop .bld:not(:has(.fx button:last-child[aria-pressed=true])) .tl .ti.bi{flex:1 0 108px;min-width:108px;scroll-snap-align:start}
+  /* под строкой покупки ничего не просвечивает */
+  body.shop .buy{box-shadow:0 60px 0 #0A0B0E,0 110px 0 #0A0B0E}
+}
+/* планшет: разделы и фильтры растянуты на всю ширину ровными строками, на высоком экране сцена крупнее */
+@media(min-width:601px) and (max-width:860px){
+  body.shop main:has(.cats){--h:min(80vw,var(--fit))}
+  .shop main:has(.cats) .shead .cats a{flex:1 0 auto;padding:0 6px}
+  .shop .bld .dh .gx{flex:1 1 0;min-width:0}
+}
+@media(max-width:600px){
+  body.shop main:has(.cats):has(.bld){--bar:calc(var(--rh) + 66px)}
+  body.shop main:has(.cats):has(.bld .fx button:last-child[aria-pressed=true]){min-height:calc(var(--vh) + var(--foot) + (var(--xr3,0) + 1)*(var(--rh) + 8px))}
+  .shop .bld:not(:has(.fx button:last-child[aria-pressed=true])) .tl .ti.bi{flex:0 0 128px;min-width:128px;width:128px}
+  .shop .bld .dh .dw:not(:only-child) .sw>*{padding:0 9px}
+}
+/* короткий и узкий телефон: номиналы целиком над кнопкой покупки */
+@media(max-width:600px) and (max-height:640px){
+  body.shop main:has(.sx){--vh:max(calc(100svh - 57px - var(--foot)),330px)}
+}
+@media(max-width:360px){
+  .shop .buy{gap:8px}.shop .buy .nm>b{font-size:14px;white-space:nowrap;display:block}.shop .buy .cnd{font-size:12px;white-space:nowrap}
+  .shop .bld .act .ib{width:40px}.shop .act a.b.get,.shop .act .b.get{min-width:142px;padding:0 6px;font-size:13px}
+}
+/* телефон лёжа: сцена слева, фильтры, номиналы и покупка справа, всё на одном экране */
+@media(min-width:601px) and (max-width:1000px) and (max-height:500px){
+  body.shop{padding-bottom:0}.shop .tabs{display:none}
+  .shop .top>div{height:48px;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+  .shop .nav{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}.shop .nav a{padding:0 6px;font-size:12.5px;flex:none}.shop .nav a[aria-current]::after{left:6px;right:6px}
+  .shop .nav a:first-child{margin-left:auto}.shop .nav a:last-child{margin-right:auto}
+  body.shop main:has(.shead):has(.sx){--in:var(--pad);--top:0px;--low:0px;--bar:0px;--foot:0px;--vh:max(calc(100svh - 113px),190px);--h:calc(var(--vh)/.82);--rh:clamp(54px,calc((100svh - 231px)/2),70px);height:auto;min-height:calc(100svh - 49px)!important;padding:0 var(--pad) 8px}
+  .shop main:has(.sx) .shead{height:50px;margin-top:6px;flex-wrap:nowrap;gap:8px}
+  .shop main:has(.sx) .shead .ib,.shop main:has(.sx) .shead .srch .inp{height:44px;min-height:44px}.shop main:has(.sx) .shead .ib{width:44px;flex:none}
+  .shop main:has(.cats) .gt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shop main:has(.sx) .shead .cats{position:static;order:0;flex:1 1 0;min-width:0;width:auto;max-height:none;height:50px;flex-direction:row;padding:3px;border-radius:16px}
+  .shop main:has(.sx) .shead .cats a{flex:1 0 auto;min-height:0;padding:0 8px;border-radius:12px}.shop main:has(.sx) .shead .cats img{height:21px;min-height:0;flex:none}
+  .shop main:has(.sx) .shead .srch{order:1;flex:none;width:44px;min-width:0;margin:0}.shop main:has(.sx) .srch .inp{width:100%;min-width:0}
+  .shop main:has(.sx) .srch:not(:focus-within):has(.inp:placeholder-shown) .inp{padding:0;color:#0000;cursor:pointer}
+  .shop main:has(.sx) .srch:not(:focus-within):has(.inp:placeholder-shown) .inp::placeholder{color:#0000}
+  .shop main:has(.sx) .srch:not(:focus-within):has(.inp:placeholder-shown) svg{left:13px}
+  .shop main:has(.sx) .shead:has(.srch:focus-within,.inp:not(:placeholder-shown)) .cats{display:none}
+  .shop main:has(.sx) .shead .srch:is(:focus-within,:has(.inp:not(:placeholder-shown))){flex:1 1 0}
+  .shop main:not(:has(.cats)) .shead .srch{margin-left:auto}
+  .shop .stg{inset:58px auto auto 0;width:47%;height:var(--vh);-webkit-mask:linear-gradient(90deg,#0000,#000 12% 80%,#0000 98%);mask:linear-gradient(90deg,#0000,#000 12% 80%,#0000 98%)}
+  .shop main:has(.sx) .infb{top:66px;right:auto;left:var(--pad);width:28px;height:28px}.shop main:has(.sx) .infb svg{width:15px;height:15px}
+  .shop .sx{margin-left:calc(47% - var(--pad)/2);justify-content:center;gap:8px}
+  .shop .shead~.sx .dh{position:relative;inset:auto;width:auto;height:42px!important;flex:none;display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+  .shop .dh.solo,.shop .dh .gx.stp,.shop .dsw{display:none!important}
+  .shop .dh .dw{display:block;flex:none}.shop .dh .gx{display:contents}.shop .dh .og{display:flex;gap:0;height:42px;padding:3px;border-radius:13px;background:#141315E8;flex:none}
+  .shop .bld .dh .fx{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .shop .sx .dh .og>*{height:36px;flex:1 0 auto;width:auto;min-height:0;margin:0!important;padding:0 10px;border-radius:10px;font-size:13px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .shop .dock,.shop .dock.hasw{display:block;height:auto;width:auto;margin:0;align-self:stretch;background:none;border:0;box-shadow:none;backdrop-filter:none;border-radius:0}
+  .shop .mid{height:auto;padding:0}.shop .tl{padding:0;scroll-padding:0}.shop .tl .ti:not(.bi){min-height:54px}
+  body.shop .bld:not(#x) .tl{display:grid;grid-template:repeat(2,var(--rh))/none;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}
+  body.shop .bld:not(#x) .tl .ti.bi{width:auto;min-width:0;flex-direction:column;text-align:center;padding:4px 6px;gap:2px;justify-content:center}
+  body.shop .bld:not(#x) .tl .ti.bi i,body.shop .bld:not(#x) .tl .ti.bi .qty,body.shop .bld:not(#x) .tl .ti.bi .qty button{height:calc(var(--rh) - 32px);line-height:calc(var(--rh) - 32px);width:100%}
+  body.shop .bld:not(#x) .tl .ti.bi .qty{grid-template-columns:1fr 22px 1fr}
+  .shop .buy{position:static;flex-direction:row;align-items:center;gap:10px;height:52px;margin-top:8px;padding:0;background:none;border:0;box-shadow:none}.shop .buy::before,.shop .bld .buy .pc{display:none}
+  body.shop .buy{box-shadow:none}.shop .buy .nm{flex:1;min-width:0;grid-template-columns:minmax(0,1fr)}.shop .act{flex:none}.shop .act .b{min-width:170px}
+}
+/* узкий телефон лёжа: в меню первым стоит текущий раздел, остальные листаются */
+@media(min-width:601px) and (max-width:900px) and (max-height:500px){
+  .shop .nav a:nth-child(n){margin:0}.shop .nav a[aria-current]{order:-1}
+}
+/* планшет стоя с компьютерной раскладкой: сцена крупнее, без пустоты вокруг */
+@media(min-width:861px) and (max-aspect-ratio:1/1){
+  body.shop main{--h:min(82vw,var(--fit))}
+}
+/* компьютер: значок сводки меньше */
+@media(min-width:861px) and (min-height:501px){
+  .shop .infb{width:34px;height:34px;right:calc(var(--in) + 112px)}.shop .infb svg{width:18px;height:18px}
+}
