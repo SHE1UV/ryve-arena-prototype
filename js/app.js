@@ -12,7 +12,11 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[
 /* точка кадра: что должно остаться видно, когда картинку режет карточка */
 const FC={'cups/cs-squad.webp':'50% 30%','events/fenrir.webp':'36% 50%','events/sqd.webp':'36% 50%','cups/duo.webp':'40% 4%','cups/dota-heroes.webp':'50% 22%','cups/dota-dark.webp':'50% 22%','cups/dota-jug.webp':'50% 26%','cups/squad.webp':'50% 30%','cups/studio.webp':'50% 30%','cups/arctic.webp':'50% 62%','cups/drop.webp':'50% 72%','cups/winter.webp':'50% 48%','cups/snow.webp':'30% 50%','cups/cs-map.webp':'50% 45%'};
 EVENTS.forEach(e=>{if(e.pos&&!FC[e.img])FC[e.img]=e.pos});
-const pic=(src,alt='',c='')=>`<img${FC[src]?` style="object-position:${FC[src]}"`:''} src="${IMG}${src}" alt="${esc(alt)}"${c?` class="${c}"`:''} draggable="false">`;
+// обложки турниров и событий ниже экрана грузятся по мере прокрутки; уже загруженные рисуются сразу, без мигания при перерисовке
+const seenPic=new Set();document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG')return;seenPic.add(t.getAttribute('src'));
+  const row=t.loading==='lazy'&&t.closest(ROWS);if(row)row.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')},true); // строка на экране: грузим её целиком, чтобы при листании не было пустых мест
+const lazy=src=>/^(cups|events)\//.test(src)&&!seenPic.has(IMG+src)&&/^#\/(cups|events)/.test(location.hash)?' loading="lazy" decoding="async"':'';
+const pic=(src,alt='',c='')=>`<img${lazy(src)}${FC[src]?` style="object-position:${FC[src]}"`:''} src="${IMG}${src}" alt="${esc(alt)}"${c?` class="${c}"`:''} draggable="false">`;
 const rub=n=>{const r=Math.round(n*100)/100;return (r%1?r.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):nf(r)).replace(/[\u00a0\u202f]/g,' ')+'\u00a0₽'};
 const pl=(n,a,b,c)=>{const m=n%100,k=n%10;return n+' '+(m>10&&m<20?c:k===1?a:k>1&&k<5?b:c)};
 const ini=(n,c)=>`<span class="in" style="background:${c||'#334155'}">${esc(n[0])}</span>`;
@@ -290,7 +294,4 @@ document.addEventListener('wheel',e=>{const t=e.target.closest('.tl');if(t&&Math
 document.addEventListener('animationend',e=>{if(e.animationName==='prt'&&promos().length>1&&!sheet.open&&!G_)A.pr(1)});
 addEventListener('hashchange',onRoute);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,200)});
 
-/* ---------- заставка ---------- */
-(function(){const el=$('#intro'),v=$('video',el);let seen=0;try{seen=sessionStorage.getItem('intro');sessionStorage.setItem('intro',1)}catch(e){}
-  if(seen||calm.matches){el.remove();return}el.hidden=false;let t;const end=()=>{clearTimeout(t);el.classList.add('out');setTimeout(()=>el.remove(),400)};t=setTimeout(end,7000);v.onended=end;v.onerror=end;$('button',el).onclick=end;const p=v.play();p&&p.catch(end)})();
 Amb.vol(volG());onRoute();net();

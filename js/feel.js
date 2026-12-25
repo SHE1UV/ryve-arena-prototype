@@ -87,4 +87,4 @@ function toMid(t,k,soft){const b=t.closest('.tl');if(!b)return;const x=t.offsetL
 /* ---------- верхняя навигация: капля тянется к новому разделу, передний край обгоняет задний ---------- */
 let nvX=null;
 function navDrop(){const n=$('.nav');if(!n||!n.offsetWidth)return;const a=$('[aria-current]',n);if(!a){n.classList.add('off');nvX=null;return}const x=a.offsetLeft,r=n.clientWidth-x-a.offsetWidth;n.classList.toggle('nr',nvX!==null&&x>nvX);n.classList.toggle('nl',nvX!==null&&x<nvX);if(nvX===null)n.classList.remove('rdy');n.classList.remove('off');n.style.setProperty('--l',x+'px');n.style.setProperty('--r',r+'px');if(nvX===null){n.offsetWidth;n.classList.add('rdy')}nvX=x}
-document.fonts&&document.fonts.ready.then(()=>{nvX=null;navDrop()});addEventListener('resize',()=>{nvX=null;navDrop()});
+document.fonts&&addEventListener('load',()=>document.fonts.ready.then(()=>{nvX=null;navDrop()}));addEventListener('resize',()=>{nvX=null;navDrop()});

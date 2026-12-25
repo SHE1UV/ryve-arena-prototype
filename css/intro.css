@@ -1,0 +1,7 @@
+/* заставка: css/app.css задаёт слой и кнопку, здесь ролик на весь экран и полёт логотипа */
+.intro{background:#000;display:block}
+.intro[hidden]{display:none}
+.intro video{position:absolute;inset:0;translate:none;width:100%;height:100%;object-fit:cover;-webkit-mask:none;mask:none}
+.intro-mark{position:absolute;inset:0;pointer-events:none}
+.intro-mark svg{position:absolute;display:block;max-width:none;transform-origin:0 0;will-change:transform;overflow:visible}
+.intro-on #main,.intro-on #tabs,.intro-on #scb,.intro-on #foot{opacity:0}
