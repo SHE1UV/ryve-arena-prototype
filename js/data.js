@@ -36,7 +36,7 @@ const TEAMS=[
  {id:'fifth',lv:'Средний',mic:0,g:'dota',n:'Fifth Seat',need:'Пятая позиция',seats:1,at:'20:00',c:['#6EE7B7','#047857'],k:0,size:5,about:'3–4 тысячи MMR, вечерние паки.'},
  {id:'roshan',lv:'Опытные',mic:1,g:'dota',n:'Roshan Club',need:'Оффлейн',seats:1,at:'21:30',c:['#FDE68A','#B45309'],k:2,size:5,about:'Готовимся к Aegis Weekend.'},
  {id:'frost',lv:'Новички',mic:0,g:'pubg',n:'Frostbite',need:'Любая роль',seats:3,at:'19:00',c:['#A5F3FC','#155E75'],k:3,size:4,about:'Только собираемся. Учимся вместе, без токсичности.'},
- {id:'night',lv:'Опытные',mic:1,g:'pubg',n:'Midnight Four',need:'Снайпер',seats:1,at:'23:00',c:['#C4B5FD','#4C1D95'],k:2,size:4,about:'Играем поздно вечером, цель — призовые места в дуо и скваде.'},
+ {id:'night',lv:'Опытные',mic:1,g:'pubg',n:'Midnight Four',need:'Снайпер',seats:1,at:'23:00',c:['#C4B5FD','#4C1D95'],k:2,size:4,about:'Играем поздно вечером, наша цель: призовые места в дуо и скваде.'},
  {id:'sand',lv:'Средний',mic:1,g:'pubg',n:'Sandstorm',need:'Капитан',seats:2,at:'20:00',c:['#FDE68A','#92400E'],k:0,size:4,about:'Любим Miramar. Нужен человек, который поведёт за собой.'},
  {id:'eco',lv:'Новички',mic:0,g:'cs2',n:'Eco Round',need:'Поддержка',seats:3,at:'18:30',c:['#BBF7D0','#166534'],k:2,size:5,about:'Пять друзей по чату, трое уже ушли. Играем для удовольствия.'},
  {id:'tower',lv:'Новички',mic:1,g:'dota',n:'Tower Dive',need:'Керри',seats:2,at:'19:00',c:['#FCA5A5','#7F1D1D'],k:1,size:5,about:'До двух тысяч MMR, учимся играть от карты.'}];

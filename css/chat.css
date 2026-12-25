@@ -66,7 +66,7 @@
 @media(max-width:1100px){.cx{grid-template-columns:320px minmax(0,1fr)}}
 @media(max-width:860px){
   .cx{grid-template-columns:minmax(0,1fr);margin-top:0;height:calc(100svh - 56px)}.cx .clist{padding:0!important}.cl-b{padding:8px 8px calc(var(--tb) + 12px)}.cl-t{padding-top:8px}
-  .inth .top,.inth .tabs,.inth .scb{display:none!important}.inth .cx{height:100dvh;margin-bottom:0}.inth main{padding-bottom:0}
+  .inth .top,.inth .tabs,.inth .scb{display:none!important}.inth .cx{height:100dvh;min-height:0;margin-bottom:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.inth main{padding-bottom:0}
   .cx .th-h{padding:6px 6px 6px 2px;min-height:60px}.cx .msgs{padding:12px 10px}.nsep{margin:10px -10px}.cx .m{padding-right:34px}.cx .m.me{padding-left:34px}.mo{display:none}.mav{width:32px}.mav .in{width:32px;height:32px;font-size:13px}
   .cx .send{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.cx .bub{font-size:16px;-webkit-touch-callout:none}.cbar{padding-left:18px}.emj,.epn .stks{height:240px}.quo b,.quo span{max-width:230px}}
 @media(prefers-reduced-motion:reduce){.cx .m,.typ i,.tyb i,.rdot,#cm{animation:none}}
