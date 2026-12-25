@@ -8,7 +8,7 @@
 /* ---- страница лиги ---- */
 .lvw{margin-bottom:18px}
 .lsg{display:grid;margin-bottom:14px}.lsg button{padding:0 4px}
-.lrd .bcol{display:none;gap:16px}.lrd .bcol.cur{display:flex}.lrd h3{display:none}
+.lrd .bcol{display:none;gap:16px}.lrd .bcol.bnow{display:flex}.lrd h3{display:none}
 .lgp{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.lgp small{grid-column:1/-1;color:var(--t2);font-size:13px;margin:0!important}
 @media(min-width:1241px){.lsg:has(+.lrd:not(.one)){display:none}.lrd:not(.one){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.lrd:not(.one) .bcol{display:flex}.lrd:not(.one) h3{display:flex;justify-content:space-between;gap:6px;color:var(--t2)}.lrd:not(.one) .lgp{grid-template-columns:minmax(0,1fr)}}
 .lrd h3 i{font-style:normal;color:var(--lime)}
