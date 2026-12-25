@@ -69,7 +69,7 @@ document.addEventListener('dragstart',e=>{if(e.target.closest('.promo,.stg,.rwx'
 const swHint=b=>seen('sw')?'':`<div class="swh" aria-hidden="true" data-key="swh"><i>${ic('l')}${ic('l')}</i><i>${ic('r')}${ic('r')}</i><b>${b?'Смахни, чтобы сменить номинал':'Смахни, чтобы листать'}</b></div>`;
 
 /* ---------- строки, которые листаются вбок ---------- */
-const ROWS='.tl,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo';
+const ROWS='.tl,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst';
 const rowMark=t=>{const m=t.scrollWidth-t.clientWidth;t.classList.toggle('rwx',m>4);t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
 /* волна: соседние плитки по очереди подаются в сторону, как если бы строку чуть потянули */

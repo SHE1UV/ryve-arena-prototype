@@ -23,3 +23,4 @@
 @media(prefers-reduced-motion:reduce){.lil{animation-duration:2.4s}}
 @media(max-width:600px){.lks .list .b.s{padding:0 12px}.lks .list li{gap:10px}}
 .lkm{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+.trs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}

@@ -1,5 +1,7 @@
 /* Данные прототипа. Цены и состав магазина сняты с ryvearena.ru, турниры, команды и чаты тестовые. */
 const IMG='assets/';
+/* выключатели разделов. pass:false убирает сезонный пропуск вместе со всеми ссылками, заданиями и рамками */
+const FEAT={pass:true};
 const GAMES={
   pubg:{n:'PUBG Mobile',s:'PUBG',t:'PUBG MOBILE',ic:'pad',bg:'hero/pubg.webp',ch:'hero/pubg-top.webp'},
   cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'aim',bg:'hero/cs2.webp',ch:'hero/cs2-top.webp'},
