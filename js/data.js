@@ -1,9 +1,9 @@
 /* Данные прототипа. Цены и состав магазина сняты с ryvearena.ru, турниры, команды и чаты тестовые. */
 const IMG='assets/';
 const GAMES={
-  pubg:{n:'PUBG Mobile',s:'PUBG',t:'PUBG MOBILE',ic:'pad',bg:'hero/pubg-bg.webp',ch:'hero/pubg-char.webp',st:'--x:min(3%,100% - 692px);--lm:158px;--lt:262px'},
-  cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'aim',bg:'hero/cs2-bg.webp',ch:'hero/cs2-char.webp',st:'--br:1.45;--h:342px;--x:min(4%,100% - 680px);--hm:262px;--lm:112px;--lt:212px'},
-  dota:{n:'Dota 2',s:'Dota 2',t:'DOTA 2',ic:'swords',bg:'hero/dota-bg.webp',ch:'hero/dota-char.webp',st:'--h:338px;--x:min(-3%,100% - 868px);--hm:258px;--lm:128px;--lt:234px'}};
+  pubg:{n:'PUBG Mobile',s:'PUBG',t:'PUBG MOBILE',ic:'pad',bg:'hero/pubg.webp',ch:'hero/pubg-top.webp'},
+  cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'aim',bg:'hero/cs2.webp',ch:''},
+  dota:{n:'Dota 2',s:'Dota 2',t:'DOTA 2',ic:'swords',bg:'hero/dota.webp',ch:''}};
 /* четвёртая игра и дальше уходят в карусель, показано в сценарии 43 */
 const MORE={valorant:{n:'VALORANT',s:'VALORANT',t:'VALORANT',ic:'aim',bg:'hero/valorant.webp',ch:''},ml:{n:'Mobile Legends',s:'MLBB',t:'MOBILE LEGENDS',ic:'swords',bg:'hero/mobilelegends.webp',ch:''}};
 /* off: через сколько дней, время по Москве */
@@ -36,7 +36,7 @@ const CHATS=[
 const EVENTS=[
  {id:'open',k:'RYVE',n:'Открытый кубок RYVE',img:'cups/drop.webp',pos:'50% 60%',off:0,at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
  {id:'house',k:'PUBG Mobile',n:'Битва домов',img:'events/house.webp',from:'2026-12-22',to:'2026-12-25',till:12,d:'Девятый раунд. Голоса за дом можно добавить в магазине.',go:['Голоса','#/shop/pubg/home']},
- {id:'give',k:'RYVE',n:'Розыгрыш ящика «Ледник»',img:'promo/ice-gold-bg.webp',pos:'50% 70%',from:'2026-12-20',to:'2026-12-31',join:1,d:'Подпишись на канал RYVE и нажми «Участвовать». Победителя назовём 31 декабря в прямом эфире.'},
+ {id:'give',k:'RYVE',n:'Розыгрыш ящика «Ледник»',img:'events/chest.webp',pos:'50% 50%',from:'2026-12-20',to:'2026-12-31',join:1,d:'Подпишись на канал RYVE и нажми «Участвовать». Победителя назовём 31 декабря в прямом эфире.'},
  {id:'fenrir',k:'PUBG Mobile',n:'Великий волк Фенрир',img:'events/fenrir.webp',from:'2026-11-25',to:'2026-12-31'},
  {id:'pmgc',k:'PUBG Mobile',n:'Событие PMGC',img:'events/pmgc.webp',pos:'70% 50%',from:'2026-12-04',to:'2026-12-31'},
  {id:'sqd',k:'PUBG Mobile',n:'Коллаборация с THE SQD',img:'events/sqd.webp',from:'2026-12-07',to:'2027-01-12'},
@@ -55,10 +55,10 @@ const EVENTS=[
  {id:'aegis',k:'RYVE',n:'Aegis Weekend',img:'cups/dota-heroes.webp',pos:'50% 35%',off:2,at:'16:00',d:'Dota 2, пятёрки, приз 25 000 ₽.',go:['К турниру','#/cups/aegis']},
  {id:'final',k:'RYVE',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
 const PROMO=[
- {id:'crate',n:'Новый ящик «Ледник»',d:'Уже в магазине PUBG Mobile',cta:'Посмотреть',to:'#/shop/pubg/sets',bg:'promo/ice-gold-bg.webp',pos:'50% 60%',ob:'promo/crate.webp',st:'--oh:158px;--ob:-6px'},
- {id:'cup',n:'Открытый кубок RYVE',d:'Сегодня в 19:00 МСК, осталось 8 мест',cta:'К турниру',to:'#/cups/open',bg:'hero/pubg-bg.webp',pos:'30% 62%',ob:'promo/trophy.webp',st:'--oh:150px'},
- {id:'ice',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'cups/winter.webp',pos:'50% 34%',ob:'promo/ice-crate.webp',st:'--oh:140px'},
- {id:'car',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/car-bg.webp',pos:'50% 60%',ob:'promo/car.webp',st:'--oh:118px;--ob:2px;--or:8%'}];
+ {id:'cup',n:'Открытый кубок RYVE',d:'Сегодня в 19:00 МСК, осталось 8 мест',cta:'К турниру',to:'#/cups/open',bg:'promo/b-cup.webp',c:'#040C1C'},
+ {id:'ice',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'promo/b-ice.webp',c:'#100222'},
+ {id:'mira',n:'Костюм «Миравикс»',d:'Три формы в магазине PUBG Mobile',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/b-mira.webp',c:'#0E0C18'},
+ {id:'car',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/b-car.webp',c:'#0C0501'}];
 
 /* ---------- магазин ---------- */
 const uc=(n)=>'uc-pack-v1-'+(n<=240?'01':n<=565?'02':n<=1320?'03':n<=2460?'04':n<=5650?'05':n<=11950?'06':n<=16200?'07':n<=24300?'08':n<=32400?'09':n<=40500?'10':n<=56700?'11':'12');
