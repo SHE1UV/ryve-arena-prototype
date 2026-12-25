@@ -56,7 +56,7 @@ const qtyUI=(q,k,a='q')=>`<div class="qty"><button data-a="${a}" data-v="${k}|-1
 /* ---------- каркас ---------- */
 const NAV=[['home','Главная','home'],['cups','Турниры','cup'],['teams','Команды','team'],['chat','Общение','chat'],['events','События','cal'],['shop','Магазин','shop']];
 const route=()=>{const r=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);return r.length?r:['home']};
-const top_=r=>{const n=count(),cur=r[0]==='checkout'||r[0]==='order'?'shop':r[0];return`<div><a class="logo" href="#/home" aria-label="RYVE ARENA, главная">${pic('brand/logo-2.svg','RYVE ARENA')}</a>
+const top_=r=>{const n=count(),cur=r[0]==='checkout'||r[0]==='order'?'shop':r[0];return`<div><a class="logo" href="#/home" aria-label="RYVE ARENA, главная">${pic('brand/logo-3.svg','RYVE ARENA')}</a>
 <nav class="nav" aria-label="Разделы">${NAV.map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}${n}</a>`).join('')}</nav>
 <div class="acts"><a class="ib" href="#/checkout" aria-label="Корзина${n?', товаров: '+n:''}">${ic('cart')}${n?`<b class="num">${n}</b>`:''}</a>${guest()?'<button class="b go s" data-a="login">Войти</button>':`<button class="ib" data-a="bell" aria-label="Уведомления">${ic('bell')}${S.read?'':'<i class="dot"></i>'}</button><a class="ava" href="#/profile" aria-label="Профиль">${pic('brand/player.webp')}</a>`}</div></div>`};
 const tabs_=r=>{const cur=r[0]==='checkout'||r[0]==='order'?'shop':r[0];return NAV.map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span></a>`).join('')};
