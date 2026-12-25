@@ -497,7 +497,7 @@ function sound(clock,fresh,want){
     if(!b){if(!raw){prep();return}const s=raw;b={loop:mk(s.L,s.R),start:mk(...s.start),hit:mk(s.hit)}}
     const t=clock(),n=c.currentTime+.02;src=c.createBufferSource();src.buffer=b.loop;src.loop=true;src.connect(g);src.start(n,t%T);
     if(fresh()&&t<6.5){st=c.createBufferSource();st.buffer=b.start;st.connect(g);st.start(n,t)}
-    g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.8,n+(fresh()&&t<1?.15:1.2))};
+    g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.5,n+(fresh()&&t<1?.15:1.2))};
   const halt=()=>{for(const x of[src,st])if(x){try{x.stop(c.currentTime+.12)}catch(e){}}if(src){g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.03)}src=st=null};
   const wake=()=>{if(!on)return;if(!c)open();if(c&&c.state!=='running')c.resume().then(go,()=>{});else go()};
   const open=()=>{try{c=new AC();g=c.createGain();g.gain.value=0;const l=c.createDynamicsCompressor();g.connect(l);l.connect(c.destination);c.onstatechange=()=>{if(c&&c.state==='running')go()}}catch(e){c=null}};
