@@ -292,7 +292,7 @@ label.f{display:block;color:var(--t2);margin-bottom:14px}label.f .inp{margin-top
    слева выбор номинала, справа покупка. Цвет света и выделения (--ac) берётся от самого товара. */
 @property --ac{syntax:"<color>";inherits:true;initial-value:#FFB648}
 body.shop{--ac:#FFB648;transition:--ac .5s;--gl:#0B0A0CC9;--gb:color-mix(in srgb,var(--ac) 20%,#ffffff14)}
-body.shop main{--in:max(var(--pad),calc(50vw - 980px));--vh:max(calc(100svh - 61px),560px);--top:10px;--bar:126px;--low:calc(var(--bar) + 14px);--k:1.7775;
+body.shop main{--in:max(var(--pad),calc(50vw - 980px));--vh:max(calc(100svh - 61px),560px);--top:24px;--bar:126px;--low:calc(var(--bar) + 14px);--k:1.7775;
   --fit:calc((var(--vh) - var(--top) - var(--low))/.77);--h:min(57vw,var(--fit));--w:calc(var(--h)*var(--k));
   --y:calc(var(--top) + (var(--vh) - var(--top) - var(--low) - var(--h)*.77)/2 - var(--h)*.092);--mid:calc(var(--y) + var(--h)*.505);
   max-width:none;padding:0 var(--in) 14px;height:var(--vh);flex:none;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
@@ -309,8 +309,8 @@ body.shop main{--in:max(var(--pad),calc(50vw - 980px));--vh:max(calc(100svh - 61
 .shop .srch{width:190px}.shop .srch svg{top:14px}.shop .res{top:56px}
 /* сцена */
 .sx{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
-.stg{position:absolute;inset:0;z-index:1;touch-action:pan-y;user-select:none;outline-offset:-3px}
-.sc{position:absolute;left:50%;top:var(--y);width:var(--w);height:var(--h);translate:-50% 0;isolation:isolate;background:#000}
+.stg{position:absolute;inset:0;z-index:1;isolation:isolate;background:#000;overflow:hidden;touch-action:pan-y;user-select:none;outline-offset:-3px}
+.sc{position:absolute;left:50%;top:var(--y);width:var(--w);height:var(--h);translate:-50% 0;mix-blend-mode:lighten}
 .sc .bgp{position:absolute;inset:0;width:100%;height:100%}.sc .mob{display:none}.live3d{position:absolute;inset:0}
 .sc .bgp,.live3d{-webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000)}
 .stg:not(.uc) .bgp{-webkit-mask:linear-gradient(90deg,#0000 2%,#000 30% 70%,#0000 98%),linear-gradient(#0000,#000 9% 90%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 2%,#000 30% 70%,#0000 98%),linear-gradient(#0000,#000 9% 90%,#0000);mask-composite:intersect}
@@ -397,3 +397,9 @@ button.ti:hover{background:#ffffff17}button.ti:hover img{scale:1.08}.ti[aria-pre
 /* последняя карточка событий дотягивается до края ряда */
 @media(min-width:861px){.evc:last-child:nth-child(3n+2):not(.big){grid-column:span 2;aspect-ratio:auto}.evc:last-child:nth-child(3n+1):not(.big){grid-column:span 3;aspect-ratio:4.2}}
 @media(min-width:601px) and (max-width:860px){.evc:last-child:nth-child(2n):not(.big){grid-column:span 2;aspect-ratio:3}}
+/* магазин: шапка без линии, сцена уходит в неё чёрным; по краям экрана тот же ангар в расфокусе */
+.shop .top{background:#000;border-color:transparent}html:has(body.shop){scrollbar-gutter:auto}
+.amb{position:absolute;left:0;right:0;top:var(--y);height:var(--h);--ma:linear-gradient(90deg,#000 4%,#0000 25% 75%,#000 96%),linear-gradient(#0000 6%,#000 40% 88%,#0000);-webkit-mask:var(--ma);-webkit-mask-composite:source-in;mask:var(--ma);mask-composite:intersect}
+/* правая половина и её зеркало: края экрана одинаковые */
+.amb img{position:absolute;left:-14%;top:0;width:128%;max-width:none;height:100%;filter:blur(max(30px,3.4vw)) brightness(1.2);clip-path:inset(0 0 0 50%)}.amb img+img{scale:-1 1}
+.cats a:focus-visible{outline-color:var(--ac);outline-offset:-2px}
