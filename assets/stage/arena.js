@@ -485,8 +485,8 @@ function synth(sr,LT){
   return{L,R:Q,start:S,hit}}
 
 function sound(clock,fresh,want){
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return{set(){},run(){},stop(){},hit(){},sfx(){},end(){},get on(){return false}};
-  let c=null,g=null,b=null,src=null,st=null,on=want,run=false,tm=0;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return{set(){},run(){},stop(){},hit(){},sfx(){},end(){},vol(){},get on(){return false}};
+  let vl=1,gv=null,c=null,g=null,b=null,src=null,st=null,on=want,run=false,tm=0;
   const mk=(...d)=>{const x=c.createBuffer(d.length,d[0].length,32000);d.forEach((v,i)=>x.getChannelData(i).set(v));return x};
   /* звук готовится заранее в отдельном потоке: первое касание не подвешивает картинку */
   const SF={};let raw=null,busy=false;
@@ -500,10 +500,10 @@ function sound(clock,fresh,want){
     g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.5,n+(fresh()&&t<1?.15:1.2))};
   const halt=()=>{for(const x of[src,st])if(x){try{x.stop(c.currentTime+.12)}catch(e){}}if(src){g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.03)}src=st=null};
   const wake=()=>{if(!on)return;if(!c)open();if(c&&c.state!=='running')c.resume().then(go,()=>{});else go()};
-  const open=()=>{try{c=new AC();g=c.createGain();g.gain.value=0;const l=c.createDynamicsCompressor();g.connect(l);l.connect(c.destination);c.onstatechange=()=>{if(c&&c.state==='running')go()}}catch(e){c=null}};
+  const open=()=>{try{c=new AC();g=c.createGain();g.gain.value=0;const l=c.createDynamicsCompressor();gv=c.createGain();gv.gain.value=vl;g.connect(gv);gv.connect(l);l.connect(c.destination);c.onstatechange=()=>{if(c&&c.state==='running')go()}}catch(e){c=null}};
   /* браузер разрешает звук только после первого касания: включаем его в этот момент */
   const ev=['pointerup','touchend','keydown','click'];ev.forEach(e=>window.addEventListener(e,wake,{passive:true}));if(on)open();
-  return{prep(){if(on)prep()},get on(){return on},set(v){on=!!v;clearTimeout(tm);if(on)wake();else halt()},run(){run=true;if(on)prep();go()},stop(){run=false;halt()},
+  return{vol(v){vl=v;if(gv)gv.gain.setTargetAtTime(v,c.currentTime,.03)},prep(){if(on)prep()},get on(){return on},set(v){on=!!v;clearTimeout(tm);if(on)wake();else halt()},run(){run=true;if(on)prep();go()},stop(){run=false;halt()},
     hit(p){if(!on||!b||!c||c.state!=='running')return;const s=c.createBufferSource(),a=c.createGain();s.buffer=b.hit;a.gain.value=p==null?1:p;s.connect(a);a.connect(g);s.start()},
     sfx(id,make,vol,rate,pan){if(!on||!run||!c||c.state!=='running'||!g)return;let x=SF[id];if(!x){const d=make(32000);x=SF[id]=mk(d)}const s=c.createBufferSource(),a=c.createGain();s.buffer=x;s.playbackRate.value=rate||1;a.gain.value=vol;s.connect(a);if(c.createStereoPanner){const q=c.createStereoPanner();q.pan.value=pan||0;a.connect(q);q.connect(g)}else a.connect(g);s.start()},
     end(){halt();ev.forEach(e=>window.removeEventListener(e,wake));if(c)c.close();c=null}}}
@@ -601,7 +601,7 @@ function mount(el,opt){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();cv.style.opacity=0;scene=null});
   cv.addEventListener('webglcontextrestored',()=>{sets={};want='';for(const l of LY)l.lost=true;build();fit();gate()});
   return{canvas:cv,gl,T,draw:(t,g)=>{tp=t;draw(t,g)},
-    sound:v=>{if(v!==undefined)snd.set(v);return snd.on},hit:p=>snd.hit(p),sfx:(...a)=>snd.sfx(...a),layer(l){LY.push(l);return()=>{const i=LY.indexOf(l);if(i>=0)LY.splice(i,1)}},get age(){return scene?age(now()):0},
+    sound:v=>{if(v!==undefined)snd.set(v);return snd.on},vol:v=>snd.vol(v),hit:p=>snd.hit(p),sfx:(...a)=>snd.sfx(...a),layer(l){LY.push(l);return()=>{const i=LY.indexOf(l);if(i>=0)LY.splice(i,1)}},get age(){return scene?age(now()):0},
     restart(){if(calm){held=false;return}held=false;gate();intro=true;tp=0;t0=performance.now()/1000;snd.stop();if(run)snd.run()},play,pause,get ready(){return!!scene},get quality(){return q},
     destroy(){live=false;pause();snd.end();ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',gate);cv.remove()}}}
 window.Arena={mount,T,synth:sr=>synth(sr,lights())};

@@ -32,8 +32,8 @@ function scene(c,id,out){const s=SC[id],m=c.createGain(),vo=c.createGain(),st=[]
  {const[ty,f,q,v,br]=s.n,a=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),d=c.createGain();a.buffer=noise(c);a.loop=true;b.type=ty;b.frequency.value=f;b.Q.value=q;g.gain.value=v*(1-br/2);l.frequency.value=.09;d.gain.value=v*br/2;l.connect(d).connect(g.gain);a.connect(b).connect(g).connect(m);a.start();l.start();st.push(a,l)}
  {const[fs,w,cut,v]=s.d,b=c.createBiquadFilter();b.type='lowpass';b.frequency.value=cut;b.connect(m);fs.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),d=c.createGain();o.type=w;o.frequency.value=f;o.detune.value=(i%2?4:-4);g.gain.value=v*.6/Math.sqrt(fs.length);l.frequency.value=.05+i*.023;d.gain.value=v*.4/Math.sqrt(fs.length);l.connect(d).connect(g.gain);o.connect(g).connect(b);o.start();l.start();st.push(o,l)})}
  return{m,s,stop(t){st.forEach(x=>x.stop(t))}}}
-let c=null,bus=null,cur=null,id='',iv=0;
-const make=()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;c=new AC();bus=c.createDynamicsCompressor();bus.threshold.value=-24;bus.ratio.value=6;bus.connect(c.destination);return true};
+let c=null,bus=null,out=null,lvl=1,cur=null,id='',iv=0;
+const make=()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;c=new AC();bus=c.createDynamicsCompressor();bus.threshold.value=-24;bus.ratio.value=6;out=c.createGain();out.gain.value=lvl;bus.connect(out).connect(c.destination);return true};
 const plan=()=>{clearTimeout(iv);if(!cur)return;const p=cur.s.e[2];iv=setTimeout(()=>{if(cur&&c.state==='running'&&!document.hidden)ev(c,cur.m,cur.s,c.currentTime+.02);plan()},p*(500+Math.random()*1000))};
 function kill(){clearTimeout(iv);if(!cur)return;const t=c.currentTime,o=cur;cur=null;o.m.gain.cancelScheduledValues(t);o.m.gain.setTargetAtTime(0,t,.25);o.stop(t+1.6);setTimeout(()=>o.m.disconnect(),2200)}
 function go(){if(!id||cur||document.hidden)return;if(!c&&!(navigator.userActivation?navigator.userActivation.hasBeenActive:0))return;if(!c&&!make())return;c.resume();cur=scene(c,id,bus);cur.id=id;cur.m.gain.value=0;cur.m.gain.setTargetAtTime(1,c.currentTime,.7);plan()}
@@ -41,6 +41,7 @@ const wake=()=>{if(!id)return;if(c&&c.state!=='running')c.resume();go()};
 addEventListener('pointerup',wake);addEventListener('keydown',wake);
 document.addEventListener('visibilitychange',()=>{if(!c)return;if(document.hidden)c.suspend();else if(id){c.resume();go()}});
 return{SC,scene,ev,get on(){return cur?cur.id:''},
+ vol(v){lvl=v;if(out)out.gain.setTargetAtTime(v,c.currentTime,.05)},
  set(v){v=SC[v]?v:'';if(v===id)return;id=v;if(cur)kill();if(v)go()},
  /* тихий шорох при перелистывании, чуть теплее при добавлении в корзину */
  tap(add){if(!cur||c.state!=='running')return;const t=c.currentTime,g=env(c,cur.m,t,.03,.06,.22);nz(c,g,t,.3,'bandpass',add?700:1300,.8);if(add){osc(c,env(c,cur.m,t,.01,.05,.5),523.3,t,.6);osc(c,env(c,cur.m,t+.09,.01,.045,.6),784,t+.09,.8)}}}

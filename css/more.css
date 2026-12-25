@@ -22,10 +22,8 @@
   .tabs.rdy.drag::before{transition:transform .09s linear,width .2s;box-shadow:inset 0 1px 1px #ffffffb3,inset 0 -1px 1px #D4FF5Eb3,inset 0 0 0 1px #D4FF5E4d,0 6px 22px #a8e01c4d}
   .tabs.drag{cursor:grabbing}.tabs.drag a[aria-current]:not(.hot){color:#ffffffe0}.tabs.drag .hot{color:var(--lime);translate:0 -2px}.tabs.drag .hot svg{scale:1.16}
 }
-.navtip{position:fixed;z-index:41;left:50%;bottom:calc(var(--tb,74px) + 12px);translate:-50% 8px;padding:10px 16px;border-radius:14px;background:var(--lime);color:var(--limeink);font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.3s var(--ease)}
-.navtip::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;border-radius:3px;background:inherit;rotate:45deg}.navtip.on{opacity:1;translate:-50% 0}
 @media(min-width:861px){.navtip{display:none}}
-body.shop .navtip{bottom:calc(var(--tb,74px) + 82px)}body.shop .navtip::after{display:none}
+body.shop .navtip{bottom:calc(var(--tb,74px) + 82px)}
 
 /* ---- разделы магазина: капля света и барабан ---- */
 .cats{isolation:isolate;overscroll-behavior:contain}
@@ -63,7 +61,7 @@ body.shop .navtip{bottom:calc(var(--tb,74px) + 82px)}body.shop .navtip::after{di
   .shop .bld .tl .ti.bi.on .qty{height:100%;width:100%;background:none;grid-template-columns:36px 1fr 36px}.shop .bld .tl .ti.bi.on .qty button{height:100%;display:grid;place-items:center;border-radius:12px}
   .shop .bld .tl .ti.bi.on .qty b{font-size:15px;padding-top:17px;color:var(--ac)}
 }
-@media(max-width:600px) and (min-height:501px){.shop .bld:not(:has(.fx button:last-child[aria-pressed=true])) .tl .ti.bi.ti{flex:0 0 106px;min-width:106px;width:106px}}
+@media(max-width:600px) and (min-height:501px){.shop .bld .tl .ti.bi.ti{flex:0 0 106px;min-width:106px;width:106px}}
 
 /* ---- команды: эмблема вместо россыпи аватаров ---- */
 .sqd{display:block;flex:none;width:60px;height:60px;filter:drop-shadow(0 6px 14px #a8e01c33)}.sqd svg{width:100%;height:100%;display:block}.empty .sqd{width:96px;height:96px;margin:0 auto 14px}

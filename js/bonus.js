@@ -116,7 +116,7 @@ const A3={
  bskin(v){const b=bo();b.on=b.on===v?'':v;closeSheet();render();toast(b.on?'Оформление надето':'Оформление снято')},
  gvin(v){need(()=>{const b=bo(),g=b.gv[v]=b.gv[v]||{t:[]};g.t.push(newT());g.d=mskDay();S.remind[v]=true;render();toast(g.t.length>1?'Билет дня твой':'Ты участвуешь')})},
  gvout(v){delete bo().gv[v];S.remind[v]=false;render();toast('Участие отменено')},
- snd(){S.snd=S.snd?0:1;soundSet();render();toast(S.snd?'Звук включён':'Звук выключен')},
+ snd(){U.snp=!U.snp;render()}, sndm(){S.snd=S.snd?0:1;volSet();render()},
  cheat(v){need(()=>open_('Сообщить о нарушении',`<form data-f="cheat" data-v="${v||''}"><label class="f">Ник игрока<input class="inp" name="w" required maxlength="24" autocomplete="off" placeholder="Например, Kite"></label><label class="f">Что случилось<select class="inp" name="r">${CHEAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label class="f">Когда и как<textarea class="inp" name="d" rows="3" required maxlength="600" placeholder="Карта, минута, что заметил"></textarea></label>${attUI()}<button class="b go w">Отправить судье</button></form>`))},
  acset(v){const[i,s]=v.split('|'),a=acL().find(x=>x.id===i);a.st=+s;render();toast(ACST[a.st])},
  mset(v){const[i,s]=v.split('|');S.mq.find(x=>x.id===i).st=+s;render();toast(MST[s])}, msee(v){U.see=U.see===v?'':v;render()}

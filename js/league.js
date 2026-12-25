@@ -51,7 +51,7 @@ const lgRun=L=>L.k==='pts'?lgPts(L):L.k==='rr'?lgRound(L):lgSwiss(L,L.solo?lgMy(
 const LGC=[['#7DD3FC','#1D4ED8'],['#FCA5A5','#B91C1C'],['#FDE68A','#B45309'],['#6EE7B7','#047857'],['#C4B5FD','#5B21B6'],['#FDBA74','#C2410C'],['#E5E7EB','#4B5563'],['#A5F3FC','#155E75']];
 const lgT=n=>n===MINE.n?MINE:TEAMS.find(t=>t.n===n)||{n,k:lgH(n)%4,c:LGC[lgH(n+'c')%8]};
 const lgIcon=(L,n)=>L.solo?ini(n,n===me()?'#3F6212':lgT(n).c[1]):crest(lgT(n));
-const lgHead=on=>`<div class="ph lgh">${on?'<a class="h1b" href="#/cups">Турниры</a><h1>Лиги</h1>':'<h1>Турниры</h1><a class="h1b" href="#/league">Лиги</a>'}<span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a>${on?'':`<button class="b ${S.x==='org'||(S.org||[]).length?'go':''}" data-a="newcup" aria-label="Создать турнир">${ic('plus')}<span>Создать</span></button>`}</div>`;
+const lgHead=on=>`<div class="ph lgh"><div class="lgt">${[['cups','Турниры'],['league','Лиги'],['ladder','Ладдеры']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a>${on?'':`<button class="b ${S.x==='org'||(S.org||[]).length?'go':''}" data-a="newcup" aria-label="Создать турнир">${ic('plus')}<span>Создать</span></button>`}</div>`;
 const lgCn=L=>L.solo&&!lgMy()?'Осталось одно место':L.k==='pts'||L.k==='rr'?`Идёт тур ${L.stop+1} из ${L.of}`:(x=>x.champ?'Завершена, победа: '+x.champ:'Идёт '+lgRn(x.cur).toLowerCase())(lgRun(L));
 const lgProg=L=>{if(L.solo&&!lgMy())return[15,16,'15 из 16 игроков'];const x=lgRun(L),n=L.of||8,d=x.champ?n:x.cur-1;return[d,n,`Сыграно ${d} из ${n} ${L.of?'туров':'этапов'}`]};
 const lgCard=L=>{const p=lgProg(L),my=L.solo&&lgMy()||L.k==='pts'&&inTeam();return`<article class="tc" data-key="l-${L.id}"><div class="tc-i">${pic(L.img)}<span class="pz num">${ic('cup')}${L.prize}</span></div><div class="tc-b"><h3>${L.n}</h3><p class="tm-w">${lgCn(L)}</p><ul class="fxs"><li>${L.f}</li><li>${L.sys}</li><li>${L.tier}</li></ul><div class="pl num"><span>${p[2]}</span></div><div class="bar"><i style="width:${p[0]/p[1]*100}%"></i></div></div><a class="open" href="#/league/${L.id}" aria-label="${L.n}"></a><div class="tc-f">${my?`<span class="b s on">${ic('ok')}Ты участвуешь</span>`:L.solo?'<span class="b s go">Участвовать</span>':'<span class="b s">Смотреть</span>'}<span class="gm-n">${GAMES[L.g].s}</span></div></article>`};
@@ -102,7 +102,7 @@ const vDone=v=>!!v&&vEnd(v)&&(v.bo===3||!!v.side);
 const vMaps=(v,c)=>[...v.st.filter(s=>s.a==='pick').map(s=>[s.m,s.w]),[vLeft(v,c)[0][0],2]];
 const SIDE=['Защита','Атака'];
 /* матч турнира или матч лиги в одном виде */
-function matchCtx(id){if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);return j?{c,j,op:'Kite',opc:'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
+function matchCtx(id){if(/^d-/.test(id||''))return ldCtx(id);if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);return j?{c,j,op:'Kite',opc:'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
  const[,lid,r]=id.split('-'),L=LG.find(l=>l.id===lid&&l.solo);if(!L||!lgMy())return null;const x=lgRun(L),n=+r||x.cur,m=x.mm[n];if(!m)return null;return{lg:L,x,n,c:{id:`l-${lid}-${n}`,g:L.g,n:L.n+', '+lgRn(n).toLowerCase(),f:L.f,at:L.at,off:0,len:m.bo===3?'BO3':'BO1',map:'Выбирают игроки',c:16,max:16},j:'ready',op:m.op,opc:lgT(m.op).c[1],bo:m.bo,back:'#/league/'+lid}}
 const cupBy=id=>CUPS.find(c=>c.id===id)||(matchCtx(id)||{}).c;
 
@@ -116,9 +116,9 @@ const vPicked=(M,v)=>{const mp=vMaps(v,M.c);return`<section class="card pane"><h
 
 /* ---------- ход времени: ответ соперника, таймер, подтверждение счёта ---------- */
 const VT={iv:0,k:'',t:0};
-function lgAfter(){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return clearInterval(VT.iv),VT.iv=0,VT.k='';const need_=()=>{const m=S.mt[M.c.id]||{},v=S.vt&&S.vt[M.c.id];return m.s===1&&v&&!vDone(v)||M.lg&&m.s===4};if(need_()){if(!VT.iv)VT.iv=setInterval(lgTick,200);lgTick(1)}else{clearInterval(VT.iv);VT.iv=0;VT.k=''}}
+function lgAfter(){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return clearInterval(VT.iv),VT.iv=0,VT.k='';const need_=()=>{const m=S.mt[M.c.id]||{},v=S.vt&&S.vt[M.c.id];return m.s===1&&v&&!vDone(v)||(M.lg||M.ld)&&m.s===4};if(need_()){if(!VT.iv)VT.iv=setInterval(lgTick,200);lgTick(1)}else{clearInterval(VT.iv);VT.iv=0;VT.k=''}}
 function lgTick(quiet){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return lgAfter();const id=M.c.id,m=S.mt[id]||{},v=S.vt&&S.vt[id],k=id+'|'+m.s+'|'+(v?v.st.length+'|'+(v.side||''):'');if(k!==VT.k){VT.k=k;VT.t=Date.now()}const el=Date.now()-VT.t;
- if(M.lg&&m.s===4){if(!quiet&&el>1800){S.lg.r[M.n]=[m.a,m.b];S.mt[id]=Object.assign({},m,{s:6});VT.k='';render();toast(M.op+' подтвердил счёт')}return}
+ if((M.lg||M.ld)&&m.s===4){if(!quiet&&el>1800){if(M.ld)ldDone(M,m);else S.lg.r[M.n]=[m.a,m.b];S.mt[id]=Object.assign({},m,{s:6});VT.k='';render();toast(M.op+' подтвердил счёт')}return}
  if(!v||m.s!==1||vDone(v))return;const e=$('#vtm');
  if(vEnd(v)){if(v.f===1&&!quiet&&el>1300){v.side=SIDE[lgH(id)%2];render()}else if(v.f===0&&!quiet&&el>30000){v.side=SIDE[0];render();toast('Время вышло, сторона: защита')}return}
  const w=vWho(v);if(e)e.textContent=w?'':Math.max(0,Math.ceil((3e4-el)/1000));if(quiet)return;
@@ -138,7 +138,7 @@ const A4={
  vside(v){const[i,s]=v.split('|');S.vt[i].side=s;render()}
 };
 /* счёт матча лиги: ничьих нет, победитель берёт 13 раундов (16 после овертайма) или 2 карты */
-function lgScore(f,v){const M=matchCtx(v),a=+f.a.value.replace(/\D/g,''),b=+f.b.value.replace(/\D/g,''),hi=Math.max(a,b),lo=Math.min(a,b),e=$('.err',f);if(M.bo===3?hi!==2||lo>1:!(hi===13&&lo<12||hi===16&&lo>11&&lo<15)){e.textContent=M.bo===3?'Матч идёт до двух побед: 2:0 или 2:1':'Победа 13 раундов, при 12:12 овертайм до 16';return false}return true}
+function lgScore(f,v){const M=matchCtx(v),a=+f.a.value.replace(/\D/g,''),b=+f.b.value.replace(/\D/g,''),hi=Math.max(a,b),lo=Math.min(a,b),e=$('.err',f);if(M.ld&&M.c.g!=='cs2'){const d=M.c.g==='dota';if(d?hi!==2||lo>1:hi!==20||lo>19){e.textContent=d?'Матч идёт до двух побед: 2:0 или 2:1':'Матч идёт до 20 устранений, у победителя должно быть 20';return false}return true}if(M.bo===3?hi!==2||lo>1:!(hi===13&&lo<12||hi===16&&lo>11&&lo<15)){e.textContent=M.bo===3?'Матч идёт до двух побед: 2:0 или 2:1':'Победа 13 раундов, при 12:12 овертайм до 16';return false}return true}
 
 /* сценарии для показа */
 SCN.push({n:'Выбор карт перед матчем',r:'solo',cups:true,rec:true,go:'#/match/l-duel-1',lg:{me:'Vektor',r:{}},mt:{'l-duel-1':{s:1}}},{n:'Лига, третий тур',r:'solo',cups:true,rec:true,go:'#/league/duel',lg:{me:'Vektor',r:{1:[13,9],2:[8,13]}}},{n:'Лига, плей-офф',r:'captain',cups:true,rec:true,go:'#/league/duel',lg:{me:'Vektor',r:{1:[13,7],2:[13,10],3:[2,1]}}});
