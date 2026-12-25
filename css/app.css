@@ -476,3 +476,4 @@ button.strip>svg:last-child{width:18px;height:18px;color:var(--t2)}
 @media(min-width:861px) and (max-width:1180px){.hero.out{--x:-56px}.pr-c{left:45%}}
 .cnd{white-space:nowrap}
 .cupage>img{object-position:50% 72%}
+.sbig .open{z-index:3}
