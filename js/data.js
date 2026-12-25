@@ -32,12 +32,29 @@ const CHATS=[
  {id:'news',n:'Новости RYVE',s:'Канал',un:1,c:'#4D7C0F',ms:[['RYVE','Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК','17:45']]},
  {id:'pubg',n:'PUBG Mobile',s:'Общий чат',un:0,c:'#0E7490',ms:[['Drax','Кто пробовал новый режим?','15:20'],['Moss','Вчера играли, весело','15:22']]},
  {id:'help',n:'Поддержка',s:'Отвечаем на вопросы о заказах и турнирах',un:0,c:'#334155',ms:[['Поддержка','Привет! Опиши вопрос, и мы поможем','09:00']]}];
+/* события: from/to это даты, off это «через сколько дней» для событий RYVE, till это час окончания в последний день */
 const EVENTS=[
- {id:'e1',k:'Турнир',n:'Открытый кубок RYVE',d:'Соло, 64 игрока',off:0,at:'19:00',to:'#/cups/open'},
- {id:'e2',k:'Событие',n:'Снежная битва',d:'PUBG Mobile, вечер зимнего режима',off:2,at:'18:00'},
- {id:'e3',k:'Турнир',n:'Зимняя серия',d:'Сквады, приз 60 000 UC',off:3,at:'18:00',to:'#/cups/winter'},
- {id:'e4',k:'Розыгрыш',n:'Итоги розыгрыша «Ледник»',d:'Прямой эфир в Telegram',off:4,at:'18:00'},
- {id:'e5',k:'Турнир',n:'Aegis Weekend',d:'Dota 2, пятёрки',off:2,at:'16:00',to:'#/cups/aegis'}];
+ {id:'open',k:'RYVE',n:'Открытый кубок RYVE',img:'cups/drop.webp',pos:'50% 60%',off:0,at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
+ {id:'house',k:'PUBG Mobile',n:'Битва домов',img:'events/house.webp',from:'2026-12-22',to:'2026-12-25',till:12,d:'Девятый раунд. Голоса за дом можно добавить в магазине.',go:['Голоса','#/shop/pubg/home']},
+ {id:'give',k:'RYVE',n:'Розыгрыш ящика «Ледник»',img:'promo/ice-gold-bg.webp',pos:'50% 70%',from:'2026-12-20',to:'2026-12-31',join:1,d:'Подпишись на канал RYVE и нажми «Участвовать». Победителя назовём 31 декабря в прямом эфире.'},
+ {id:'fenrir',k:'PUBG Mobile',n:'Великий волк Фенрир',img:'events/fenrir.webp',from:'2026-11-25',to:'2026-12-31'},
+ {id:'gift',k:'PUBG Mobile',n:'Подарок за покупку',img:'events/gift.webp',pos:'92% 50%',from:'2026-12-01',to:'2026-12-31',d:'Награды за покупку UC. Уровни и призы смотри в игре.',go:['Купить UC','#/shop/pubg/uc-id']},
+ {id:'pmgc',k:'PUBG Mobile',n:'Событие PMGC',img:'events/pmgc.webp',pos:'70% 50%',from:'2026-12-04',to:'2026-12-31'},
+ {id:'sqd',k:'PUBG Mobile',n:'Коллаборация с THE SQD',img:'events/sqd.webp',from:'2026-12-07',to:'2027-01-12'},
+ {id:'godzilla',k:'PUBG Mobile',n:'Коллаборация с Godzilla',img:'events/godzilla.webp',from:'2026-11-20',to:'2027-01-12'},
+ {id:'bentley',k:'PUBG Mobile',n:'Speed Drift Bentley',img:'events/bentley.webp',from:'2026-11-20',to:'2027-01-12',d:'Машины Bentley для гаража. Все модели уже в магазине.',go:['Машины','#/shop/pubg/bentley']},
+ {id:'royale',k:'PUBG Mobile',n:'Pass Royale A22',img:'events/royale.webp',pos:'70% 50%',from:'2026-11-13',to:'2027-01-14',go:['Купить UC','#/shop/pubg/uc-id']},
+ {id:'mythic',k:'PUBG Mobile',n:'Mythic Forge',img:'events/mythic.webp',from:'2026-11-11',to:'2027-01-15',go:['Купить UC','#/shop/pubg/uc-id']},
+ {id:'pdp',k:'PUBG Mobile',n:'Lucky Spin PDP',img:'events/pdp.webp',pos:'62% 50%',from:'2026-12-21',to:'2027-01-23',go:['Купить UC','#/shop/pubg/uc-id']},
+ {id:'witch',k:'PUBG Mobile',n:'Ведьма ледяной вуали',img:'events/witch.webp',pos:'80% 50%',from:'2026-12-18',to:'2027-01-26'},
+ {id:'miravix',k:'PUBG Mobile',n:'Х-костюм «Миравикс»',img:'events/miravix.webp',pos:'78% 50%',from:'2026-12-01',to:'2027-02-28',d:'Три формы костюма: ледяная, алая и кристальная.',go:['Костюмы','#/shop/pubg/miravix']},
+ {id:'honor',k:'PUBG Mobile',n:'Honor',img:'events/honor.webp',pos:'82% 50%',from:'2026-10-09',to:'2027-02-28'},
+ {id:'holla',k:'PUBG Mobile',n:'Holla Buddy',img:'events/holla.webp',pos:'72% 50%',from:'2026-12-11'},
+ {id:'selection',k:'PUBG Mobile',n:'Selection Lucky Spin',img:'events/selection.webp',pos:'50% 8%',from:'2026-12-25',go:['Купить UC','#/shop/pubg/uc-id']},
+ {id:'winter',k:'RYVE',n:'Зимняя серия',img:'cups/winter.webp',pos:'50% 45%',off:3,at:'18:00',d:'Сквады, приз 60 000 UC.',go:['К турниру','#/cups/winter']},
+ {id:'snow',k:'RYVE',n:'Снежная битва',img:'cups/snow.webp',off:2,at:'18:00',d:'Вечер зимнего режима в PUBG Mobile. Комната появится в чате игры.'},
+ {id:'aegis',k:'RYVE',n:'Aegis Weekend',img:'cups/dota-heroes.webp',pos:'50% 35%',off:2,at:'16:00',d:'Dota 2, пятёрки, приз 25 000 ₽.',go:['К турниру','#/cups/aegis']},
+ {id:'final',k:'RYVE',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
 const PROMO=[
  {id:'crate',n:'Новый ящик «Ледник»',d:'Уже в магазине PUBG Mobile',cta:'Посмотреть',to:'#/shop/pubg/sets',bg:'promo/ice-gold-bg.webp',pos:'50% 60%',ob:'promo/crate.webp',st:'--oh:158px;--ob:-6px'},
  {id:'cup',n:'Открытый кубок RYVE',d:'Сегодня в 19:00 МСК, осталось 8 мест',cta:'К турниру',to:'#/cups/open',bg:'hero/pubg-bg.webp',pos:'30% 62%',ob:'promo/trophy.webp',st:'--oh:150px'},
@@ -62,8 +79,8 @@ const CARS=[['Bentayga Azure','Magnetic',14990,'01_black_suv'],['Bentayga','Whit
 const PR=(k,a)=>[['1m','1 месяц'],['3m','3 месяца'],['6m','6 месяцев'],['12m','12 месяцев']].map((m,i)=>it(k+m[0],m[1],a[i],k+'-'+m[0],{full:(k==='prime'?'Prime, ':'Prime Plus, ')+m[1]}));
 const SHOP={
  pubg:{n:'PUBG Mobile',idl:'PUBG ID',cats:[
-  {id:'uc-id',n:'UC по ID',ic:'uc-pack-v1-01',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
-  {id:'uc-code',n:'UC кодом',ic:'uc-pack-v1-03',stage:'uc',cond:'code',noid:1,build:1,items:UCCODE.map(([v,p])=>it('c'+v,nf(v)+' UC',p,uc(v),{v,sub:'Код'}))},
+  {id:'uc-id',n:'UC по ID',way:'По ID',ic:'uc-pack-v1-01',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
+  {id:'uc-code',n:'UC кодом',way:'Кодом',ic:'uc-pack-v1-03',stage:'uc',cond:'code',noid:1,build:1,items:UCCODE.map(([v,p])=>it('c'+v,nf(v)+' UC',p,uc(v),{v,sub:'Код'}))},
   {id:'pp',n:'Популярность',ic:'pp-10k',cond:'gift',extra:'pp',modes:[['Номиналы',PP.map(([v,p])=>it('p'+v,nf(v*1000)+' ПП',p,v===125?'pp-heli':v===1000?'pp-1m':'pp-'+v+'k',{v,full:nf(v*1000)+' популярности'})),[['Основные',i=>i.v<=60],['До 100 000',i=>i.v<100],['100 000+',i=>i.v>=100],['Все',()=>1]]],
     ['Подарки',[it('moto','Мотоцикл',303.3,'pp-moto',{sub:'20 000 ПП'}),it('plane','Обычный самолёт',520.2,'pp-plane',{sub:'25 000 ПП'}),it('air','Дирижабль',518.3,'pp-airship',{sub:'50 000 ПП'})]]]},
   {id:'sets',n:'Наборы',ic:'set-first',cond:'gift',items:[it('ice','Кейс «Ледник»',137,'crate',{qv:[['×10',137],['×100',1356],['×1 000',13550]]}),it('first','Набор первой покупки',120.6,'set-first'),it('mat','Набор материалов',301.4,'set-materials'),it('emb','Мифическая эмблема',386.5,'set-emblem'),it('myth','Набор миф. эмблем',430.2,'set-mythic')]},
