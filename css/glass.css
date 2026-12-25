@@ -1,0 +1,24 @@
+/* RYVE ARENA: стеклянная нижняя панель. Одна «капля» перетекает к выбранному разделу, края преломляют фон (Chrome), в Safari мягкое размытие */
+@media(max-width:860px){
+  .tabs{--gr:33px;padding:4px;border-radius:var(--gr);
+    background:linear-gradient(180deg,#ffffff24 0,#ffffff08 46%,#ffffff12 100%),#0A0E1594;
+    -webkit-backdrop-filter:blur(14px) saturate(200%) brightness(1.08);backdrop-filter:blur(14px) saturate(200%) brightness(1.08);
+    box-shadow:0 12px 32px #000000a6,0 2px 6px #00000066,inset 0 -10px 18px -12px #D4FF5E3d,inset 0 10px 16px -12px #ffffff4d}
+  .tabs.lens{-webkit-backdrop-filter:url(#lens) blur(5px) saturate(190%) brightness(1.08);backdrop-filter:url(#lens) blur(5px) saturate(190%) brightness(1.08)}
+  /* ободок: свет сверху слева, лаймовый отсвет снизу справа */
+  .tabs::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(115deg,#ffffffb3 0,#ffffff3d 18%,#ffffff14 45%,#D4FF5E1f 62%,#D4FF5E8c 88%,#ffffff80 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .tabs a{border-radius:29px;color:#ffffffe0;text-shadow:0 1px 3px #000000b3}.tabs a svg{filter:drop-shadow(0 1px 2px #00000080)}
+  .tabs a::before{display:none}
+  .tabs a[aria-current]{color:var(--lime)}
+  .tabs a:active{transform:scale(.93)}
+  /* капля */
+  .tabs::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:29px;opacity:var(--on,0);
+    background:radial-gradient(90% 70% at 50% 112%,#D4FF5E52,#0000 72%),linear-gradient(180deg,#ffffff38,#ffffff0f 55%,#D4FF5E1f);
+    box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #D4FF5E8c,inset 0 0 0 1px #D4FF5E2e,0 3px 10px #00000059}
+  .tabs.rdy::before{transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .3s,opacity .2s}
+}
+@media(max-width:350px){.tabs{--gr:32px;padding:3px}.tabs a{font-size:11px}.tabs::before{top:3px;bottom:3px}}
+@media(prefers-reduced-motion:reduce){.tabs.rdy::before{transition:none}}
+@media(prefers-reduced-transparency:reduce){.tabs,.tabs.lens{background:#10141c;-webkit-backdrop-filter:none;backdrop-filter:none}}

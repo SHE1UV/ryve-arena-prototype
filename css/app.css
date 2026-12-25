@@ -763,7 +763,7 @@ body:not(.shop) main{overflow-x:clip}
   .shop .bld .act .ib{width:40px}.shop .act a.b.get,.shop .act .b.get{min-width:142px;padding:0 6px;font-size:13px}
 }
 /* телефон лёжа: сцена слева, фильтры, номиналы и покупка справа, всё на одном экране */
-@media(min-width:601px) and (max-width:1000px) and (max-height:500px){
+@media(min-width:520px) and (max-width:1000px) and (max-height:500px){
   body.shop{padding-bottom:0}.shop .tabs{display:none}
   .shop .top>div{height:48px;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
   .shop .nav{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}.shop .nav a{padding:0 6px;font-size:12.5px;flex:none}.shop .nav a[aria-current]::after{left:6px;right:6px}
@@ -799,8 +799,20 @@ body:not(.shop) main{overflow-x:clip}
   body.shop .buy{box-shadow:none}.shop .buy .nm{flex:1;min-width:0;grid-template-columns:minmax(0,1fr)}.shop .act{flex:none}.shop .act .b{min-width:170px}
 }
 /* узкий телефон лёжа: в меню первым стоит текущий раздел, остальные листаются */
-@media(min-width:601px) and (max-width:900px) and (max-height:500px){
+@media(min-width:520px) and (max-width:900px) and (max-height:500px){
   .shop .nav a:nth-child(n){margin:0}.shop .nav a[aria-current]{order:-1}
+}
+/* самый маленький телефон лёжа */
+@media(min-width:520px) and (max-width:600px) and (max-height:500px){
+  body.shop main:has(.shead):has(.sx){--rh:clamp(49px,calc((100svh - 222px)/2),70px);padding-bottom:4px}
+  .shop .shead~.sx .dh,.shop .dh .og{height:38px!important}.shop .sx .dh .og>*{height:32px}
+  body.shop .bld:not(#x) .tl{gap:6px 8px}
+  body.shop .bld:not(#x) .tl .ti.bi{padding:2px 5px 4px;gap:1px}body.shop .bld:not(#x) .tl .ti.bi b{line-height:18px}
+  body.shop .bld:not(#x) .tl .ti.bi i,body.shop .bld:not(#x) .tl .ti.bi .qty,body.shop .bld:not(#x) .tl .ti.bi .qty button{height:calc(var(--rh) - 27px);line-height:calc(var(--rh) - 27px)}
+  body.shop .bld:not(#x) .tl .ti.bi .qty button{display:grid;place-items:center;padding:0;min-height:0}
+  .shop .sx{gap:6px}.shop .buy{height:46px;margin-top:6px;gap:8px}
+  .shop .buy .nm>b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.shop .buy .cnd{font-size:12px;white-space:nowrap}
+  .shop .bld .act .ib{width:38px}.shop .act .b,.shop .act a.b.get,.shop .act .b.get{min-width:140px;padding:0 8px;font-size:13px}
 }
 /* планшет стоя с компьютерной раскладкой: сцена крупнее, без пустоты вокруг */
 @media(min-width:861px) and (max-aspect-ratio:1/1){
