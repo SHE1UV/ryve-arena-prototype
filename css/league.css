@@ -1,0 +1,63 @@
+/* RYVE ARENA: лиги и выбор карт */
+
+/* ---- переключение «Турниры / Лиги» прямо в заголовке ---- */
+.h1b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--t3);min-height:44px;display:inline-flex;align-items:center}.h1b:hover{color:var(--tx)}
+@media(max-width:600px){.h1b{font-size:20px}.ph.lgh{gap:12px;flex-wrap:nowrap}}
+@media(max-width:380px){.lgh .b[data-a=newcup]{width:44px;padding:0;flex:none}.lgh .b[data-a=newcup] span{display:none}}
+
+/* ---- страница лиги ---- */
+.lvw{margin-bottom:18px}
+.lsg{display:grid;margin-bottom:14px}.lsg button{padding:0 4px}
+.lrd .bcol{display:none;gap:16px}.lrd .bcol.cur{display:flex}.lrd h3{display:none}
+.lgp{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.lgp small{grid-column:1/-1;color:var(--t2);font-size:13px;margin:0!important}
+@media(min-width:1241px){.lsg:has(+.lrd:not(.one)){display:none}.lrd:not(.one){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.lrd:not(.one) .bcol{display:flex}.lrd:not(.one) h3{display:flex;justify-content:space-between;gap:6px;color:var(--t2)}.lrd:not(.one) .lgp{grid-template-columns:minmax(0,1fr)}}
+.lrd h3 i{font-style:normal;color:var(--lime)}
+.lgw{border:1px dashed var(--line);border-radius:14px;padding:18px 12px;color:var(--t3);font-size:13px;display:grid;justify-items:center;gap:8px;text-align:center}
+button.bm{display:block;width:100%;text-align:left;transition:border-color .2s}button.bm:hover{border-color:#4A4E57}.bm em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.bm span{gap:8px}
+.bm.my{border-color:var(--limeline);background:var(--limebg)}.bm.my span+span{border-color:var(--limeline)}.bm.wait span{color:var(--t2)}
+.pips{display:flex;align-items:center;gap:7px;margin-bottom:16px}.pips i{flex:1;height:6px;border-radius:3px;background:var(--p3)}.pips .w{background:var(--lime)}.pips .l{background:var(--bad)}.pips b{font-size:20px;padding:0 6px}
+.lkv{margin:18px 0 0}.lg2 .side h2{margin-bottom:6px}
+.lhow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.lhow li{display:grid;gap:10px;font-weight:600;align-content:start}.lhow b{width:34px;height:34px;border-radius:11px;background:var(--limebg);color:var(--lime);display:grid;place-items:center}.lhow small{display:block;color:var(--t2);font-weight:400;font-size:14px;margin-top:3px}
+@media(max-width:700px){.lhow{grid-template-columns:minmax(0,1fr);gap:14px}.lhow li{grid-template-columns:34px minmax(0,1fr);gap:12px}}
+
+/* ---- таблица ---- */
+.ltb{width:100%;border-collapse:collapse;font-size:14px}.ltb th,.ltb td{padding:9px 8px;text-align:right;white-space:nowrap}.ltb thead th{color:var(--t3);font-weight:500;font-size:13px;padding-top:0}
+.ltb th:nth-child(2){text-align:left;width:99%;max-width:0}.ltb td:first-child,.ltb th:first-child{text-align:left;padding-left:4px;width:30px}
+.ltb tbody tr{border-top:1px solid var(--line)}.ltb tbody th{font-weight:600}.ltb tbody th>*{vertical-align:middle}.ltb tbody th .crest,.ltb tbody th .in{display:inline-grid;width:28px;height:28px;font-size:12px;margin-right:10px}.ltb tbody th span:last-child{display:inline-block;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis}
+.ltb td{color:var(--t2)}.ltb td b{color:var(--tx);font-size:15px}.ltb .rk3{color:var(--lime);font-weight:700}.ltb .cut{border-bottom:2px solid var(--limeline)}
+.ltb .my{background:var(--limebg)}.ltb .my>:first-child{border-radius:10px 0 0 10px}.ltb .my>:last-child{border-radius:0 10px 10px 0}
+.ltb .ok{color:var(--lime)}.ltb .wr{color:var(--warn)}.ltb .no{color:var(--t3)}.ltn{margin-top:14px;font-size:14px}
+@media(max-width:1100px){.ltb .hs{display:none}}@media(max-width:700px){.ltb .hm{display:none}.ltb th,.ltb td{padding:9px 6px}}@media(min-width:501px) and (max-width:700px){.ltb.pts .hs{display:table-cell}}
+
+/* ---- выбор карт ---- */
+.vbh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.vbh h2{margin:0}
+.vsq{list-style:none;display:flex;gap:6px;margin:0;padding:0}.vsq li{width:28px;height:28px;border-radius:9px;background:var(--p2);color:var(--t3);display:grid;place-items:center}.vsq svg{width:14px;height:14px}.vsq .pick{color:var(--lime)}.vsq .d{opacity:.45}.vsq .c{background:var(--lime);color:var(--limeink)}
+.mps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mp{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1.3;border-radius:16px;overflow:hidden;padding:12px 14px;text-align:left;border:1px solid var(--line);background:var(--p2);color:var(--tx);transition:border-color .2s,translate .2s var(--ease),filter .35s,opacity .35s}
+.mp::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,#000d)}.mp>b,.mp>small{position:relative;z-index:1}.mp b{font-size:17px;font-weight:700;line-height:1.2}.mp small{color:var(--t2);font-size:12px;min-height:16px;line-height:16px}
+.mpa{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(90% 90% at 70% 0,color-mix(in srgb,var(--m) 60%,#0b0d12),color-mix(in srgb,var(--m) 14%,#0b0d12) 75%)}.mg{fill:none;stroke:#0006;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.mr{fill:color-mix(in srgb,var(--m) 45%,#10131a);stroke:color-mix(in srgb,var(--m) 70%,#fff);stroke-width:.8;stroke-opacity:.8}
+.mp:not(:disabled):is(button):hover{border-color:var(--lime);translate:0 -2px}.mp:not(:disabled):is(button) small{color:var(--lime)}.mp:disabled{cursor:default}
+.mp.ban{filter:grayscale(1);opacity:.42}.mp.ban b{text-decoration:line-through}.mp.pick,.mp.dec{border-color:var(--limeline)}.mp.dec{box-shadow:0 0 0 1px var(--lime),0 10px 30px #a8e01c26;border-color:var(--lime)}.mp.pick small,.mp.dec small{color:var(--lime)}
+.mpk.n1{grid-template-columns:minmax(0,1fr)}.mpk.n1 .mp{aspect-ratio:auto;height:150px}.mpk.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.mpk.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vtm{position:relative;height:44px;border-radius:14px;background:var(--p2);overflow:hidden;display:grid;place-items:center}.vtm i{position:absolute;inset:0;background:var(--limebg);transform-origin:0 50%;animation:vtm 30s linear forwards}.vtm.op i{animation-duration:1.2s;background:var(--p3)}.vtm b{position:relative;font-size:18px;color:var(--lime)}@keyframes vtm{to{transform:scaleX(0)}}
+.vbd+.pane{margin-top:18px}
+@media(min-width:861px) and (max-width:1240px){.mps:not(.mpk){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.mps:not(.mpk){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mp{aspect-ratio:1.75;padding:9px 12px;border-radius:14px}.mp b{font-size:15px}.vbh{align-items:flex-start;flex-direction:column}.mpk.n3{gap:8px}.mpk.n3 .mp{aspect-ratio:.9;padding:9px}.mpk.n3 .mp b{font-size:13px}.mpk.n3 .mp small{font-size:11.5px;line-height:14px;min-height:42px}.vsq li{width:32px}}
+.steps.vfive{grid-template-columns:repeat(5,1fr)}
+.lms{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin:6px 0 12px}.lms>div{display:grid;justify-items:center;gap:8px}.lms strong{font-size:32px;font-weight:800}
+.rul{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--t2)}
+@media(prefers-reduced-motion:reduce){.vtm i{animation:none}.mp{transition:none}}
+
+/* ---- рейтинг команд ---- */
+.lrt{margin-top:18px}.lrh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.lrh h2{margin:0}.lrh .chips{margin:0;padding:2px 0}.ltb .rkd{color:var(--bad)}.lrf{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.lrf .note{font-size:14px}.lrf .b{flex:none}
+/* семь карт заполняют сетку без пустой клетки */
+@media(min-width:1101px){.mps:not(.mpk){grid-template-columns:repeat(12,minmax(0,1fr))}.mps:not(.mpk) .mp{grid-column:span 3;aspect-ratio:auto;height:148px}.mps:not(.mpk) .mp:nth-child(n+5){grid-column:span 4}}
+@media(min-width:701px) and (max-width:1100px){.mps:not(.mpk){grid-template-columns:repeat(12,minmax(0,1fr))}.mps:not(.mpk) .mp{grid-column:span 3;aspect-ratio:auto;height:132px}.mps:not(.mpk) .mp:nth-child(n+5){grid-column:span 4}}
+@media(max-width:700px){.mps:not(.mpk) .mp:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;height:92px}}
+/* телефон: пока идёт выбор, карты сразу под ходом, а ссылки ниже */
+.vlm{display:none}@media(max-width:860px){.alinks.vlk{display:none}.alinks.vlm{display:block}}
+/* вкладки турнира на телефоне: все четыре помещаются, без лишнего зазора */
+@media(max-width:600px){.lvw.ctb{display:grid;grid-template-columns:repeat(4,auto);width:100%;margin-bottom:0}.lvw.ctb button{padding:0 4px;font-size:14px;min-width:0}}
+@media(min-width:370px) and (max-width:600px){.lg2 .alinks{grid-template-columns:max-content max-content;gap:0 22px}.lg2 .alinks .lnk{font-size:14px;white-space:nowrap}}
+@media(max-width:380px){.lvw:not(.ctb){display:grid;width:100%;grid-auto-columns:auto}.lvw:not(.ctb) button{padding:0 6px;font-size:14px}}
+@media(max-width:380px){.vsq{gap:4px}}

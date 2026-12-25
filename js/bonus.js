@@ -123,5 +123,5 @@ const A3={
 };
 const F3={
  promo(f){const c=f.c.value.trim().toUpperCase(),b=bo();if(c!=='RYVE2026')return toast('Такого промокода нет');if(b.code[c])return toast('Этот промокод уже применён');b.code[c]=1;const p=wheelL()[0];if(p){b.got.push(p[0]);toast('Открыто: '+p[1])}else toast('Всё оформление уже открыто');f.reset();render()},
- cheat(f,v){const c=CUPS.find(c=>c.id===v),n=FILES.length;acL().unshift({id:'A-'+(102+S.ac.filter(a=>a.by).length),who:f.w.value.trim(),why:f.r.value,d:f.d.value.trim(),cup:c?c.n:'',by:me(),sig:[c?c.n:'Без турнира',n?pl(n,'вложение','вложения','вложений'):'Без записи'],st:0});FILES.length=0;closeSheet();render();toast('Жалоба у судьи, ответим в уведомлениях')}
+ cheat(f,v){const c=cupBy(v),n=FILES.length;acL().unshift({id:'A-'+(102+S.ac.filter(a=>a.by).length),who:f.w.value.trim(),why:f.r.value,d:f.d.value.trim(),cup:c?c.n:'',by:me(),sig:[c?c.n:'Без турнира',n?pl(n,'вложение','вложения','вложений'):'Без записи'],st:0});FILES.length=0;closeSheet();render();toast('Жалоба у судьи, ответим в уведомлениях')}
 };

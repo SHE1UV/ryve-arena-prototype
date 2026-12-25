@@ -21,13 +21,13 @@ const crest=(t,c='')=>`<svg class="crest ${c}" viewBox="0 0 100 100" aria-hidden
 
 /* ---------- состояние ---------- */
 const KEY='ryve-proto-1';
-const BASE={scn:13,role:'solo',cups:true,rec:true,x:'',game:'pubg',join:{},applied:{},remind:{},notif:false,open:false,full:false,cart:{},pid:{},sent:{},orders:[],read:false,pay:'sbp',games:true,tk:[],mt:{},org:[],inv:{},svc:{},block:{},rd:{},kick:{},sub:{m30:1,m5:1,ord:1},sb:1,ci:0,gave:'',form:'',td:'',cx:{},bo:null,bon:false,snd:1,mq:[],ac:null};
+const BASE={scn:13,role:'solo',cups:true,rec:true,x:'',game:'pubg',join:{},applied:{},remind:{},notif:false,open:false,full:false,cart:{},pid:{},sent:{},orders:[],read:false,pay:'sbp',games:true,tk:[],mt:{},org:[],inv:{},svc:{},block:{},rd:{},kick:{},sub:{m30:1,m5:1,ord:1},sb:1,ci:0,gave:'',form:'',td:'',cx:{},bo:null,bon:false,snd:1,mq:[],ac:null,lg:null,vt:{}};
 let S=JSON.parse(JSON.stringify(BASE));
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(S.tn)MINE.n=S.tn;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* временное состояние экрана */
-const U={day:null,wk:0,pi:0,f:{},br:0,cat:{},mode:{},flt:{},sel:{},qv:{},hit:0,ev:0,q:'',dir:'r',err:{},pend:null,mon:0};
+const U={day:null,wk:0,pi:0,f:{},cat:{},mode:{},flt:{},sel:{},qv:{},ct:null,lv:'',lr:0,hit:0,ev:0,q:'',dir:'r',err:{},pend:null,mon:0};
 
 const now=new Date(); const dayAt=o=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o);
 const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -188,11 +188,11 @@ function kids(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((y,i)
   if(x.nodeName==='INPUT'){if(x.type==='radio'||x.type==='checkbox')x.checked=y.hasAttribute('checked');else if(was!==y.getAttribute('value')&&document.activeElement!==x)x.value=y.getAttribute('value')||'';return}
   if(!('keep'in x.dataset))kids(x,y)});A.slice(B.length).forEach(n=>n.remove())}
 const paint=(el,h)=>{const t=document.createElement('template');t.innerHTML=h;kids(el,t.content)};
-const PAGES={home,cups:r=>r[1]?cupPage(r[1]):cupsPage(),teams:r=>r[1]?myTeam():teamsPage(),match:r=>matchPage(r[1]),org:r=>orgPage(r[1]),join:r=>joinPage(r[1]),calendar:calPage,services:servPage,help:helpPage,chat:r=>CH.page(r[1]),events:r=>r[1]?eventPage(r[1]):eventsPage(),bonus:bonusPage,fair:fairPage,control:controlPage,shop:r=>r[1]?shopPage():shopRoot(),checkout,order:r=>orderPage(r[1]),profile,doc:r=>docPage(r[1]),
+const PAGES={home,cups:r=>r[1]?cupPage(r[1]):cupsPage(),teams:r=>r[1]?myTeam():teamsPage(),match:r=>matchPage(r[1]),league:r=>leaguePage(r[1]),org:r=>orgPage(r[1]),join:r=>joinPage(r[1]),calendar:calPage,services:servPage,help:helpPage,chat:r=>CH.page(r[1]),events:r=>r[1]?eventPage(r[1]):eventsPage(),bonus:bonusPage,fair:fairPage,control:controlPage,shop:r=>r[1]?shopPage():shopRoot(),checkout,order:r=>orderPage(r[1]),profile,doc:r=>docPage(r[1]),
  nf404:()=>`<div style="margin-top:26px">${empty('brand/store-search-empty.webp','Такой страницы нет','Ссылка устарела или в адресе опечатка','<a class="b go" href="#/home">На главную</a><a class="b" href="#/help">Помощь</a>')}</div>`};
-const PAR={checkout:'shop',order:'shop',services:'shop',match:'cups',org:'cups',calendar:'cups',join:'teams',bonus:'shop',fair:'cups',control:'cups'};
-const TITLE={home:'Главная',cups:'Турниры',teams:'Команды',chat:'Общение',events:'События',shop:'Магазин',checkout:'Корзина',order:'Заказ',profile:'Профиль',match:'Матч',org:'Пульт организатора',join:'Приглашение',calendar:'Календарь',services:'Игровые услуги',help:'Помощь',nf404:'Страница не найдена',bonus:'Бонусы',fair:'Честная игра',control:'Проверка'};
-const ttl=r=>{const c=r[1]&&CUPS.find(c=>c.id===r[1]);return r[0]==='doc'?(LEGAL[r[1]]||['Документы'])[0]:c?c.n:r[0]==='events'&&EVENTS.some(e=>e.id===r[1])?EVENTS.find(e=>e.id===r[1]).n:r[0]==='bonus'&&r[1]?'Розыгрыши':r[0]==='shop'&&SHOP[r[1]]?SHOP[r[1]].n:TITLE[r[0]]};
+const PAR={checkout:'shop',order:'shop',services:'shop',match:'cups',league:'cups',org:'cups',calendar:'cups',join:'teams',bonus:'shop',fair:'cups',control:'cups'};
+const TITLE={home:'Главная',cups:'Турниры',teams:'Команды',chat:'Общение',events:'События',shop:'Магазин',checkout:'Корзина',order:'Заказ',profile:'Профиль',match:'Матч',league:'Лиги',org:'Пульт организатора',join:'Приглашение',calendar:'Календарь',services:'Игровые услуги',help:'Помощь',nf404:'Страница не найдена',bonus:'Бонусы',fair:'Честная игра',control:'Проверка'};
+const ttl=r=>{const c=r[1]&&CUPS.find(c=>c.id===r[1]);return r[0]==='doc'?(LEGAL[r[1]]||['Документы'])[0]:c?c.n:r[0]==='league'&&LG.some(l=>l.id===r[1])?LG.find(l=>l.id===r[1]).n:r[0]==='events'&&EVENTS.some(e=>e.id===r[1])?EVENTS.find(e=>e.id===r[1]).n:r[0]==='bonus'&&r[1]?'Розыгрыши':r[0]==='shop'&&SHOP[r[1]]?SHOP[r[1]].n:TITLE[r[0]]};
 let pageKey='';
 const pkey=r=>r[0]==='shop'&&r[1]?'shop/'+r[1]:r[0]==='help'&&(!r[1]||HELP.some(h=>h[0]===r[1]))?'help':r.join('/');
 function render(){const r=route();if(!PAGES[r[0]])r[0]='nf404';const sk=r[0]==='shop'&&r[1],bar=sk;document.body.classList.toggle('shop',!!bar);Amb.set(sk&&S.snd&&!ctx().build?ctx().C.id:'');if(sk){const c=ctx(),f=FIT[c.it.img];document.body.style.setProperty('--ac',c.build||!f?'#FFB648':f[3])}document.body.classList.toggle('inchat',r[0]==='chat');
@@ -201,13 +201,15 @@ function render(){const r=route();if(!PAGES[r[0]])r[0]='nf404';const sk=r[0]==='
   const th=$('.tl .hit,.tl [aria-pressed=true]');if(th){const b=th.parentNode,x=th.offsetLeft-b.offsetLeft;if(x<b.scrollLeft||x+th.offsetWidth>b.scrollLeft+b.clientWidth)b.scrollLeft=x-(b.clientWidth-th.offsetWidth)/2}
   for(const ca of[$('.cats [aria-current]'),$('.fx [aria-pressed=true]')])if(ca){const b=ca.parentNode,x=ca.getBoundingClientRect(),y=b.getBoundingClientRect();if(x.left<y.left||x.right>y.right-20)b.scrollLeft+=x.left-y.left-(y.width-x.width)/2}
   edge();window.NavFx&&NavFx();
-  mountArena();lightUp();const gg=$('.many .games');if(gg){const c=gg.children;gg.style.setProperty('--three',c[2].offsetLeft+c[2].offsetWidth-c[0].offsetLeft+'px')}const m=$('#msgs');if(m&&!m.closest('.cx'))m.scrollTop=m.scrollHeight;CH.after();save()}
+  mountArena();lightUp();const gg=$('.many .games');if(gg){const c=gg.children;gg.style.setProperty('--three',c[2].offsetLeft+c[2].offsetWidth-c[0].offsetLeft+'px')}const m=$('#msgs');if(m&&!m.closest('.cx'))m.scrollTop=m.scrollHeight;CH.after();lgAfter();save()}
 /* откуда пришли: стрелка «назад» возвращает туда же, а не всегда в один раздел */
 function came(r){const h=location.hash||'#/home',w=U.last||'',[,p,s]=w.split('/');U.last=h;if(!w||h===w)return;
   if(r[0]==='calendar'&&['home','cups','events'].includes(p)&&!s)U.cFrom=w;if(r[0]==='events'&&r[1]&&!(p==='events'&&s))U.eFrom=w;if(r[0]==='bonus'&&['home','shop','profile','checkout'].includes(p))U.bFrom=w;if(r[0]==='fair'&&p!=='fair'&&p!=='control')U.fFrom=w}
 function onRoute(){const r=route(),k=pkey(r),fresh=k!==pageKey;came(r);U.err={};if(fresh)U.q='';closeSheet();
   const go=()=>{render();if(fresh)scrollTo(0,0);const c=$('.cat[aria-pressed=true]');if(c&&c.parentNode.scrollWidth>c.parentNode.clientWidth)c.parentNode.scrollTo({left:c.offsetLeft-c.parentNode.clientWidth/2+c.clientWidth/2,behavior:fresh?'auto':'smooth'})};
-  if(fresh&&pageKey&&document.startViewTransition&&!calm.matches&&!document.hidden){const t=document.startViewTransition(go);t.ready.catch(()=>{});t.finished.catch(()=>{})}else go()}
+  if(fresh&&pageKey&&document.startViewTransition&&!calm.matches&&!document.hidden){let ran=0;const run=()=>{if(!ran){ran=1;go()}},t=document.startViewTransition(run);t.ready.catch(()=>{});t.finished.catch(()=>{});
+    /* браузер не начал анимацию: открываем страницу без неё */
+    setTimeout(()=>{if(!ran){run();t.skipTransition()}},350)}else go()}
 
 /* ---------- окна ---------- */
 const sheet=$('#sheet');
@@ -254,7 +256,7 @@ const A={ordall(){U.ordAll=!U.ordAll;render()},
  battle(){open_('К окончанию битвы',`<p class="note" style="margin-bottom:14px">Отправим 50 000 ПП точно ко времени. Чем ближе к концу, тем выше цена.</p><form data-f="battle"><div class="pay">${BATTLE.map((b,i)=>`<label><input type="radio" name="b" value="${i}"${i?'':' checked'}>${b[0]}<span class="num" style="color:var(--tx);font-weight:600">${rub(b[1])}</span></label>`).join('')}</div><label class="f" style="margin-top:16px">Битва заканчивается, время МСК<input class="inp" type="time" name="t" required value="21:00"></label><button class="b go w">Добавить</button></form>`)},
  calc(){open_('Рассчитать очки',`<form id="calc" data-f="none"><div class="seg" style="display:grid;margin-bottom:16px">${[['solo','Соло'],['team','Команда']].map(([k,n],i)=>`<label class="sg"><input type="radio" name="t" value="${k}"${i?'':' checked'}><span>${n}</span></label>`).join('')}</div><label class="f">Твоя популярность<input class="inp num" name="a" inputmode="numeric" value="130 000"></label><label class="f">Популярность соперника<input class="inp num" name="b" inputmode="numeric" value="20 000"></label></form><dl class="kv card" id="cres" style="margin:0;padding:16px;background:var(--p2);grid-template-columns:1fr 1fr"></dl><p class="note" style="margin-top:12px">Победитель получает свою базу и половину базы соперника</p>`);calcOut()},
  onext(v){const o=S.orders.find(o=>o.id===v);o.st++;if(o.st===1)boPaid(o);S.read=false;render()},
- setscn(v){const n=+v,s=SCN[n-1];Object.assign(S,{scn:n,role:s.r,cups:s.cups||['p-cup'].includes(s.x),rec:s.rec,x:s.x||'',game:'pubg',join:s.x==='joined'?{open:'joined'}:s.x==='ready'?{winter:'ready'}:{},applied:s.x==='pending'?{north:1}:{},notif:s.x==='notify',open:s.x==='open',full:s.x==='full',read:false,games:s.x!=='nogames'});U.day=s.x==='noday'?4:null;if(s.x==='noday'){A.day(4)}else U.wk=0;U.pi=0;S.mt={};S.gave='';S.kick={};S.rd={};U.f={};closeSheet();const stay=!s.x&&['cups','teams','events','calendar','profile'].includes(route()[0])&&!route()[1];if(!stay&&route()[0]!=='home')location.hash='#/home';pageKey='';render();if(!stay)scrollTo(0,0)}
+ setscn(v){const n=+v,s=SCN[n-1];Object.assign(S,{scn:n,role:s.r,cups:s.cups||['p-cup'].includes(s.x),rec:s.rec,x:s.x||'',game:'pubg',join:s.x==='joined'?{open:'joined'}:s.x==='ready'?{winter:'ready'}:{},applied:s.x==='pending'?{north:1}:{},notif:s.x==='notify',open:s.x==='open',full:s.x==='full',read:false,games:s.x!=='nogames'});U.day=s.x==='noday'?4:null;if(s.x==='noday'){A.day(4)}else U.wk=0;U.pi=0;S.mt=s.mt?JSON.parse(JSON.stringify(s.mt)):{};S.lg=s.lg?JSON.parse(JSON.stringify(s.lg)):null;S.vt={};U.ct=null;U.lv='';U.lr=0;U.br=undefined;S.gave='';S.kick={};S.rd={};U.f={};closeSheet();if(s.go){if(location.hash!==s.go)return location.hash=s.go;pageKey='';render();return scrollTo(0,0)}const stay=!s.x&&['cups','teams','events','calendar','profile'].includes(route()[0])&&!route()[1];if(!stay&&route()[0]!=='home')location.hash='#/home';pageKey='';render();if(!stay)scrollTo(0,0)}
 };
 
 const hm=()=>new Date().toTimeString().slice(0,5);
@@ -268,7 +270,7 @@ const F={
   need(()=>{const bn=bonUse(),o={id:'R-'+(1042+S.orders.length),sum:total(),bon:bn,st:bn&&bn===total()?1:0,items:cart().map(({k,name,sub,q,p,img})=>({k,name,sub,q,p,img}))};S.orders.unshift(o);if(bn)boLog('Списали за заказ '+o.id,-bn,'cart');S.bon=false;S.cart={};location.hash='#/order/'+o.id})}
 };
 
-Object.assign(A,A2,A3,CH.A);Object.assign(F,F2,F3,CH.F);
+Object.assign(A,A2,A3,A4,CH.A);Object.assign(F,F2,F3,CH.F);
 
 /* ---------- события ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(b.tagName==='A')e.preventDefault();const f=A[b.dataset.a];f&&f(b.dataset.v,b);return}

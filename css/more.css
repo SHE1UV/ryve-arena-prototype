@@ -1,8 +1,8 @@
 /* RYVE ARENA: обновление навигации, событий, бонусов и проверок */
 
 /* ---- герой: верх персонажа плавно переходит в основной кадр, без видимой границы ---- */
-.out .hero-ch img{-webkit-mask:linear-gradient(#000 34%,#0000 96%);mask:linear-gradient(#000 34%,#0000 96%)}
-.sbig.out .hero-ch img{-webkit-mask:linear-gradient(#000 40%,#0000 98%);mask:linear-gradient(#000 40%,#0000 98%)}
+/* край карточки проходит на 60-74% высоты слоя: до 80% он непрозрачный, иначе сквозь шлем видно небо и рамку */
+.out .hero-ch img{-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
 @media(min-width:861px){.cupage.csw picture img{object-position:100% 26%!important}}
 
 /* ---- заголовок: стрелка и название в одной строке ---- */
