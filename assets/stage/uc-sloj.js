@@ -160,5 +160,5 @@ function mount(A,opt){
     fling(d,cb){T.grab=0;if(!pad||!L.some(x=>x.out==null&&tm-x.t0>1)){cb&&cb();return}FL={t:0,x0:T.ox,z0:T.oz,cb,back:false};T.vt+=d?.9:.5},timing:{hit:TF,rest:TF+sim().dur,hits:ev.map(e=>[+(TF+e[0]).toFixed(3),+e[1].toFixed(2)])},pose,view:T,destroy(){gone=true;off();L=[];if(pad)pad.remove()}};
   if(opt.start!==false&&!rec)(function go(){if(gone||L.length)return;if(A.ready)api.again();else setTimeout(go,50)})();
   return api}
-window.UCDrop={mount,clink,air};
+window.UCDrop={mount,clink,air,FT};
 })();

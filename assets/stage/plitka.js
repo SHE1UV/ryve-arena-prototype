@@ -25,11 +25,11 @@ function tri(outer,holes){                       /* разбивка на тре
   const o=[];let g=0;while(p.length>3&&g++<5000){let ok=false;for(let i=0;i<p.length;i++){const a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length],k=cr(a,b,c);if(k<-1e-12)continue;
       if(k>1e-12&&p.some(q=>!same(q,a)&&!same(q,b)&&!same(q,c)&&cr(a,b,q)>-1e-12&&cr(b,c,q)>-1e-12&&cr(c,a,q)>-1e-12))continue;if(k>1e-12)o.push(a,b,c);p.splice(i,1);ok=true;break}if(!ok)throw Error('tri')}
   o.push(...p);return o}
-function mesh(){
+function mesh(Q){
   const v=[];
   const half=(out,s)=>{const put=(x,y,z,n,m)=>v.push(x,y*s,z,n[0],n[1]*s,n[2],m,s);
     const flat=(t,y,m)=>{for(let i=0;i<t.length;i+=3)for(const q of[t[i],t[i+2],t[i+1]])put(q[0],y,q[1],[0,1,0],m)};
-    const rim=(p,y0,b,m)=>{const K=6,L=[[p,y0,0]];for(let k=0;k<=K;k++){const a=k/K*Math.PI/2;L.push([inset(p,b*(1-Math.cos(a))),T-b+b*Math.sin(a),a])}
+    const rim=(p,y0,b,m)=>{const K=Q||6,L=[[p,y0,0]];for(let k=0;k<=K;k++){const a=k/K*Math.PI/2;L.push([inset(p,b*(1-Math.cos(a))),T-b+b*Math.sin(a),a])}
       p.forEach((_,i)=>{const j=(i+1)%p.length,x=p[j][0]-p[i][0],z=p[j][1]-p[i][1],l=Math.hypot(x,z),n=[z/l,-x/l],N=a=>[n[0]*Math.cos(a),Math.sin(a),n[1]*Math.cos(a)];
         for(let k=0;k<L.length-1;k++){const[a,ya,ta]=L[k],[c,yc,tc]=L[k+1],A=[a[i][0],ya,a[i][1],N(ta),m],D=[a[j][0],ya,a[j][1],N(ta),m],E=[c[j][0],yc,c[j][1],N(tc),m],F=[c[i][0],yc,c[i][1],N(tc),m];for(const q of[A,E,D,A,F,E])put(...q)}})};
     const o=turn(out,true),inn=turn(s>0?INN:BK,false),sl=turn(SLOT,false),yp=T-(s>0?REC:RB);
