@@ -6,7 +6,7 @@
    Секретные коды сюда не вписывать: этот файл видят все.
    FACEIT пока пример: приложение дают после проверки личности.
    PUBG Mobile: открытого API нет, результат подтверждает судья по снимку. */
-const API={twitch:'iw6qgpxi0o5s0tbuo3nq2w6iiv176z',dc:'1586348349035118695',google:'927250594585-oiouhfa0kbrsdpf80dp18pv1uvr9113p.apps.googleusercontent.com',vk:'',tg:'',kick:'',post:''};
+const API={twitch:'iw6qgpxi0o5s0tbuo3nq2w6iiv176z',dc:'1586348349035118695',google:'927250594585-oiouhfa0kbrsdpf80dp18pv1uvr9113p.apps.googleusercontent.com',vk:'',tg:'',kick:'',post:'https://script.google.com/macros/s/AKfycbxBHy7wPQDg0bj2hQaSe0V1NjB80ljPUuqOeR7li5Ogo7Zmf8B4hIav_Z0BK29ltKlcGg/exec'};
 
 async function apGet(u,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);let r;
  try{r=await fetch(u,{headers:h||{},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok)return await r.json()}catch(e){throw Error('net')}finally{clearTimeout(t)}
