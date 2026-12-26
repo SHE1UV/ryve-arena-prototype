@@ -102,7 +102,7 @@ const vDone=v=>!!v&&vEnd(v)&&(v.bo===3||!!v.side);
 const vMaps=(v,c)=>[...v.st.filter(s=>s.a==='pick').map(s=>[s.m,s.w]),[vLeft(v,c)[0][0],2]];
 const SIDE=['Защита','Атака'];
 /* матч турнира или матч лиги в одном виде */
-function matchCtx(id){if(/^d-/.test(id||''))return ldCtx(id);if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);return j?{c,j,op:'Kite',opc:'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
+function matchCtx(id){if(/^d-/.test(id||''))return ldCtx(id);if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);const so=j&&sdOp(c);return j?{c,j,op:so||'Kite',opc:so?ldCol(so):'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
  const[,lid,r]=id.split('-'),L=LG.find(l=>l.id===lid&&l.solo);if(!L||!lgMy())return null;const x=lgRun(L),n=+r||x.cur,m=x.mm[n];if(!m)return null;return{lg:L,x,n,c:{id:`l-${lid}-${n}`,g:L.g,n:L.n+', '+lgRn(n).toLowerCase(),f:L.f,at:L.at,off:0,len:m.bo===3?'BO3':'BO1',map:'Выбирают игроки',c:16,max:16},j:'ready',op:m.op,opc:lgT(m.op).c[1],bo:m.bo,back:'#/league/'+lid}}
 const cupBy=id=>CUPS.find(c=>c.id===id)||(matchCtx(id)||{}).c;
 

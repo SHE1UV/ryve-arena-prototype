@@ -24,3 +24,13 @@
 @media(max-width:600px){.lks .list .b.s{padding:0 12px}.lks .list li{gap:10px}}
 .lkm{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
 .trs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+
+/* посев по FACEIT */
+.lkq+.lkq{margin-top:-4px}
+.flv{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;color:var(--t2);box-shadow:inset 0 0 0 2px var(--line2)}.flv.t1{color:var(--tx);box-shadow:inset 0 0 0 2px #848991}.flv.t2{color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}.flv.t3{color:#FF6B2C;box-shadow:inset 0 0 0 2px #FF6B2C}
+.sdg h3{font-size:14px;color:var(--t2);font-weight:500;margin:22px 0 12px}.sdn{margin:-6px 0 0}
+.sdy{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px 16px;border-radius:var(--r2);border:1px solid var(--limeline);background:var(--limebg)}.sdy strong{font-size:30px;line-height:1;color:var(--lime);min-width:36px}.sdy .g{flex:1;min-width:0}.sdy .g b{display:block;font-weight:600}.sdy small{display:block;color:var(--t2);font-size:13px}
+.sdp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.sdp .bm span{align-items:center;min-height:46px;padding:6px 12px;font-size:14px;color:var(--tx)}.sdp em{flex:1}.sdp i,.sdb i{font-style:normal;color:var(--t3);display:inline-block;min-width:26px;font-size:13px}.sdp small{color:var(--t3);font-size:12px;white-space:nowrap}
+.sdp .bm .flv{color:var(--t2)}.sdp .bm .flv.t1{color:var(--tx)}.sdp .bm .flv.t2{color:var(--gold)}.sdp .bm .flv.t3{color:#FF6B2C}
+.sdb{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:2px 12px}.sdb li{min-height:36px;display:flex;align-items:center}.sdb .my{color:var(--lime)}
+form:has(select[name=g] option[value=pubg]:checked) .sdf,form:has(select[name=g] option[value=dota]:checked) .sdf{display:none}

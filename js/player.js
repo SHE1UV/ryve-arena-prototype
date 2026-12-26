@@ -7,7 +7,7 @@ const pn=(n,g)=>`<a class="pnm" href="#/player/${encodeURIComponent(n)}${g?'/'+g
 /* ---------- кто этот игрок ---------- */
 const PMAP={pubg:['Erangel','Miramar','Vikendi','Livik'],cs2:['Mirage','Inferno','Nuke','Ancient'],dota:['Captains Mode','Solo Mid','Turbo']};
 const PCUP={pubg:['Открытый кубок RYVE','Вечерний дуэт','Ладдер PUBG','Снежный старт'],cs2:['Clutch Night','Ладдер CS2','Лига дуэлей'],dota:['Мид на мид','Ладдер Dota 2','Aegis Weekend']};
-const pKnown=n=>n===me()||PLAYERS.some(p=>p.n===n)||LDN.includes(n)||NICKS.includes(n)||PEOPLE.some(p=>p[0]===n)||MINE.m.some(m=>m[0]===n)||LGT.duel.includes(n);
+const pKnown=n=>n===me()||PLAYERS.some(p=>p.n===n)||LDN.includes(n)||NICKS.includes(n)||PEOPLE.some(p=>p[0]===n)||MINE.m.some(m=>m[0]===n)||LGT.duel.includes(n)||SDP.dust.some(p=>p[0]===n);
 const pInfo=n=>PLAYERS.find(p=>p.n===n)||{n,g:'',role:(MINE.m.find(m=>m[0]===n)||[])[1]||'',lv:'',c:(MINE.m.find(m=>m[0]===n)||[])[2]||lgT(n).c[1]};
 const pSk=(n,g)=>{const l={'Опытные':.72,'Средний':.45,'Новички':.18}[pInfo(n).lv];return l==null?.3+lgR(n+g+'sk')*.55:l+lgR(n+g+'sk')*.12};
 /* матчи, сыгранные прямо в прототипе: ладдер, лига и турниры */
@@ -188,7 +188,7 @@ function lvJudge(){if(guest()||!S.pk)return;for(const id in S.pk){const k=S.pk[i
 setInterval(()=>{const k=lvC();if(k===lvK||document.hidden)return;lvK=k;lvFresh();lvJudge()},500);
 
 /* ---------- лента «Для тебя» ---------- */
-const fyCup=()=>{if(!S.cups||!S.games)return null;const l=nextOf(S.game).filter(c=>!joined(c.id)&&c.c<c.max),n=roster().length,f=c=>{const p=perTeam(c.f);return p===1||hRole()!=='solo'&&!guest()&&n>=p};return l.find(c=>c.off<2&&f(c))||l.find(f)||l[0]||null};
+const fyCup=()=>{if(!S.cups||!S.games)return null;const l=nextOf(S.game).filter(c=>!joined(c.id)&&c.c<c.max&&sdFit(c)),n=roster().length,f=c=>{const p=perTeam(c.f);return p===1||hRole()!=='solo'&&!guest()&&n>=p};return l.find(c=>c.off<2&&f(c))||l.find(f)||l[0]||null};
 const fyTeam=()=>S.games&&(guest()||hRole()==='solo')?recs(S.game).find(t=>!S.applied[t.id])||null:null;
 function fyItems(){const o=[],gs=guest(),add=(k,c,t,h,d,b,a,x)=>o.push({k,c,t,h,d,b,a,x});if(!S.games)return o;
  const[s]=strip();if(!gs){const j=Object.entries(S.join).find(([,v])=>v==='joined'||v==='ready'),c=j&&CUPS.find(c=>c.id===j[0]);

@@ -41,7 +41,7 @@ const elo=n=>nf(n).replace(/[\u00a0\u202f]/g,' ');
 const lkBadge=([k,l])=>`<li>${lki(k)}<span class="g"><b>${esc(l.n)}</b><small>${k==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:LK[k].n}</small></span></li>`;
 const lkShown=()=>['steam','faceit','twitch','vkl','kick','yt','dc'].filter(k=>S.ln[k]&&!S.ln[k].hid).map(k=>[k,S.ln[k]]);
 /* примеры для карточек других игроков */
-const LKP={Mirra:[['twitch',{n:'mirra_live'}]],Nova:[['steam',{n:'Nova'}],['faceit',{n:'Nova',lv:7,elo:1480}]],Drax:[['steam',{n:'Drax'}],['vkl',{n:'drax'}]],Kite:[['steam',{n:'Kite'}]]};
+const LKP={Mirra:[['twitch',{n:'mirra_live'}]],Nova:[['steam',{n:'Nova'}],['faceit',{n:'Nova',lv:7,elo:1480}]],Drax:[['steam',{n:'Drax'}],['faceit',{n:'Drax',lv:10,elo:2140}],['vkl',{n:'drax'}]],Kite:[['steam',{n:'Kite'}]]};
 const lkOf=v=>LKP[v]?`<ul class="lkb">${LKP[v].map(lkBadge).join('')}</ul>`:'';
 
 /* блок на странице игрока */
@@ -114,8 +114,8 @@ Object.assign(A4,{
   ${inn?'':`<ul class="list"><li><span class="g">Показывать в профиле<small>Другие игроки увидят значок</small></span>${sw('lkhid',v,!l.hid,'Показывать в профиле')}</li></ul>`}
   ${last?`<p class="note lkl">${ic('info')}Это единственный способ входа. Чтобы отключить его, сначала добавь другой.</p>`:`<div class="row lkr">${s.how==='url'&&!l.in||v==='mail'?`<button class="b" data-a="lkadd" data-v="${v}">Изменить</button>`:''}<button class="b bad" data-a="lkoff" data-v="${v}">${inn?'Отключить':'Отвязать'}</button></div>`}`)},
  lkhid(v){S.ln[v].hid=!S.ln[v].hid;render();A.lkset(v)},
- lkoff(v){ask(`${LKIN().includes(v)?'Отключить':'Отвязать'} ${LK[v].n}?`,v==='steam'?'Перед турнирами по CS2 и Dota 2 судья попросит привязать его снова.':v==='tg'&&S.nt.tg?'Уведомления в Telegram тоже перестанут приходить.':v==='mail'&&S.nt.mail?'Письма от нас тоже перестанут приходить.':'Вернуть можно в любой момент.',LKIN().includes(v)?'Отключить':'Отвязать','lkoff2',v)},
- lkoff2(v){delete S.ln[v];if(v in S.nt)S.nt[v]=0;closeSheet();render();toast(LK[v].n+(LK[v].g==='in'?' отключён':' отвязан'))},
+ lkoff(v){ask(`${LKIN().includes(v)?'Отключить':'Отвязать'} ${LK[v].n}?`,v==='faceit'?'В посеве встанешь после игроков с FACEIT. Участие в турнирах с ограничением по уровню отменится.':v==='steam'?'Перед турнирами по CS2 и Dota 2 судья попросит привязать его снова.':v==='tg'&&S.nt.tg?'Уведомления в Telegram тоже перестанут приходить.':v==='mail'&&S.nt.mail?'Письма от нас тоже перестанут приходить.':'Вернуть можно в любой момент.',LKIN().includes(v)?'Отключить':'Отвязать','lkoff2',v)},
+ lkoff2(v){delete S.ln[v];if(v==='faceit')CUPS.forEach(c=>{if(c.lv)delete S.join[c.id]});if(v in S.nt)S.nt[v]=0;closeSheet();render();toast(LK[v].n+(LK[v].g==='in'?' отключён':' отвязан'))},
  lkgo(){need(()=>{location.hash='#/links'})},
  lkpid(){open_('PUBG Mobile',`<form data-f="lkpid"><label class="f">Игровой ID<input class="inp num" name="i" required inputmode="numeric" pattern="[0-9]{5,12}" title="От 5 до 12 цифр" value="${esc(S.pid.pubg||'')}" placeholder="Например, 5123456789"></label><button class="b go w">Сохранить</button></form>`)},
  ntch(v){const upd=()=>{const o=sheet.open;render();if(o)A.subs()};if(!S.ln[v])return liLink(v,1);S.nt[v]=S.nt[v]?0:1;upd()},
