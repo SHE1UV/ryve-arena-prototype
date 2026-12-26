@@ -38,3 +38,5 @@ form:has(select[name=g] option[value=pubg]:checked) .sdf,form:has(select[name=g]
 /* данные из игр */
 .lki .i{fill:none;width:20px;height:20px}.lkb .lki .i{width:17px;height:17px}.apn{margin:-4px 0 16px}
 .dtb{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}.dtb .lkq{margin:0}.dtb .list{margin-bottom:14px}.dtb.list{margin-top:14px}.dtw{color:var(--lime)}
+
+.lks .list small{overflow-wrap:anywhere}

@@ -100,7 +100,7 @@ function mount(A,opt){
   opt=opt||{};const mode=opt.mode==='hover'?'hover':'fall',rec=!!opt.record,big=opt.size||(mode==='hover'?330:248);S=big;SIM=null;sim();
   const calm=!rec&&matchMedia('(prefers-reduced-motion: reduce)').matches,clock=()=>rec?tm:performance.now()/1000;
   let gl=null,R={},L=[],last=-1,tm=0;
-  const T={yaw:0,tilt:0,vy:0,vt:0,to:0,calm:1,held:false,id:null,x:0,y:0,at:0,css:1,ox:0,grab:0};let pad=null,FL=null;
+  const T={yaw:0,tilt:0,vy:0,vt:0,to:0,calm:1,held:false,id:null,x:0,y:0,at:0,css:1,ox:0,oz:0,grab:0};let pad=null,FL=null;
   const pose=mode==='hover'?poseHover:poseFall,ev=mode==='fall'?sim().ev:[],CT=.50;
   const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o};
   const prog=(a,b)=>{const p=gl.createProgram(),x=sh(gl.VERTEX_SHADER,a),y=sh(gl.FRAGMENT_SHADER,b);gl.attachShader(p,x);gl.attachShader(p,y);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('UC: '+gl.getShaderInfoLog(x)+gl.getShaderInfoLog(y)+gl.getProgramInfoLog(p));
@@ -123,9 +123,9 @@ function mount(A,opt){
     X.kx+=Math.min(1,k);X.ky+=b;
     if(!X.rec&&last>=0){let m=0;for(const e of h)if(e.t>last&&m<3){m++;const p=Math.min(1,e.j);A.sfx('uc',clink,.62*Math.pow(p,.8),.96+.05*m,0);if(p>.45)A.hit(.30*p)}}
     last=t}
-  function one(X,x){const t=tm,u=t-x.t0;if(u<0)return;if(rec&&opt.script)Object.assign(T,opt.script(u));const q=pose(u,T),V=X.V,k=X.W/V.w,E=X.E;q.p[0]+=T.ox;if(x.out!=null){const d=Math.max(0,t-x.out);q.p[1]+=d*d*(mode==='hover'?9000:5200)}
+  function one(X,x){const t=tm,u=t-x.t0;if(u<0)return;if(rec&&opt.script)Object.assign(T,opt.script(u));const q=pose(u,T),V=X.V,k=X.W/V.w,E=X.E;q.p[0]+=T.ox;q.p[2]+=T.oz;if(x.out!=null){const d=Math.max(0,t-x.out);q.p[1]+=d*d*(mode==='hover'?9000:5200)}
     const cs=DS/(DS-q.p[2]),win=Math.ceil(S*1.30*k+6),n=win*3>2400?win*2:win*3,vv=[V.x,V.y,V.w,V.h];
-    const sag=.5*(E[9]+E[10]),on=X.g<9?Math.max(0,Math.min(1,(X.g-3.25)/.15)):1,B=(1-.24*sag)*(.12+.88*on)*(1+.03*E[1]+.35*X.ky+.18*X.kx)*(opt.light||1);
+    const sag=.5*(E[9]+E[10]),on=X.g<9?Math.max(0,Math.min(1,(X.g-3.25)/.15)):1,B=(1-.24*sag)*(.12+.88*on)*(1+.03*E[1]+.35*X.ky+.18*X.kx)*(opt.light||1)*(1+T.oz/7200);
     const box=m=>{const cx=(CX+q.p[0]*cs-V.x)*k,cy=(HOR+(EYE-q.p[1]*m)*cs-V.y)*k;return[Math.round(cx-win/2),Math.round(cy-win/2)]};
     gl.activeTexture(gl.TEXTURE0);let P=R.tile;const rend=(i,m)=>{const o=box(m),N=i?win:n,f=target(i,N);gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.viewport(0,0,N,N);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.frontFace(m<0?gl.CW:gl.CCW);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,R.tex);gl.uniform1i(P.u.uT,0);gl.uniformMatrix3fv(P.u.uR,false,q.R);const oy=Math.min(1.1,Math.max(0,q.p[1]/S*.22));gl.uniform3f(P.u.uO,0,oy,0);gl.uniform3f(P.u.uP,...q.p);gl.uniform3f(P.u.uEy,-q.p[0]/S,oy+(EYE*m-q.p[1])/S,(DS-q.p[2])/S);gl.uniform4fv(P.u.uV,vv);gl.uniform4f(P.u.uQd,k,o[0],o[1],win);gl.uniform1f(P.u.uM,m);gl.uniform1f(P.u.uSz,S);gl.uniform1f(P.u.uB,B);gl.uniform1f(P.u.uL,opt.lamp?1:0);
@@ -144,8 +144,8 @@ function mount(A,opt){
     if(!T.held){const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){T.vy+=(-W0*W0*(T.yaw-T.to)-2*W0*T.vy)*h;T.yaw+=T.vy*h;T.vt+=(-9*T.tilt-6*T.vt)*h;T.tilt+=T.vt*h}}
     const busy=T.held||Math.abs(T.vy)>.05||Math.abs(T.yaw-T.to)>.02;T.calm+=((busy?0:1)-T.calm)*(1-Math.exp(-dt*(busy?6:1.6)));
     const c=A.canvas,k=c.clientWidth/V.w,x=c.offsetLeft+(CX-V.x)*k,y=c.offsetTop+(HOR+EYE-HY-V.y)*k,w=Math.max(150,S*1.35*k),h=Math.max(120,S*1.1*k),z=[x-w/2,y-h/2,w,h].map(Math.round).join();T.css=S*k;
-    /* листание: плитка улетает вбок за край, номинал меняется, и она возвращается с другой стороны */
-    if(FL){const W=V.w/2+S*.8;FL.t+=dt;if(!FL.back){const z=Math.min(1,FL.t/.24);T.ox=FL.x0+(FL.d*W-FL.x0)*z*z;if(z===1){FL.back=true;FL.t=0;const f=FL.cb;f&&f()}}else{const z=Math.min(1,FL.t/.55);T.ox=-FL.d*W*Math.pow(1-z,3);if(z===1){FL=null;T.ox=0}}}
+    /* смена номинала: плитка уходит вглубь, номинал меняется, и она снова выходит вперёд */
+    if(FL){FL.t+=dt;if(!FL.back){const z=Math.min(1,FL.t/.24),e=z*z*(3-2*z);T.oz=FL.z0+(-4300-FL.z0)*e;T.ox=FL.x0*(1-e);if(z===1){FL.back=true;FL.t=0;const f=FL.cb;f&&f()}}else{const z=Math.min(1,FL.t/.52),k=z-1;T.oz=-4300*(1-(1+2.2*k*k*k+1.2*k*k));if(z===1){FL=null;T.oz=0}}}
     else T.ox+=(T.grab/k-T.ox)*(1-Math.exp(-dt*(T.grab?22:10)));
     const on=L.some(q=>q.out==null&&tm-q.t0>1);if(pad.z!==z){pad.z=z;pad.style.left=Math.round(x-w/2)+'px';pad.style.top=Math.round(y-h/2)+'px';pad.style.width=Math.round(w)+'px';pad.style.height=Math.round(h)+'px'}if(pad.on!==on){pad.on=on;pad.style.display=on?'block':'none';if(!on)T.held=false}}
   const aim=()=>{T.to=Math.round((T.yaw+T.vy/W0)/TAU)*TAU};
@@ -156,9 +156,9 @@ function mount(A,opt){
     const end=e=>{if(!T.held||e.pointerId!==T.id)return;T.held=false;pad.style.cursor='grab';if(e.timeStamp-T.at>90)T.vy=0;T.vy=Math.max(-16,Math.min(16,T.vy));aim()};for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end)}
   const off=A.layer({init,pre,draw});let gone=false;
   const api={mode,again(){T.to=0;T.yaw=Math.atan2(Math.sin(T.yaw),Math.cos(T.yaw));const n=clock(),c=L.some(x=>x.out==null&&x.t0<n);L=c?L.filter(x=>x.t0<n).map(x=>x.out==null?{...x,out:n}:x):[];L.push({t0:calm?n-9:Math.max(n+(c?.45:0),rec?0:n+4.1-A.age),out:null});if(calm)A.draw(0,99)},
-    dropAt(t){L=[{t0:t,out:null}]},reset(){L=[];FL=null;T.ox=T.grab=0},pad,drag(px){T.grab=px},
-    fling(d,cb){T.grab=0;if(!pad||!L.some(x=>x.out==null&&tm-x.t0>1)){cb&&cb();return}FL={d,t:0,x0:T.ox,cb,back:false};T.to+=d*TAU},timing:{hit:TF,rest:TF+sim().dur,hits:ev.map(e=>[+(TF+e[0]).toFixed(3),+e[1].toFixed(2)])},pose,view:T,destroy(){gone=true;off();L=[];if(pad)pad.remove()}};
+    dropAt(t){L=[{t0:t,out:null}]},reset(){L=[];FL=null;T.ox=T.oz=T.grab=0},leave(){const n=clock();FL=null;T.oz=T.grab=0;L=L.filter(x=>x.t0<n).map(x=>x.out==null?{...x,out:n}:x)},pad,drag(px){T.grab=px},
+    fling(d,cb){T.grab=0;if(!pad||!L.some(x=>x.out==null&&tm-x.t0>1)){cb&&cb();return}FL={t:0,x0:T.ox,z0:T.oz,cb,back:false};T.vt+=d?.9:.5},timing:{hit:TF,rest:TF+sim().dur,hits:ev.map(e=>[+(TF+e[0]).toFixed(3),+e[1].toFixed(2)])},pose,view:T,destroy(){gone=true;off();L=[];if(pad)pad.remove()}};
   if(opt.start!==false&&!rec)(function go(){if(gone||L.length)return;if(A.ready)api.again();else setTimeout(go,50)})();
   return api}
-window.UCDrop={mount,clink,air};
+window.UCDrop={mount,clink,air,FT};
 })();

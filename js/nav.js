@@ -39,7 +39,7 @@ setTimeout(hintTabs,2600);
 let bar=null,ro=null;
 function drum(){if(!bar||!bar.isConnected)return;const row=bar.scrollWidth>bar.clientWidth+2,w=bar.clientWidth,L=bar.scrollLeft;
   bar.classList.toggle('more',row&&L+w<bar.scrollWidth-6);bar.classList.toggle('less',row&&L>6);
-  for(const a of bar.children){if(!row){a.style.removeProperty('--k');continue}const c=a.offsetLeft+a.offsetWidth/2-L,e=Math.min(c,w-c)/Math.min(64,w*.24);a.style.setProperty('--k',Math.max(0,Math.min(1,e)).toFixed(3))}
+  for(const a of bar.querySelectorAll(':scope>a')){if(!row){a.style.removeProperty('--k');continue}const c=a.offsetLeft+a.offsetWidth/2-L,e=Math.min(c,w-c)/Math.min(64,w*.24);a.style.setProperty('--k',Math.max(0,Math.min(1,e)).toFixed(3))}
   const c=bar.querySelector('[aria-current]');if(!c)return;for(const[k,v]of[['--x',c.offsetLeft],['--y',c.offsetTop],['--w',c.offsetWidth],['--h',c.offsetHeight]])bar.style.setProperty(k,v+'px')}
 let fr=0;const soon=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;drum()})};
 function hintCats(b){setTimeout(()=>{if(b!==bar||!b.isConnected||!free()||b.scrollWidth<=b.clientWidth+8||b.dataset.used)return;if(!once('cats')||calm.matches)return;
