@@ -203,3 +203,7 @@ html{--pd:1}html[data-dir=b]{--pd:-1}
 .shop .bld .tl.rwx:has(>.ownc){-webkit-mask:none;mask:none}
 @media(max-width:600px){.own{gap:6px}.own-x{width:32px}.own-f{width:190px}}@media(max-width:360px){.own-x{width:28px}.own-f{width:172px}}
 @media(min-width:520px) and (max-width:1000px) and (max-height:500px){.own{display:grid;grid-template:minmax(0,1fr) minmax(0,1fr)/40px minmax(0,1fr);gap:6px}.own-x,.own-f{width:auto}.own-c{grid-column:1/-1}}
+/* планшет стоя: сцена во всю высоту между разделами и номиналами, без пустой темноты */
+@media(min-width:601px) and (max-width:860px) and (min-height:760px){body.shop main:has(.sx){--h:min(104vw,var(--fit))}}
+@media(min-width:601px) and (max-width:860px){.shop .bld .tl .ti.bi{flex:1 0 90px;min-width:90px;max-width:124px}}
+.shop .bld .tl.ml .ti.bi.ownc{box-shadow:9px 0 10px 3px #060607}

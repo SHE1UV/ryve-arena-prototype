@@ -71,7 +71,7 @@ const swHint=c=>c.l.length<2?'':`<div class="swh" aria-hidden="true" data-key="s
 let idT=0;const RT=document.documentElement;
 function idle(ms){clearTimeout(idT);if(ms===undefined)RT.classList.remove('idle');idT=setTimeout(()=>{
   if(!$('.shop .sx')||document.hidden||$('dialog[open]')||$('#intro')||!LIT.on||document.activeElement&&document.activeElement.matches('input'))return idle(2500);
-  RT.classList.add('idle');rowsNudge();if(tile&&tile.view&&$('.stg.solo')&&!boxOn()&&swN()&&!calm.matches){const d=swCan(1)?-1:1;tile.view.grab=d*20;setTimeout(()=>{if(!G_)tile&&(tile.view.grab=0)},420)}
+  RT.classList.add('idle');rowsGlow();
   idT=setTimeout(()=>{RT.classList.remove('idle');idle(9000)},4600)},ms===undefined?4500:ms)}
 for(const n of['pointerdown','keydown','wheel','touchmove'])document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('.swh')))idle()},{passive:true,capture:true});
 addEventListener('hashchange',()=>idle());idle(2500);
@@ -83,13 +83,13 @@ const A5={};
 const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt';
 const rowMark=t=>{const m=t.scrollWidth-t.clientWidth;t.classList.toggle('rwx',m>4);t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
-/* волна: соседние плитки по очереди подаются в сторону, как если бы строку чуть потянули */
-function wave(t){if(!t.isConnected||t.scrollLeft>4||document.hidden||$('dialog[open]')||$('#intro'))return;const b=t.getBoundingClientRect();if(b.bottom<60||b.top>innerHeight-20)return;[...t.children].slice(0,12).forEach((c,i)=>c.animate&&c.animate([{translate:'0 0',filter:'brightness(1)'},{translate:'-13px 0',filter:'brightness(1.45)',offset:.4},{translate:'0 0',filter:'brightness(1)'}],{duration:640,delay:i*60,easing:'cubic-bezier(.4,0,.3,1)'}))}
+/* свет пробегает по строке слева направо и гаснет у стрелки: видно, что дальше есть ещё, при этом ничего не сдвигается */
+function wave(t){if(!t.isConnected||document.hidden||$('dialog[open]')||$('#intro'))return;const b=t.getBoundingClientRect();if(b.bottom<60||b.top>innerHeight-20)return;[...t.children].filter(c=>!c.classList.contains('rwn')).slice(0,14).forEach((c,i)=>c.animate&&c.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)',offset:.4},{filter:'brightness(1)'}],{duration:760,delay:i*85,easing:'ease-in-out'}))}
 function rowsFx(){for(const t of $$(ROWS)){if(!rowMark(t)||calm.matches)continue;const k=t.classList[0];if(WV[k]||t.querySelector(':scope>.rwn'))continue;WV[k]=1;let n=0;try{n=+localStorage.getItem('ryve-wave-'+k)||0}catch(e){}if(n>2)continue;setTimeout(()=>{const x=t.isConnected?t:$('.'+k);if(x){wave(x);try{localStorage.setItem('ryve-wave-'+k,n+1)}catch(e){}}},1300)}}
 document.addEventListener('scroll',e=>{const t=e.target;if(t.nodeType===1&&t.matches(ROWS))rowMark(t)},true);
-/* строка сама чуть подъезжает и возвращается, пока её ни разу не листали */
+/* пока строку ни разу не листали, во время бездействия по ней проходит свет */
 const rowUsed=(t,v)=>{const k='row-'+t.classList[0];if(v)mark(k);else return seen(k)};
-function rowsNudge(){if(calm.matches)return;for(const t of $$('.shop .rwx.mr')){if(!t.querySelector(':scope>.rwn')||t.scrollLeft>4||rowUsed(t))continue;for(const c of t.children)if(!c.classList.contains('rwn')&&c.animate)c.animate([{translate:'0 0'},{translate:'-46px 0',offset:.3},{translate:'-46px 0',offset:.45},{translate:'0 0',offset:.7},{translate:'-16px 0',offset:.85},{translate:'0 0'}],{duration:1900,easing:'ease-in-out'})}}
+function rowsGlow(){if(calm.matches)return;for(const t of $$('.shop .rwx.mr'))if(t.querySelector(':scope>.rwn')&&t.scrollLeft<=4&&!rowUsed(t))wave(t)}
 A5.rwn=(v,b)=>{const t=b.parentNode;rowUsed(t,1);t.scrollBy({left:t.clientWidth*.7,behavior:calm.matches?'auto':'smooth'})};
 for(const n of['touchmove','wheel'])document.addEventListener(n,e=>{const t=e.target.closest&&e.target.closest('.rwx');if(t)setTimeout(()=>{if(t.scrollLeft>12)rowUsed(t,1)},300)},{passive:true});
 /* мышкой строку тянут так же, как пальцем */

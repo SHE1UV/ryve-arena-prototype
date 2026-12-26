@@ -42,7 +42,7 @@ function drum(){if(!bar||!bar.isConnected)return;const row=bar.scrollWidth>bar.c
   for(const a of bar.querySelectorAll(':scope>a')){if(!row){a.style.removeProperty('--k');continue}const c=a.offsetLeft+a.offsetWidth/2-L,e=Math.min(c,w-c)/Math.min(64,w*.24);a.style.setProperty('--k',Math.max(0,Math.min(1,e)).toFixed(3))}
   const c=bar.querySelector('[aria-current]');if(!c)return;for(const[k,v]of[['--x',c.offsetLeft],['--y',c.offsetTop],['--w',c.offsetWidth],['--h',c.offsetHeight]])bar.style.setProperty(k,v+'px')}
 let fr=0;const soon=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;drum()})};
-function hintCats(b){setTimeout(()=>{if(b!==bar||!b.isConnected||!free()||b.scrollWidth<=b.clientWidth+8||b.dataset.used)return;if(!once('cats')||calm.matches)return;
+function hintCats(b){if(!matchMedia('(pointer:coarse)').matches)return;setTimeout(()=>{if(b!==bar||!b.isConnected||!free()||b.scrollWidth<=b.clientWidth+8||b.dataset.used)return;if(!once('cats')||calm.matches)return;
   const s=b.scrollLeft,m=Math.min(110,b.scrollWidth-b.clientWidth-s)||-90;b.style.scrollSnapType='none';b.scrollTo({left:s+m,behavior:'smooth'});setTimeout(()=>{b.scrollTo({left:s,behavior:'smooth'});setTimeout(()=>b.style.scrollSnapType='',600)},650)},1400)}
 /* мышкой ленту можно тянуть так же, как пальцем */
 function grab(b){let g=null,was=0;b.addEventListener('pointerdown',e=>{b.dataset.used=1;if(e.pointerType==='mouse'&&!e.button)g={x:e.clientX,s:b.scrollLeft,m:0}});
