@@ -38,24 +38,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.snp){U.snp=0;rend
 
 /* ---------- листание: товар идёт за пальцем, улетает, следующий прилетает ---------- */
 let swiped=0,G_=null,busy=0;
-const swN=()=>{const c=ctx();return c.l.length>1};
+const swN=()=>{const c=ctx();return c.l.length>1&&!(c.build&&U.own)},swCan=d=>{const c=ctx();return swN()&&c.n+d>=0&&c.n+d<c.l.length};
+const swBack=()=>{if(tile&&tile.view)tile.view.grab=0;if(box&&box.drop)box.drop();const i=$('.stg .itm');if(i&&i.style.translate&&i.animate){i.animate([{translate:i.style.translate,rotate:i.style.rotate||'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});i.style.translate='';i.style.rotate='';i.style.animation='none'}};
 const swStep=d=>{if(ctx().build)A.uf(d);else A.st(d)};
 /* одна общая точка: пальцем, мышкой, стрелками и подсказкой */
-function flip(d,from=0){if(busy||!swN()){const i=$('.stg .itm');if(i)i.style.translate=i.style.rotate='';return}busy=1;setTimeout(()=>busy=0,420);if(!seen('sw'))mark('sw');
- const solo=$('.stg.solo');if(solo&&tile&&tile.fling)return tile.fling(-d,()=>swStep(d));
+function flip(d,from=0){if(busy||!swCan(d))return swBack();busy=1;setTimeout(()=>busy=0,420);if(!seen('sw'))mark('sw');
+ const solo=$('.stg.solo');if(solo&&boxOn()){box.drop();box.hop();return swStep(d)}if(solo&&tile&&tile.fling)return tile.fling(-d,()=>swStep(d));
  const i=$('.stg .itm');if(calm.matches||!i||!i.animate)return swStep(d);const w=$('.stg').clientWidth;
  i.animate([{translate:from+'px 0',rotate:from/40+'deg',opacity:1},{translate:-d*w*.55+'px 0',rotate:-d*14+'deg',opacity:0}],{duration:190,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).onfinish=()=>swStep(d)}
-document.addEventListener('pointerdown',e=>{G_=null;if(e.button>0||!e.isPrimary)return;const s=e.target.closest('.stg'),p=e.target.closest('.promo');if(!s&&!p)return;if(s&&(!$('#stage')||!swN()))return;if(p&&(promos().length<2||e.target.closest('.dots,.pr-nav')))return;
+document.addEventListener('pointerdown',e=>{G_=null;if(e.button>0||!e.isPrimary)return;const s=e.target.closest('.stg'),p=e.target.closest('.promo');if(!s&&!p)return;if(s&&(e.target.closest('.swh')||!$('#stage')||!swN()&&!boxOn()))return;if(p&&(promos().length<2||e.target.closest('.dots,.pr-nav')))return;
  G_={s,p,x:e.clientX,y:e.clientY,l:e.clientX,t0:e.timeStamp,t:e.timeStamp,v:0,go:0,id:e.pointerId,pad:!!(s&&tile&&tile.pad&&tile.pad===e.target)}});
 document.addEventListener('pointermove',e=>{const g=G_;if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
  if(!g.go){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){G_=null;return}if(Math.abs(dx)<8)return;g.go=1;if(!g.pad&&e.pointerType==='mouse')try{(g.s||g.p).setPointerCapture(g.id)}catch(x){}if(g.p)g.p.classList.add('drag');document.documentElement.classList.add('swp')}
  const dt=Math.max(4,e.timeStamp-g.t);g.v+=((e.clientX-g.l)/dt-g.v)*.45;g.l=e.clientX;g.t=e.timeStamp;if(g.pad||calm.matches)return;
  if(g.p)return prDrag(g.p,dx);
- if($('.stg.solo')&&tile&&tile.drag)tile.drag(dx);else{const i=$('.stg .itm');if(i){i.style.animation='none';i.style.translate=dx*.85+'px 0';i.style.rotate=dx/40+'deg'}}});
+ if($('.stg.solo')&&boxOn())box.drag(dx);else if($('.stg.solo')&&tile&&tile.drag)tile.drag(swCan(dx<0?1:-1)?dx:dx*.25);else{const i=$('.stg .itm');if(i){i.style.animation='none';i.style.translate=dx*.85+'px 0';i.style.rotate=dx/40+'deg'}}});
 function swEnd(e,ok){const g=G_;if(!g||e.pointerId!==g.id)return;G_=null;document.documentElement.classList.remove('swp');if(!g.go)return;swiped=Date.now();
  const dx=e.clientX-g.x,w=(g.s||g.p).clientWidth,v=e.timeStamp-g.t>90?0:g.v,quick=e.timeStamp-g.t0<300;let hit=ok&&(g.pad?quick&&Math.abs(dx)>44&&Math.abs(v)>.4:Math.abs(dx)>Math.min(110,w*.2)||Math.abs(v)>.45&&Math.abs(dx)>22&&v*dx>0);const d=dx<0?1:-1;
  if(g.p)return prEnd(g.p,dx,hit?d:0);
- if(hit){if(tile&&tile.view)tile.view.grab=0;flip(d,dx*.85)}else if(!g.pad){if($('.stg.solo')&&tile&&tile.view)tile.view.grab=0;else{const i=$('.stg .itm');if(i&&i.animate){i.animate([{translate:i.style.translate||'0 0',rotate:i.style.rotate||'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});i.style.translate='';i.style.rotate='';i.style.animation='none'}}}}
+ if(hit){if(tile&&tile.view)tile.view.grab=0;flip(d,dx*.85)}else if(!g.pad)swBack()}
 document.addEventListener('pointerup',e=>swEnd(e,true));document.addEventListener('pointercancel',e=>swEnd(e,false));
 /* баннеры: соседний едет следом за пальцем */
 const prSet=(el,x,on)=>{if(el)el.style.cssText=on?`opacity:1;visibility:visible;transition:none;transform:translateX(${x}px)`:''};
@@ -65,17 +66,32 @@ function prEnd(p,dx,d){const l=$$('.pr',p),n=U.pi%l.length,w=p.clientWidth+12,s=
 /* после жеста щелчок не открывает то, что оказалось под пальцем */
 document.addEventListener('click',e=>{if(Date.now()-swiped<250){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('dragstart',e=>{if(e.target.closest('.promo,.stg,.rwx'))e.preventDefault()});
-/* подсказка на сцене: точка ведёт по дуге, края зовут в стороны. Исчезает после первого листания */
-const swHint=b=>seen('sw')?'':`<div class="swh" aria-hidden="true" data-key="swh"><i>${ic('l')}${ic('l')}</i><i>${ic('r')}${ic('r')}</i><b>${b?'Смахни, чтобы сменить номинал':'Смахни, чтобы листать'}</b></div>`;
+/* стрелки на сцене: появляются, когда ничего не происходит, и гаснут. У первого товара нет левой, у последнего правой */
+const swHint=c=>c.l.length<2?'':`<div class="swh" aria-hidden="true" data-key="swh"><i data-a="flp" data-v="-1"${c.n>0?'':' class="no"'}>${ic('l')}${ic('l')}</i><i data-a="flp" data-v="1"${c.n<c.l.length-1?'':' class="no"'}>${ic('r')}${ic('r')}</i></div>`;
+let idT=0;const RT=document.documentElement;
+function idle(ms){clearTimeout(idT);if(ms===undefined)RT.classList.remove('idle');idT=setTimeout(()=>{
+  if(!$('.shop .sx')||document.hidden||$('dialog[open]')||$('#intro')||!LIT.on||document.activeElement&&document.activeElement.matches('input'))return idle(2500);
+  RT.classList.add('idle');rowsNudge();if(tile&&tile.view&&$('.stg.solo')&&!boxOn()&&swN()&&!calm.matches){const d=swCan(1)?-1:1;tile.view.grab=d*20;setTimeout(()=>{if(!G_)tile&&(tile.view.grab=0)},420)}
+  idT=setTimeout(()=>{RT.classList.remove('idle');idle(9000)},4600)},ms===undefined?4500:ms)}
+for(const n of['pointerdown','keydown','wheel','touchmove'])document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('.swh')))idle()},{passive:true,capture:true});
+addEventListener('hashchange',()=>idle());idle(2500);
+/* кнопка-стрелка у края строки: видна, пока справа есть что показать */
+const rwNext=()=>`<i class="rwn" data-a="rwn" data-key="rwn" aria-hidden="true">${ic('r')}</i>`;
 
 /* ---------- строки, которые листаются вбок ---------- */
-const ROWS='.tl,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt';
+const A5={};
+const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt';
 const rowMark=t=>{const m=t.scrollWidth-t.clientWidth;t.classList.toggle('rwx',m>4);t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
 /* волна: соседние плитки по очереди подаются в сторону, как если бы строку чуть потянули */
 function wave(t){if(!t.isConnected||t.scrollLeft>4||document.hidden||$('dialog[open]')||$('#intro'))return;const b=t.getBoundingClientRect();if(b.bottom<60||b.top>innerHeight-20)return;[...t.children].slice(0,12).forEach((c,i)=>c.animate&&c.animate([{translate:'0 0',filter:'brightness(1)'},{translate:'-13px 0',filter:'brightness(1.45)',offset:.4},{translate:'0 0',filter:'brightness(1)'}],{duration:640,delay:i*60,easing:'cubic-bezier(.4,0,.3,1)'}))}
-function rowsFx(){for(const t of $$(ROWS)){if(!rowMark(t)||calm.matches)continue;const k=t.classList[0];if(WV[k])continue;WV[k]=1;let n=0;try{n=+localStorage.getItem('ryve-wave-'+k)||0}catch(e){}if(n>2)continue;setTimeout(()=>{const x=t.isConnected?t:$('.'+k);if(x){wave(x);try{localStorage.setItem('ryve-wave-'+k,n+1)}catch(e){}}},1300)}}
+function rowsFx(){for(const t of $$(ROWS)){if(!rowMark(t)||calm.matches)continue;const k=t.classList[0];if(WV[k]||t.querySelector(':scope>.rwn'))continue;WV[k]=1;let n=0;try{n=+localStorage.getItem('ryve-wave-'+k)||0}catch(e){}if(n>2)continue;setTimeout(()=>{const x=t.isConnected?t:$('.'+k);if(x){wave(x);try{localStorage.setItem('ryve-wave-'+k,n+1)}catch(e){}}},1300)}}
 document.addEventListener('scroll',e=>{const t=e.target;if(t.nodeType===1&&t.matches(ROWS))rowMark(t)},true);
+/* строка сама чуть подъезжает и возвращается, пока её ни разу не листали */
+const rowUsed=(t,v)=>{const k='row-'+t.classList[0];if(v)mark(k);else return seen(k)};
+function rowsNudge(){if(calm.matches)return;for(const t of $$('.shop .rwx.mr')){if(!t.querySelector(':scope>.rwn')||t.scrollLeft>4||rowUsed(t))continue;for(const c of t.children)if(!c.classList.contains('rwn')&&c.animate)c.animate([{translate:'0 0'},{translate:'-46px 0',offset:.3},{translate:'-46px 0',offset:.45},{translate:'0 0',offset:.7},{translate:'-16px 0',offset:.85},{translate:'0 0'}],{duration:1900,easing:'ease-in-out'})}}
+A5.rwn=(v,b)=>{const t=b.parentNode;rowUsed(t,1);t.scrollBy({left:t.clientWidth*.7,behavior:calm.matches?'auto':'smooth'})};
+for(const n of['touchmove','wheel'])document.addEventListener(n,e=>{const t=e.target.closest&&e.target.closest('.rwx');if(t)setTimeout(()=>{if(t.scrollLeft>12)rowUsed(t,1)},300)},{passive:true});
 /* мышкой строку тянут так же, как пальцем */
 let RD=null;document.addEventListener('pointerdown',e=>{RD=null;if(e.pointerType!=='mouse'||e.button||e.target.closest('.cats,input'))return;const t=e.target.closest('.rwx');if(t)RD={t,x:e.clientX,s:t.scrollLeft,m:0}});
 document.addEventListener('pointermove',e=>{if(!RD)return;const d=e.clientX-RD.x;if(!RD.m&&Math.abs(d)>6){RD.m=1;RD.t.style.scrollSnapType='none'}if(RD.m)RD.t.scrollLeft=RD.s-d});

@@ -114,8 +114,15 @@ let arenaBox=null,arena=null,arenaWide=null,loading3d=false;
 /* живая 3D-плитка UC: одна для всех номиналов; старая картинка пака остаётся только запасной */
 let tile=null,tileOn=false,tileBad=false;
 const soloTile=()=>!calm.matches&&!LIT.fail&&!tileBad;
-function addTile(){tile=null;tileOn=false;try{tile=window.UCDrop.mount(arena,{mode:'hover',start:false,size:tileSize()})}catch(e){}if(!tile){tileBad=true;render();return}syncTile()}
-function syncTile(){if(!tile)return;const on=!!$('.stg.solo');if(on===tileOn)return;tileOn=on;if(on)tile.again();else tile.reset()}
+function addTile(){tile=null;tileOn=false;try{tile=window.UCDrop.mount(arena,{mode:'hover',start:false,size:tileSize()})}catch(e){}if(!tile){tileBad=true;render();return}try{box=window.UCBox.mount(arena);boxN=-1}catch(e){box=null}syncTile()}
+/* на сцене либо одна плитка, либо ящик: он выходит на своём количестве и на больших номиналах */
+let box=null,boxN=-1;
+const boxV=()=>{if(route()[0]!=='shop'||!route()[1])return -1;const c=ctx();return!c.build?-1:U.own?ownN(c):c.it.v>=8100?c.it.v:-1};
+const boxOn=()=>!!(box&&boxN>=0);
+let rdyT=0;
+function syncTile(){if(!tile)return;if(arena&&!arena.ready){clearTimeout(rdyT);rdyT=setTimeout(syncTile,120);return}const st=!!$('.stg.solo'),v=st&&box?boxV():-1,on=st&&v<0;
+  if(box&&v!==boxN){if(v>=0)box.set(v);else if(boxN>=0)st?box.hide():box.clear();boxN=v}
+  if(on===tileOn)return;tileOn=on;if(on)tile.again();else if(st)tile.leave();else tile.reset()}
 const tileSize=()=>arenaWide?470:620; /* ширина плитки в точках сцены: компьютер, телефон */
 const ctx=()=>{const r=route(),g=SHOP[r[1]]?r[1]:'pubg',G=SHOP[g],C=G.cats.find(c=>c.id===r[2])||G.cats[0],k=g+'/'+C.id,m=U.mode[k]||0;
   const base=C.modes?C.modes[m][1]:C.items,fl=C.modes?C.modes[m][2]:C.flt,fi=U.flt[k+m]||0,l=fl?base.filter(fl[fi][1]):base;
@@ -130,24 +137,31 @@ function shopPage(){const c=ctx(),{G,C,l,it,k}=c,q=S.cart[c.key]||0,many=G.cats.
   const opt=(a,l,on,lb,w='')=>`<div class="og ${w}" role="group" aria-label="${lb}">${l.map((m,i)=>`<button data-a="${a}" data-v="${i}" aria-pressed="${i===on}">${m}</button>`).join('')}</div>`;
   /* способ или вид переключается в нижней панели, на телефоне в строке над товарами */
   const way=C.way?`<nav class="og sw" aria-label="Как получить UC">${G.cats.filter(x=>x.way).map(x=>`<a href="#/shop/${c.g}/${x.id}"${x===C?' aria-current="page"':''}>${x.way}</a>`).join('')}</nav>`:modes?opt('mode',modes,c.m,'Вид','sw'):'';
-  const flt=(it.qv?opt('qv',it.qv.map(x=>x[0]),c.v,'Количество в наборе','sw'):'')+(c.fl?opt('flt',c.fl.map(f=>f[0]),c.fi,'Фильтр','fx'):'')
+  const flt=(it.qv?opt('qv',it.qv.map(x=>x[0]),c.v,'Количество в наборе','sw'):'')+(c.fl?opt('flt',c.fl.map(f=>f[0]),c.build&&U.own?-1:c.fi,'Фильтр','fx').replace(/<\/button>/,m=>m+(c.build?`<button class="ownb" data-a="own" aria-pressed="${!!U.own}">Своё число</button>`:'')).replace(/<\/div>$/,rwNext()+'</div>'):'')
     +(C.extra?`<div class="og tools"><button data-a="battle" aria-label="К окончанию битвы: 50 000 ПП точно ко времени">${ic('clock')}<span>К битве</span></button><button data-a="calc" aria-label="Рассчитать очки за победу в битве">${ic('calc')}<span>Расчёт</span></button></div>`:'');
   const steps=flt?'':`<div class="gx stp">${GUIDE[C.id][2].map(x=>`<button data-a="cond" data-v="${C.id}">${ic(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
   const side=`<div class="dh ${flt||way?'':'solo'}" data-key="dh-${C.way?'uc':C.id}">${way?`<div class="dw">${way}</div>`:''}${flt?`<div class="gx">${flt}</div>`:steps}</div>`;
   const head=side+(!c.build||!calm.matches?sndUI():'')+`<button class="infb" data-a="cond" data-v="${C.id}" aria-label="Сводка о товаре" data-tip="Как получить">${ic('info')}</button><div class="dock ${way?'hasw':''}">${way?`<div class="dsw">${way}</div>`:''}`;
   const main=c.build?builder(c,head):`<section class="sx"><div class="stg ${C.stage||''}" id="stage" tabindex="0" role="group" aria-label="${esc(it.full||it.n)}. Листай стрелками">${scene(C.stage,c.key.split('@')[0],it.img,it.full||it.n)}
-  ${l.length>1?swHint():''}</div>
-  ${head}<div class="mid"><div class="tl">${l.map(i=>{const iq=i.qv?i.qv.reduce((s,_,x)=>s+(S.cart[`${k}/${i.id}@${x}`]||0),0):S.cart[`${k}/${i.id}`];return`<button class="ti" data-a="sel" data-v="${i.id}" aria-pressed="${i.id===it.id}"${/ ПП$/.test(i.n)?` aria-label="${i.n}, ${rub(i.p)}"`:''}><b>${i.n.replace(/ ПП$/,'')}</b><small class="num">${i.sub?i.sub+', ':''}${rub(i.p)}</small>${iq?`<u>${iq}</u>`:''}</button>`}).join('')}</div></div>
+  ${swHint(c)}</div>
+  ${head}<div class="mid"><div class="tl">${l.map(i=>{const iq=i.qv?i.qv.reduce((s,_,x)=>s+(S.cart[`${k}/${i.id}@${x}`]||0),0):S.cart[`${k}/${i.id}`];return`<button class="ti" data-a="sel" data-v="${i.id}" aria-pressed="${i.id===it.id}"${/ ПП$/.test(i.n)?` aria-label="${i.n}, ${rub(i.p)}"`:''}><b>${i.n.replace(/ ПП$/,'')}</b><small class="num">${i.sub?i.sub+', ':''}${rub(i.p)}</small>${iq?`<u>${iq}</u>`:''}</button>`}).join('')}${rwNext()}</div></div>
   <div class="buy"><div class="nm"><b>${it.full||it.n}</b><span class="cnd">${it.qv?it.qv[c.v][0]+' в наборе':C.cond==='hand'?'Передаёт оператор':C.cond==='code'?'Код придёт в заказ':'На игровой ID'}</span><div class="pc num">${rub(c.price)}</div></div><div class="act">${q?qtyUI(q,c.key)+`<a class="b go" href="#/checkout">В корзину</a>`:`<button class="b go" data-a="add" data-v="${c.key}"><span>Добавить</span><b class="num">${rub(c.price)}</b></button>`}</div></div></div></section>`;
   return`<div class="shead ${many?'many':''}"><a class="ib" href="#/shop" aria-label="Все игры">${ic('l')}</a><div class="gt"><h1>${G.n}</h1>${G.region?`<p>${G.region}</p>`:''}</div>
-  ${G.cats.length>1?`<nav class="cats" aria-label="Категории">${G.cats.filter(x=>!x.way||x===G.cats[0]).map(x=>`<a href="#/shop/${c.g}/${x.id}"${x===C||x.way&&C.way?' aria-current="page"':''}>${pic(`shop/${x.ic}.webp`)}<span>${x.way?'UC':x.n}</span></a>`).join('')}</nav>`:''}
+  ${G.cats.length>1?`<nav class="cats" aria-label="Категории">${G.cats.filter(x=>!x.way||x===G.cats[0]).map(x=>`<a href="#/shop/${c.g}/${x.id}"${x===C||x.way&&C.way?' aria-current="page"':''}>${pic(`shop/${x.ic}.webp`)}<span>${x.way?'UC':x.n}</span></a>`).join('')}${rwNext()}</nav>`:''}
   <div class="srch"><input class="inp" id="q" type="search" placeholder="Найти товар" value="${esc(U.q)}" aria-label="Найти товар" autocomplete="off">${ic('find')}${found?`<div class="card res">${found.length?found.map(({i,x})=>`<button data-a="found" data-v="${x.id}|${i.id}">${pic(i.img)}<span>${i.full||i.n}<br><small class="note">${x.n}</small></span><b class="num">${rub(i.p)}</b></button>`).join(''):'<p class="note" style="padding:14px">Ничего не нашли. Попробуй число или название</p>'}</div>`:''}</div></div>${main}`}
 /* UC: набираешь паки прямо в плитках, UC и цена складываются, по ID и кодом вместе */
+/* своё количество: из номиналов собирается самый дешёвый набор ровно на это число или на ближайшее большее */
+const OWN={},ownT=C=>{if(OWN[C.id])return OWN[C.id];const M=20000,l=all(C).filter(i=>i.v%5===0).map(i=>[i.v/5,i.p,i.id]),c=new Float64Array(M+1).fill(1e12),f=new Int16Array(M+1).fill(-1);c[0]=0;for(let x=1;x<=M;x++)for(let j=0;j<l.length;j++){const y=x-l[j][0];if(y>=0&&c[y]+l[j][1]+.001<c[x]){c[x]=c[y]+l[j][1]+.001;f[x]=j}}return OWN[C.id]={l,c,f,M}};
+const ownN=({C,k})=>all(C).reduce((s,i)=>s+i.v*(S.cart[k+'/'+i.id]||0),0);
+const ownFit=(C,n,d=1)=>{const t=ownT(C);let x=Math.max(0,Math.min(t.M,d>0?Math.ceil(n/5):Math.floor(n/5)));while(x>0&&x<=t.M&&t.c[x]>=1e12)x+=d;return x>t.M?ownFit(C,1e5,-1):x*5};
+function ownSet(n){const{C,k}=ctx(),t=ownT(C);let x=ownFit(C,n)/5;const v=x*5;all(C).forEach(i=>setQ(k+'/'+i.id,0));while(x>0){const[w,,id]=t.l[t.f[x]];setQ(k+'/'+id,(S.cart[k+'/'+id]||0)+1);x-=w}return v}
+const ownParts=({C,k})=>all(C).filter(i=>S.cart[k+'/'+i.id]).sort((a,b)=>b.v-a.v).map(i=>(S.cart[k+'/'+i.id]>1?S.cart[k+'/'+i.id]+' × ':'')+nf(i.v)).join(' + ');
+const ownUI=(c,n)=>`<div class="own"><div class="own-f"><button type="button" data-a="ownd" data-v="-1" aria-label="Меньше"${n?'':' disabled'}>${ic('minus')}</button><label><input id="ownq" inputmode="numeric" autocomplete="off" maxlength="7" value="${n?nf(n):''}" placeholder="Сколько" aria-label="Сколько UC нужно"><span>UC</span></label><button type="button" data-a="ownd" data-v="1" aria-label="Больше">${ic('plus')}</button></div><div class="own-c">${[60,325,660,1800,3850,8100].map(v=>`<button type="button" class="ti" data-a="ownp" data-v="${v}" aria-label="Добавить ${nf(v)} UC"><b>+${nf(v)}</b></button>`).join('')}${rwNext()}</div></div>`;
 const ucCart=()=>cart().filter(i=>i.C.way).map(i=>Object.assign(i,{v:all(i.C).find(x=>x.id===i.k.split('/')[2]).v}));
-function builder({C,k,l,it},head){const b=ucCart(),n=b.reduce((s,i)=>s+i.v*i.q,0),sum=b.reduce((s,i)=>s+i.p*i.q,0),packs=b.reduce((s,i)=>s+i.q,0),pk=uc(it.v),two=new Set(b.map(i=>i.C.id)).size>1,fx=k+'/'+it.id,fq=S.cart[fx]||0;
-  return`<section class="sx bld"><div class="stg uc${soloTile()?' solo':''}" id="stage" tabindex="0" role="group" aria-label="${it.n}. Листай стрелками">${scene('uc',pk,'shop/'+pk+'.webp',it.n)}${l.length>1?swHint(1):''}</div>
-  ${head}<div class="mid"><div class="tl">${l.map(i=>{const x=k+'/'+i.id,q=S.cart[x]||0,h=i===it?' foc':'';return q?`<div class="ti bi on${h}"><b>${i.n}</b>${qtyUI(q,x,'uq')}</div>`:`<button class="ti bi${h}" data-a="uq" data-v="${x}|1" aria-label="Добавить ${i.n}, ${rub(i.p)}"><b>${i.n}</b><i class="num">${rub(i.p)}</i></button>`}).join('')}</div></div>
-  <div class="buy"><div class="nm"><b>${n?nf(n)+' UC':it.n}</b><span class="cnd">${two?'По ID и кодом':(n?b[0].C:C).noid?'Код в заказе':'На игровой ID'}</span><div class="pc num">${n?pl(packs,'пак','пака','паков'):''}</div></div><div class="act">${n?`<button class="ib" data-key="clr" data-a="uclr" aria-label="Убрать все UC">${ic('trash')}</button><a class="b go get" data-key="get" href="#/checkout"><span>Получить ${nf(n)} UC</span><b class="num">за ${rub(sum)}</b></a>`:`<button class="b go" data-key="add" data-a="uq" data-v="${fx}|1"><span>Добавить</span><b class="num">${rub(it.p)}</b></button>`}</div></div></div></section>`}
+function builder({C,k,l,it},head){const b=ucCart(),n=b.reduce((s,i)=>s+i.v*i.q,0),sum=b.reduce((s,i)=>s+i.p*i.q,0),packs=b.reduce((s,i)=>s+i.q,0),pk=uc(it.v),two=new Set(b.map(i=>i.C.id)).size>1,fx=k+'/'+it.id,own=ownN({C,k});
+  return`<section class="sx bld"><div class="stg uc${soloTile()?' solo':''}" id="stage" tabindex="0" role="group" aria-label="${it.n}. Листай стрелками">${scene('uc',U.own?uc(own):pk,'shop/'+(U.own?uc(own):pk)+'.webp',U.own?nf(own)+' UC':it.n)}${U.own?'':swHint({l,n:l.indexOf(it)})}</div>
+  ${head}<div class="mid">${U.own?ownUI({C,k},own):`<div class="tl">${l.map(i=>{const x=k+'/'+i.id,q=S.cart[x]||0,h=i===it?' foc':'';return q?`<div class="ti bi on${h}"><b>${i.n}</b>${qtyUI(q,x,'uq')}</div>`:`<button class="ti bi${h}" data-a="uq" data-v="${x}|1" aria-label="Добавить ${i.n}, ${rub(i.p)}"><b>${i.n}</b><i class="num">${rub(i.p)}</i></button>`}).join('')}${rwNext()}</div>`}</div>
+  <div class="buy"><div class="nm"><b>${n?nf(n)+' UC':U.own?'Своё количество':it.n}</b><span class="cnd">${U.own&&!two&&packs!==1?own?ownParts({C,k}):'Введи число или нажимай на плитки':two?'По ID и кодом':(n?b[0].C:C).noid?'Код в заказе':'На игровой ID'}</span><div class="pc num">${n?pl(packs,'пак','пака','паков'):''}</div></div><div class="act">${n?`<button class="ib" data-key="clr" data-a="uclr" aria-label="Убрать все UC">${ic('trash')}</button><a class="b go get" data-key="get" href="#/checkout"><span>Получить ${nf(n)} UC</span><b class="num">за ${rub(sum)}</b></a>`:U.own?`<button class="b go" data-key="own" data-a="ownp" data-v="60"><span>Начать с 60 UC</span></button>`:`<button class="b go" data-key="add" data-a="uq" data-v="${fx}|1"><span>Добавить</span><b class="num">${rub(it.p)}</b></button>`}</div></div></div></section>`}
 /* первый заход: сцена в темноте, загорается подиум, и только с ударом луча (3,25 с) появляется товар */
 const LIT={on:calm.matches,t0:0}; /* ангар включается заново при каждой загрузке сайта, между страницами продолжает работать */
 const soundSet=()=>arena&&arena.sound&&arena.sound(!!S.snd);
@@ -156,11 +170,11 @@ function lightUp(){if(LIT.on||LIT.iv||!$('.live3d'))return;LIT.t0=Date.now();LIT
 /* живая арена: один экземпляр на всё время, между перерисовками не создаётся заново */
 function mountArena(){const slot=$('.live3d');if(!slot){syncTile();arena&&arena.pause&&arena.pause();return}
   if(calm.matches)return;const wide=!matchMedia('(max-width:600px)').matches;
-  if(arena&&arenaWide!==wide){tile&&tile.destroy();tile=null;arena.destroy();arena=null;arenaBox=null}
+  if(arena&&arenaWide!==wide){tile&&tile.destroy();tile=null;box&&box.destroy();box=null;boxN=-1;arena.destroy();arena=null;arenaBox=null}
   if(arenaBox){if(arenaBox.parentNode!==slot)slot.append(arenaBox);arena&&arena.play&&arena.play();syncTile();return}
   if(loading3d)return;loading3d=true;
   const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
-  (window.Arena?Promise.resolve():add(IMG+'stage/arena-assets.js').then(()=>add(IMG+'stage/arena.js')).then(()=>add(IMG+'stage/plitka.js')).then(()=>add(IMG+'stage/uc-sloj.js')).catch(e=>{if(!window.Arena)throw e})).then(()=>{loading3d=false;const sl=$('.live3d');if(!sl)return;
+  (window.Arena?Promise.resolve():add(IMG+'stage/arena-assets.js').then(()=>add(IMG+'stage/arena.js')).then(()=>add(IMG+'stage/plitka.js')).then(()=>add(IMG+'stage/uc-sloj.js')).then(()=>add(IMG+'stage/box.js').catch(()=>0)).catch(e=>{if(!window.Arena)throw e})).then(()=>{loading3d=false;const sl=$('.live3d');if(!sl)return;
     const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';sl.append(box);arenaWide=wide;arena=window.Arena.mount(box,{assets:window.ARENA_ASSETS,sound:!!S.snd,intro:!LIT.on});if(arena){arenaBox=box;volSet();addTile()}else{box.remove();LIT.fail=1;render()}}).catch(()=>{loading3d=false;LIT.fail=1})}
 
 /* ---------- корзина, заказ, профиль ---------- */
@@ -242,21 +256,25 @@ const A={ordall(){U.ordAll=!U.ordAll;render()},
  copy(v){const ok=()=>toast('Скопировано');navigator.clipboard?navigator.clipboard.writeText(v).then(ok,()=>toast(v)):toast(v)},
  event(v){location.hash='#/events/'+v},
  remind(v){need(()=>{S.remind[v]=!S.remind[v];render();toast(S.remind[v]?'Напомним за 30 минут':'Напоминание убрано')})},
- st(v){const c=ctx();Amb.tap();U.dir=v>0?'r':'l';U.sel[c.k+c.m]=c.l[(c.n+ +v+c.l.length)%c.l.length].id;render()},
+ st(v){const c=ctx();Amb.tap();U.dir=v>0?'r':'l';U.sel[c.k+c.m]=c.l[Math.max(0,Math.min(c.l.length-1,c.n+ +v))].id;render()},
+ flp(v){flip(+v)},
+ own(){U.own=1;Amb.tap();render()},
+ ownp(v){Amb.tap(1);ownSet(ownN(ctx())+ +v);render()},
+ ownd(v){const c=ctx(),n=ownN(c);Amb.tap();if(v>0)ownSet(n+60);else ownSet(ownFit(c.C,Math.max(0,n-60),-1));render()},
  /* следующий номинал UC: выбор только показывает его, в корзину он попадает по плюсу */
- uf(v){const c=ctx();Amb.tap();U.sel[c.k+c.m]=c.l[(c.n+ +v+c.l.length)%c.l.length].id;render()},
+ uf(v){const c=ctx();Amb.tap();U.sel[c.k+c.m]=c.l[Math.max(0,Math.min(c.l.length-1,c.n+ +v))].id;render()},
  sel(v){Amb.tap();const c=ctx(),i=c.l.findIndex(x=>x.id===v);U.dir=i>=c.n?'r':'l';U.sel[c.k+c.m]=v;render();const s=$('#stage'),y=s.getBoundingClientRect();if(y.top<0||y.top>innerHeight*.5)scrollTo({top:scrollY+y.top-80,behavior:calm.matches?'auto':'smooth'})},
- qv(v){U.qv[ctx().it.id]=+v;render()}, flt(v){const c=ctx();U.flt[c.k+c.m]=+v;render()}, mode(v){U.mode[ctx().k]=+v;render()},
+ qv(v){U.qv[ctx().it.id]=+v;render()}, flt(v){const c=ctx();if(c.build)U.own=0;U.flt[c.k+c.m]=+v;render()}, mode(v){U.mode[ctx().k]=+v;render()},
  add(v){Amb.tap(1);setQ(v,1);render();toast('Добавлено в корзину')},
  q(v){const[k,d]=v.split('|');setQ(k,(S.cart[k]||0)+ +d);render()},
- uq(v,b){const[k,d]=v.split('|'),c=ctx(),w=b&&b.closest('.act')?'.act':'.tl';U.sel[c.k+c.m]=k.split('/')[2];setQ(k,(S.cart[k]||0)+ +d);if(d>0&&tile&&tile.view)tile.view.to+=Math.PI*2;render();if(document.activeElement===document.body){const e=$(`${w} [data-v="${v}"]`)||$(`${w} [data-v="${k}|1"]`);e&&e.focus({preventScroll:true})}},
+ uq(v,b){const[k,d]=v.split('|'),c=ctx(),w=b&&b.closest('.act')?'.act':'.tl';U.sel[c.k+c.m]=k.split('/')[2];setQ(k,(S.cart[k]||0)+ +d);if(tile&&!boxOn()){if(c.it.id!==k.split('/')[2])tile.fling(0);else if(d>0)tile.view.to+=Math.PI*2}render();if(document.activeElement===document.body){const e=$(`${w} [data-v="${v}"]`)||$(`${w} [data-v="${k}|1"]`);e&&e.focus({preventScroll:true})}},
  uclr(){const o=ucCart().map(i=>[i.k,i.q]);o.forEach(i=>setQ(i[0],0));render();toast('Выбор очищен',{act:['Вернуть',()=>{o.forEach(i=>setQ(i[0],i[1]));render()}]})},
- found(v){const p=v.split('|'),r=route();if(p.length>2)r[1]=p.shift();const[c,i]=p;const C=catOf(r[1],c);const m=C.modes?C.modes.findIndex(x=>x[1].some(y=>y.id===i)):0;U.q='';U.mode[r[1]+'/'+c]=m;const fl=C.modes?C.modes[m][2]:C.flt;if(fl)U.flt[r[1]+'/'+c+m]=fl.length-1;U.sel[r[1]+'/'+c+m]=i;document.activeElement.blur();$('#q').value='';const h=`#/shop/${r[1]}/${c}`;if(location.hash===h)render();else location.hash=h},
+ found(v){U.own=0;const p=v.split('|'),r=route();if(p.length>2)r[1]=p.shift();const[c,i]=p;const C=catOf(r[1],c);const m=C.modes?C.modes.findIndex(x=>x[1].some(y=>y.id===i)):0;U.q='';U.mode[r[1]+'/'+c]=m;const fl=C.modes?C.modes[m][2]:C.flt;if(fl)U.flt[r[1]+'/'+c+m]=fl.length-1;U.sel[r[1]+'/'+c+m]=i;document.activeElement.blur();$('#q').value='';const h=`#/shop/${r[1]}/${c}`;if(location.hash===h)render();else location.hash=h},
  cond(v){const g=GUIDE[v];open_(g[0],`<p class="gl">${g[1]}</p><ol class="gd">${g[2].map(x=>`<li>${ic(x[0])}<div><b>${x[2]}</b><p>${x[3]}</p></div></li>`).join('')}</ol><p class="gn">${g[3]}</p><button class="b go w" data-a="close">Понятно</button>`,1)},
  battle(){open_('К окончанию битвы',`<p class="note" style="margin-bottom:14px">Отправим 50 000 ПП точно ко времени. Чем ближе к концу, тем выше цена.</p><form data-f="battle"><div class="pay">${BATTLE.map((b,i)=>`<label><input type="radio" name="b" value="${i}"${i?'':' checked'}>${b[0]}<span class="num" style="color:var(--tx);font-weight:600">${rub(b[1])}</span></label>`).join('')}</div><label class="f" style="margin-top:16px">Битва заканчивается, время МСК<input class="inp" type="time" name="t" required value="21:00"></label><button class="b go w">Добавить</button></form>`)},
  calc(){open_('Рассчитать очки',`<form id="calc" data-f="none"><div class="seg" style="display:grid;margin-bottom:16px">${[['solo','Соло'],['team','Команда']].map(([k,n],i)=>`<label class="sg"><input type="radio" name="t" value="${k}"${i?'':' checked'}><span>${n}</span></label>`).join('')}</div><label class="f">Твоя популярность<input class="inp num" name="a" inputmode="numeric" value="130 000"></label><label class="f">Популярность соперника<input class="inp num" name="b" inputmode="numeric" value="20 000"></label></form><dl class="kv card" id="cres" style="margin:0;padding:16px;background:var(--p2);grid-template-columns:1fr 1fr"></dl><p class="note" style="margin-top:12px">Победитель получает свою базу и половину базы соперника</p>`);calcOut()},
  onext(v){const o=S.orders.find(o=>o.id===v);o.st++;if(o.st===1)boPaid(o);S.read=false;render()},
- setscn(v){const n=+v,s=SCN[n-1];Object.assign(S,{scn:n,role:s.r,cups:s.cups||['p-cup'].includes(s.x),rec:s.rec,x:s.x||'',game:'pubg',join:s.x==='joined'?{open:'joined'}:s.x==='ready'?{winter:'ready'}:{},applied:s.x==='pending'?{north:1}:{},notif:s.x==='notify',open:s.x==='open',full:s.x==='full',read:false,games:s.x!=='nogames'});U.day=s.x==='noday'?4:null;if(s.x==='noday'){A.day(4)}else U.wk=0;U.pi=0;S.pm=S.pmd=null;S.mt=s.mt?JSON.parse(JSON.stringify(s.mt)):{};if(s.set)s.set();S.lg=s.lg?JSON.parse(JSON.stringify(s.lg)):null;S.ld=s.ld?s.ld():null;U.ldv='';U.ldA=0;S.vt={};if(s.ln){S.ln=JSON.parse(JSON.stringify(s.ln));S.nt=Object.assign({tg:0,mail:0},s.nt)}S.rg=s.rg||'';S.lx=s.lx||'';S.dm={};U.ct=null;U.lv='';U.lr=0;U.br=undefined;S.gave='';S.kick={};S.rd={};U.f={};closeSheet();if(s.go){if(location.hash!==s.go)return location.hash=s.go;pageKey='';render();return scrollTo(0,0)}const stay=!s.x&&['cups','teams','events','calendar','profile'].includes(route()[0])&&!route()[1];if(!stay&&route()[0]!=='home')location.hash='#/home';pageKey='';render();if(!stay)scrollTo(0,0)}
+ setscn(v){const n=+v,s=SCN[n-1];Object.assign(S,{scn:n,role:s.r,cups:s.cups||['p-cup'].includes(s.x),rec:s.rec,x:s.x||'',game:'pubg',join:s.x==='joined'?{open:'joined'}:s.x==='ready'?{winter:'ready'}:{},applied:s.x==='pending'?{north:1}:{},notif:s.x==='notify',open:s.x==='open',full:s.x==='full',read:false,games:s.x!=='nogames'});U.day=s.x==='noday'?4:null;if(s.x==='noday'){A.day(4)}else U.wk=0;U.pi=0;S.pm=S.pmd=null;U.own=0;S.mt=s.mt?JSON.parse(JSON.stringify(s.mt)):{};if(s.set)s.set();S.lg=s.lg?JSON.parse(JSON.stringify(s.lg)):null;S.ld=s.ld?s.ld():null;U.ldv='';U.ldA=0;S.vt={};if(s.ln){S.ln=JSON.parse(JSON.stringify(s.ln));S.nt=Object.assign({tg:0,mail:0},s.nt)}S.rg=s.rg||'';S.lx=s.lx||'';S.dm={};U.ct=null;U.lv='';U.lr=0;U.br=undefined;S.gave='';S.kick={};S.rd={};U.f={};closeSheet();if(s.go){if(location.hash!==s.go)return location.hash=s.go;pageKey='';render();return scrollTo(0,0)}const stay=!s.x&&['cups','teams','events','calendar','profile'].includes(route()[0])&&!route()[1];if(!stay&&route()[0]!=='home')location.hash='#/home';pageKey='';render();if(!stay)scrollTo(0,0)}
 };
 
 const hm=()=>new Date().toTimeString().slice(0,5);
@@ -270,7 +288,7 @@ const F={
   need(()=>{const bn=bonUse(),o={id:'R-'+(1042+S.orders.length),sum:total(),to:needs().map(g=>S.pid[g]).join(', '),bon:bn,st:bn&&bn===total()?1:0,items:cart().map(({k,name,sub,q,p,img})=>({k,name,sub,q,p,img}))};S.orders.unshift(o);if(bn)boLog('Списали за заказ '+o.id,-bn,'cart');S.bon=false;S.cart={};location.hash='#/order/'+o.id})}
 };
 
-Object.assign(A,A2,A3,A4,CH.A);Object.assign(F,F2,F3,FP,FM,CH.F);
+Object.assign(A,A2,A3,A4,A5,CH.A);Object.assign(F,F2,F3,FP,FM,CH.F);
 
 /* ---------- события ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(b.tagName==='A')e.preventDefault();const f=A[b.dataset.a];f&&f(b.dataset.v,b);return}
@@ -279,7 +297,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)
   if(e.target.closest('.sheet a[href^="#"]'))closeSheet()});
 sheet.addEventListener('close',()=>{if(guest())U.pend=null});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.f)return;e.preventDefault();F[f.dataset.f](f,f.dataset.v)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){U.q=t.value;render()}else if(t.dataset.pid){S.pid[t.dataset.pid]=t.value=t.value.replace(/\D/g,'');save()}else if(t.name==='pay'){S.pay=t.value;save()}else if(t.closest('#calc')){if(t.name!=='t'&&t.value)t.value=nf(+t.value.replace(/\D/g,'')||0);calcOut()}});
+/* своё количество: пока печатают, ящик уже наполняется, а точное число встаёт после ввода */
+let ownT_=0;const ownRead=t=>+t.value.replace(/\D/g,'')||0;
+const ownDone=t=>{clearTimeout(ownT_);const n=Math.min(1e5,ownRead(t)),v=ownSet(n);t.value=v?nf(v):'';render();if(n&&v!==n)toast(v>n?`Столько не набрать, ближайшее ${nf(v)} UC`:`Можно не больше ${nf(v)} UC`,{ic:'info'})};
+document.addEventListener('change',e=>{if(e.target.id==='ownq')ownDone(e.target)});
+document.addEventListener('keydown',e=>{if(e.target.id==='ownq'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ownq'){clearTimeout(ownT_);ownT_=setTimeout(()=>{if(t.isConnected&&document.activeElement===t){ownSet(ownRead(t));render()}},600)}else if(t.id==='q'){U.q=t.value;render()}else if(t.dataset.pid){S.pid[t.dataset.pid]=t.value=t.value.replace(/\D/g,'');save()}else if(t.name==='pay'){S.pay=t.value;save()}else if(t.closest('#calc')){if(t.name!=='t'&&t.value)t.value=nf(+t.value.replace(/\D/g,'')||0);calcOut()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.q){U.q='';$('#q').value='';render()}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!sheet.open&&$('#stage')&&!(e.target.closest&&e.target.closest('input'))){e.preventDefault();flip(e.key==='ArrowRight'?1:-1)}});
 /* колесо мыши листает строки вбок */
