@@ -11,12 +11,14 @@
 .svv .svr2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-weight:650}.svv b{font-size:clamp(20px,2.3vw,32px);line-height:1.05;display:block;font-weight:750;font-variant-numeric:tabular-nums}.svv small{font-size:13px;font-weight:600}.svv .svr2 div:last-child{text-align:right}
 .svv .svl{height:16px;border-radius:9px;background:linear-gradient(90deg,#1E7FD0,#53C4FF);position:relative;overflow:hidden}.svv .svl i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#FF7A1A,#FFC45C);width:40%;box-shadow:3px 0 0 #fff}.svv p{margin-top:10px;text-align:center;font-weight:600;font-size:15px}
 .svx[data-s=prime] .note{display:none}
+.svsb{display:flex;align-items:center;gap:7px;margin:8px auto 0;min-height:34px;padding:0 14px;border:1px solid #ffffff2e;border-radius:11px;background:rgb(12 13 17/.72);color:#fff;font:600 13.5px Onest,system-ui,sans-serif;cursor:pointer;position:relative}.svsb::after{content:'';position:absolute;inset:-5px}.svsb svg{width:15px;height:15px;color:#FFC27A}.svsb:hover{border-color:#FFC27A99}.svsb:focus-visible{outline:2px solid #FFC27A;outline-offset:2px}
 /* наборы */
 .svx .svf{left:50%;top:-70%;height:156.3%;transform:translate(-50%,0);transform-origin:50% 0}.svn{inset:0}.svn .o{filter:drop-shadow(0 1.4vh 1.2vh #000a)}
 /* машины: отражение под колёсами, кузов поверх */
 .svc{left:50%;top:0;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
-.svc .svw{position:absolute;left:4%;right:1%;bottom:-.5vh;height:8.5vh;background:radial-gradient(closest-side,#000 35%,#000c 62%,#0000);transform:rotate(-2.6deg)}
-.svc .svm{position:absolute;left:0;bottom:0;transform:translateY(81%) scaleY(-1);opacity:.5;filter:blur(.22vh);-webkit-mask:linear-gradient(#0000 38%,#000 96%);mask:linear-gradient(#0000 38%,#000 96%)}
+.svc .svw{position:absolute;left:5%;right:1%;bottom:.2vh;height:5vh;background:radial-gradient(closest-side,#000 30%,#000a 62%,#0000);transform:rotate(-2.6deg);opacity:.8}
+.svc .svm{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.62;filter:url(#svrip) blur(.12vh) brightness(1.25);-webkit-mask:linear-gradient(#0000 30%,#0006 60%,#000 90%);mask:linear-gradient(#0000 30%,#0006 60%,#000 90%)}
+.svc .svy{position:absolute;left:0;bottom:0;width:100%}
 .svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
 /* миравикс */
 .svh{background:radial-gradient(34% 56% at 50% 48%,var(--sc),#0000);mix-blend-mode:screen;opacity:0}
@@ -24,8 +26,12 @@
 .stg.sv .swh{z-index:2}
 @media(max-width:860px){.svb{--sh:var(--fit);height:var(--sh);width:calc(var(--sh)*1.7775);top:calc(var(--top) + (var(--vh) - var(--top) - var(--low) - var(--sh)*.82)/2 - var(--sh)*.092)}
  .svr{-webkit-mask:linear-gradient(#0000,#000 9% 90%,#0000);mask:linear-gradient(#0000,#000 9% 90%,#0000)}.svx .svv{top:17%;width:min(44%,calc(100vw - 124px))}.svv b{font-size:22px}.svv p{white-space:nowrap}}
-@media(max-width:700px){.svx[data-s=home]{transform:scale(.8);transform-origin:50% 62%}.svx[data-s=prime]{left:-7%;right:7%;transform:scale(.9);transform-origin:50% 88%}}
+@media(max-width:700px){.svx[data-s=prime]{left:-7%;right:7%;transform:scale(.9);transform-origin:50% 88%}}
 @media(max-width:360px){.svv b{font-size:18px}.svv small{font-size:12px}.svv .svl{height:12px}.svv p{font-size:13px;margin-top:6px}}
 /* телефон боком: кнопки звука и справки слева, счёт встаёт правее */
 @media(max-width:860px) and (orientation:landscape){.svx .svv{left:57%;width:200px;top:14%}.svv b{font-size:18px}.svv p{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.svx,.svx .bg{transition:none}}
+
+.svx.up .bg{width:var(--hw);height:calc(var(--hw)*1.5);left:calc(50% - var(--hw)/2);top:calc(69% - var(--hw)*.99);transform:scale(var(--z,1));transform-origin:50% 64%;transition:opacity .7s,transform .9s cubic-bezier(.3,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.svx.up .bg{transition:none}}
+@media(max-width:860px) and (orientation:landscape){.svsb{min-height:28px;font-size:12px;padding:0 10px;margin-top:4px}}
