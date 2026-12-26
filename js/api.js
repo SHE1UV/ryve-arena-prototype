@@ -78,7 +78,10 @@ async function svBack(){const{q,h,w}=svB,no=c=>toast(SVE[c],{ic:'info'}),p=h.has
   try{d=await dtPl(dtId(id))}catch(e){}x={n:d?d.n:'ID '+id,id}}
  else{const t=h.get('access_token');try{x=await OA[w.k].me(t)}catch(e){}OA[w.k].end&&t&&OA[w.k].end(t);if(!x||!x.n)return no('fail')}
  const put=(k,x)=>{S.ln[k]=Object.assign(S.ln[k]&&S.ln[k].hid?{hid:1}:{},x)};
- if(!w.link&&guest())S.role='solo';put(w.k,x);if(d)put('dota',Object.assign(d,{in:1}));render();
+ if(!w.link){if(guest())S.role='solo';
+  /* после настоящего входа примеры не нужны, остаются только подтверждённые аккаунты: у них есть id */
+  for(const k in S.ln)if(!S.ln[k].id){delete S.ln[k];if(k in S.nt)S.nt[k]=0}}
+ put(w.k,x);if(d)put('dota',Object.assign(d,{in:1}));render();
  toast(w.link?LK[w.k].n+' привязан':'Вход выполнен')}
 if(svB)addEventListener('load',svBack);
 
