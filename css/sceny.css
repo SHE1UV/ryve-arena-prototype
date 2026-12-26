@@ -23,6 +23,9 @@
 .svx .svg{-webkit-mask:linear-gradient(#000 70%,#0000 97%);mask:linear-gradient(#000 70%,#0000 97%);transform-origin:50% 0}
 .stg.sv .swh{z-index:2}
 @media(max-width:860px){.svb{--sh:var(--fit);height:var(--sh);width:calc(var(--sh)*1.7775);top:calc(var(--top) + (var(--vh) - var(--top) - var(--low) - var(--sh)*.82)/2 - var(--sh)*.092)}
- .svr{-webkit-mask:linear-gradient(#0000,#000 9% 90%,#0000);mask:linear-gradient(#0000,#000 9% 90%,#0000)}.svx .svv{top:17%;width:min(44%,calc(100vw - 32px))}.svv b{font-size:22px}}
-@media(max-width:700px){.svx[data-s=home]{transform:scale(.8);transform-origin:50% 62%}.svx[data-s=prime]{left:-7%;right:7%;transform:scale(.9);transform-origin:50% 88%}.svx .npp{top:36%!important}}
+ .svr{-webkit-mask:linear-gradient(#0000,#000 9% 90%,#0000);mask:linear-gradient(#0000,#000 9% 90%,#0000)}.svx .svv{top:17%;width:min(44%,calc(100vw - 124px))}.svv b{font-size:22px}.svv p{white-space:nowrap}}
+@media(max-width:700px){.svx[data-s=home]{transform:scale(.8);transform-origin:50% 62%}.svx[data-s=prime]{left:-7%;right:7%;transform:scale(.9);transform-origin:50% 88%}}
+@media(max-width:360px){.svv b{font-size:18px}.svv small{font-size:12px}.svv .svl{height:12px}.svv p{font-size:13px;margin-top:6px}}
+/* телефон боком: кнопки звука и справки слева, счёт встаёт правее */
+@media(max-width:860px) and (orientation:landscape){.svx .svv{left:57%;width:200px;top:14%}.svv b{font-size:18px}.svv p{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.svx,.svx .bg{transition:none}}
