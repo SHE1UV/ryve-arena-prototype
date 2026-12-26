@@ -5,7 +5,7 @@
    Секретные коды сюда не вписывать: этот файл видят все.
    FACEIT, VK ID, Kick, Telegram и почте нужен сервер, здесь это пример.
    PUBG Mobile: открытого API нет, результат подтверждает судья по снимку. */
-const API={twitch:'iw6qgpxi0o5s0tbuo3nq2w6iiv176z',dc:'1586348349035118695',google:''};
+const API={twitch:'iw6qgpxi0o5s0tbuo3nq2w6iiv176z',dc:'1586348349035118695',google:'927250594585-oiouhfa0kbrsdpf80dp18pv1uvr9113p.apps.googleusercontent.com'};
 
 async function apGet(u,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);let r;
  try{r=await fetch(u,{headers:h||{},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok)return await r.json()}catch(e){throw Error('net')}finally{clearTimeout(t)}
@@ -51,7 +51,7 @@ const OA={
  twitch:{u:'https://id.twitch.tv/oauth2/authorize',s:'',x:{force_verify:'true'},async me(t){const u=((await apGet('https://api.twitch.tv/helix/users',{Authorization:'Bearer '+t,'Client-Id':API.twitch})).data||[])[0];return{n:u.login,id:u.id}},
   end:t=>fetch('https://id.twitch.tv/oauth2/revoke',{method:'POST',body:new URLSearchParams({client_id:API.twitch,token:t})}).catch(()=>{})},
  dc:{u:'https://discord.com/oauth2/authorize',s:'identify',async me(t){const u=await apGet('https://discord.com/api/v10/users/@me',{Authorization:'Bearer '+t});return Object.assign({n:u.username,id:u.id},intl()?{in:1}:{})}},
- google:{u:'https://accounts.google.com/o/oauth2/v2/auth',s:'openid email profile',async me(t){const u=await apGet('https://openidconnect.googleapis.com/v1/userinfo',{Authorization:'Bearer '+t});return{n:u.email||u.name,id:u.sub}}}};
+ google:{u:'https://accounts.google.com/o/oauth2/v2/auth',s:'openid email profile',x:{prompt:'select_account'},async me(t){const u=await apGet('https://openidconnect.googleapis.com/v1/userinfo',{Authorization:'Bearer '+t});return{n:u.email||u.name,id:u.sub}}}};
 /* с Client ID ник подтверждает сам Discord. Входом он служит только в другой стране */
 if(API.dc)Object.assign(LK.dc,{how:'win',d:'Подтвердит ник для связи с командой'});
 const SV=['steam',...Object.keys(OA).filter(k=>API[k])],svSite=location.origin+location.pathname.replace(/index\.html$/,'');
