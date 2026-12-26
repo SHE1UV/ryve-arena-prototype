@@ -46,6 +46,8 @@ const FX={
  rise(c,o,t){const b=nz(c,ge(c,o,t,1,.16,.2),t,1.4,'bandpass',320,1.4);sw(b.frequency,300,2400,t,1.1);for(const f of[110,164.8])osc(c,ge(c,o,t,1,.09,.3),f,t,1.5,'triangle')},
  flash(c,o,t){hit(c,o,t,.4,130,.6);nz(c,ge(c,o,t,.004,.12,.8),t,1,'highpass',3200,.5);[5,7,8,10].forEach((n,i)=>EV.bell(c,o,NT[n],.045,t+i*.05))},
  latch(c,o,t){for(const d of[0,.09])(tik(c,o,t+d,.4,2300),EV.metal(c,o,420+d*900,.035,t+d));const b=nz(c,ge(c,o,t+.18,.3,.16,.35),t+.18,.9,'bandpass',200,7);sw(b.frequency,170,420,t+.18,.6)},
+ turn(c,o,t){const b=nz(c,ge(c,o,t,.16,.12,.4),t,.9,'bandpass',500,1.1);sw(b.frequency,380,1900,t,.32);EV.metal(c,o,520,.03,t+.42);[2,4].forEach((n,i)=>EV.bell(c,o,NT[n],.035,t+.5+i*.07))},
+ dark(c,o,t){hit(c,o,t,.4,95,.4);tik(c,o,t,.35,1500);tik(c,o,t+.11,.2,1900)},
  shine(c,o,t){[0,2,4,5].forEach((n,i)=>EV.bell(c,o,NT[n]*.75,.05,t+i*.045));nz(c,ge(c,o,t,.05,.05,.7),t,1,'bandpass',2800,1.2)},
  gate(c,o,t,i){EV.bell(c,o,NT[Math.min(11,i)],.05,t);hit(c,o,t,.09,150,.16)},
  crown(c,o,t){[0,3,5,8].forEach((n,i)=>EV.bell(c,o,NT[n],.06,t+i*.06));for(const f of[130.8,196,261.6])osc(c,ge(c,o,t,.3,.06,1.8),f,t,2.3,'triangle')},
@@ -54,7 +56,7 @@ const FX={
  salute(c,o,t){sw(osc(c,env(c,o,t,.05,.016,.3),900,t,.45).frequency,700,1500,t,.35);nz(c,env(c,o,t+.38,.003,.17,.7),t+.38,.9,'lowpass',900,.6);for(let k=0;k<7;k++)tik(c,o,t+.55+k*.06,.03,4200)}
 };
 /* громкость каждого звука: чуть выше фона, без резких пиков */
-const FV={jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,crown:.45,token:.7,build:.4,salute:1.4};
+const FV={jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,turn:.7,dark:.6,crown:.45,token:.7,build:.4,salute:1.4};
 const play=(c,o,k,t,n)=>{const g=c.createGain();g.gain.value=FV[k]||1;g.connect(o);FX[k](c,g,t,n)};
 const ev=(c,o,s,t)=>{const[k,f,,v]=s.e;EV[k](c,o,f[Math.random()*f.length|0],v,t)};
 /* собрать сцену в любом контексте: и для звука, и для проверки громкости */

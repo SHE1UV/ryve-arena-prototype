@@ -162,13 +162,13 @@ const CARS=[['Bentayga Azure','Magnetic',14990,'01_black_suv'],['Bentayga','Whit
 const PR=(k,a)=>[['1m','1 месяц'],['3m','3 месяца'],['6m','6 месяцев'],['12m','12 месяцев']].map((m,i)=>it(k+m[0],m[1],a[i],k+'-'+m[0],{full:(k==='prime'?'Prime, ':'Prime Plus, ')+m[1]}));
 const SHOP={
  pubg:{n:'PUBG Mobile',idl:'PUBG ID',cats:[
-  {id:'uc-id',n:'UC по ID',way:'По ID',ic:'uc-pack-v1-01',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
+  {id:'uc-id',n:'UC по ID',way:'По ID',ic:'nav-uc',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
   {id:'uc-code',n:'UC кодом',way:'Кодом',ic:'uc-pack-v1-03',stage:'uc',cond:'code',noid:1,build:1,items:UCCODE.map(([v,p])=>it('c'+v,nf(v)+' UC',p,uc(v),{v,sub:'Код'}))},
   {id:'pp',n:'ПП',al:'популярность',ic:'pp-10k',cond:'gift',extra:'pp',modes:[['Номиналы',PP.map(([v,p])=>it('p'+v,nf(v*1000)+' ПП',p,v===125?'pp-heli':v===1000?'pp-1m':'pp-'+v+'k',{v,full:nf(v*1000)+' популярности'})),[['Основные',i=>i.v<=60],['До 100 000',i=>i.v<100],['100 000+',i=>i.v>=100],['Все',()=>1]]],
     ['Подарки',[it('moto','Мотоцикл',303.3,'pp-moto',{sub:'20 000 ПП'}),it('plane','Обычный самолёт',520.2,'pp-plane',{sub:'25 000 ПП'}),it('air','Дирижабль',518.3,'pp-airship',{sub:'50 000 ПП'})]]]},
   {id:'sets',n:'Наборы',ic:'set-first',cond:'gift',items:[it('ice','Кейс «Ледник»',137,'crate',{qv:[['×10',137],['×100',1356],['×1 000',13550]]}),it('first','Набор первой покупки',120.6,'set-first'),it('mat','Набор материалов',301.4,'set-materials'),it('emb','Мифическая эмблема',386.5,'set-emblem'),it('myth','Набор миф. эмблем',430.2,'set-mythic')]},
   {id:'miravix',n:'Миравикс',ic:'mira-ice',cond:'gift',items:[it('mi','Ледяная форма',3445,'mira-ice'),it('mf','Алая форма',3445,'mira-fire'),it('mc','Кристальная форма',3445,'mira-crystal')]},
-  {id:'bentley',n:'Bentley',ic:'13_white_gold_suv',cond:'hand',wide:1,items:CARS.map(([n,s,p,g],i)=>it('b'+i,n,p,g,{sub:s,full:n+', '+s}))},
+  {id:'bentley',n:'Bentley',ic:'nav-bentley.svg',cond:'hand',wide:1,items:CARS.map(([n,s,p,g],i)=>it('b'+i,n,p,g,{sub:s,full:n+', '+s}))},
   {id:'metro',n:'Metro',al:'metro royale метро рояль',ic:'karambit',cond:'hand',items:[it('kar','Керамбит',7560,'karambit'),it('sw','Меч + Ф6',12000,'sword'),it('bt','Нож-бабочка',2997.6,'butterfly')]},
   {id:'prime',n:'Подписки',ic:'prime-1m',cond:'gift',modes:[['Prime',PR('prime',[104.3,311.5,661.4,1097.6])],['Prime Plus',PR('prime-plus',[821.7,2350.4,4666.2,9288.9])]]},
   {id:'home',n:'Дом',ic:'house',cond:'gift',items:pair('20:35.7 40:70 50:86.7 100:173.4 200:346.6 500:866.4 1000:1732.6').map(([v,p])=>it('h'+v,nf(v*1000)+' голосов',p,'house'))}]},

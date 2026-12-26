@@ -38,12 +38,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.snp){U.snp=0;rend
 
 /* ---------- листание: товар идёт за пальцем, улетает, следующий прилетает ---------- */
 let swiped=0,G_=null,busy=0;
-const swN=()=>{const c=ctx();return c.l.length>1&&!(c.build&&U.own)},swCan=d=>{const c=ctx();return swN()&&c.n+d>=0&&c.n+d<c.l.length};
+const swN=()=>{const c=ctx();return c.l.length>1&&!(c.build&&(U.own||boxOn()))},swCan=d=>{const c=ctx();return swN()&&c.n+d>=0&&c.n+d<c.l.length};
 const swBack=()=>{if(tile&&tile.view)tile.view.grab=0;if(box&&box.drop)box.drop();const i=$('.stg .itm');if(i&&i.style.translate&&i.animate){i.animate([{translate:i.style.translate,rotate:i.style.rotate||'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});i.style.translate='';i.style.rotate='';i.style.animation='none'}};
 const swStep=d=>{if(ctx().build)A.uf(d);else A.st(d)};
 /* одна общая точка: пальцем, мышкой, стрелками и подсказкой */
 function flip(d,from=0){if(busy||!swCan(d))return swBack();busy=1;setTimeout(()=>busy=0,420);if(!seen('sw'))mark('sw');
- const solo=$('.stg.solo');if(solo&&boxOn()){box.drop();box.hop();return swStep(d)}if(solo&&tile&&tile.fling)return tile.fling(-d,()=>swStep(d));
+ const solo=$('.stg.solo');if(solo&&boxOn()){box.drop();return}if(solo&&tile){tile.view.grab=0;return swStep(d)}
  const i=$('.stg .itm');if(calm.matches||!i||!i.animate)return swStep(d);const w=$('.stg').clientWidth;
  i.animate([{translate:from+'px 0',rotate:from/40+'deg',opacity:1},{translate:-d*w*.55+'px 0',rotate:-d*14+'deg',opacity:0}],{duration:190,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).onfinish=()=>swStep(d)}
 document.addEventListener('pointerdown',e=>{G_=null;if(e.button>0||!e.isPrimary)return;const s=e.target.closest('.stg'),p=e.target.closest('.promo');if(!s&&!p)return;if(s&&(e.target.closest('.swh')||!$('#stage')||!swN()&&!boxOn()))return;if(p&&(promos().length<2||e.target.closest('.dots,.pr-nav')))return;
@@ -67,7 +67,7 @@ function prEnd(p,dx,d){const l=$$('.pr',p),n=U.pi%l.length,w=p.clientWidth+12,s=
 document.addEventListener('click',e=>{if(Date.now()-swiped<250){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('dragstart',e=>{if(e.target.closest('.promo,.stg,.rwx'))e.preventDefault()});
 /* стрелки на сцене: появляются, когда ничего не происходит, и гаснут. У первого товара нет левой, у последнего правой */
-const swHint=c=>c.l.length<2?'':`<div class="swh" aria-hidden="true" data-key="swh"><i data-a="flp" data-v="-1"${c.n>0?'':' class="no"'}>${ic('l')}${ic('l')}</i><i data-a="flp" data-v="1"${c.n<c.l.length-1?'':' class="no"'}>${ic('r')}${ic('r')}</i></div>`;
+const swHint=c=>c.l.length<2||c.box?'':`<div class="swh" aria-hidden="true" data-key="swh"><i data-a="flp" data-v="-1"${c.n>0?'':' class="no"'}>${ic('l')}${ic('l')}</i><i data-a="flp" data-v="1"${c.n<c.l.length-1?'':' class="no"'}>${ic('r')}${ic('r')}</i></div>`;
 let idT=0;const RT=document.documentElement;
 function idle(ms){clearTimeout(idT);if(ms===undefined)RT.classList.remove('idle');idT=setTimeout(()=>{
   if(!$('.shop .sx')||document.hidden||$('dialog[open]')||$('#intro')||!LIT.on||document.activeElement&&document.activeElement.matches('input'))return idle(2500);

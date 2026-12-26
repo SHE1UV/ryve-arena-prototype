@@ -11,14 +11,16 @@
 .svv .svr2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-weight:650}.svv b{font-size:clamp(20px,2.3vw,32px);line-height:1.05;display:block;font-weight:750;font-variant-numeric:tabular-nums}.svv small{font-size:13px;font-weight:600}.svv .svr2 div:last-child{text-align:right}
 .svv .svl{height:16px;border-radius:9px;background:linear-gradient(90deg,#1E7FD0,#53C4FF);position:relative;overflow:hidden}.svv .svl i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#FF7A1A,#FFC45C);width:40%;box-shadow:3px 0 0 #fff}.svv p{margin-top:10px;text-align:center;font-weight:600;font-size:15px}
 .svx[data-s=prime] .note{display:none}
+.svx .svp3{aspect-ratio:1;pointer-events:none}.svpg{left:var(--x);top:var(--y);height:var(--s);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--sc) 34%,#0000),#0000);mix-blend-mode:screen;opacity:.7}
 .svsb{display:flex;align-items:center;gap:7px;margin:8px auto 0;min-height:34px;padding:0 14px;border:1px solid #ffffff2e;border-radius:11px;background:rgb(12 13 17/.72);color:#fff;font:600 13.5px Onest,system-ui,sans-serif;cursor:pointer;position:relative}.svsb::after{content:'';position:absolute;inset:-5px}.svsb svg{width:15px;height:15px;color:#FFC27A}.svsb:hover{border-color:#FFC27A99}.svsb:focus-visible{outline:2px solid #FFC27A;outline-offset:2px}
 /* наборы */
 .svx .svf{left:50%;top:-70%;height:156.3%;transform:translate(-50%,0);transform-origin:50% 0}.svn{inset:0}.svn .o{filter:drop-shadow(0 1.4vh 1.2vh #000a)}
 /* машины: отражение под колёсами, кузов поверх */
-.svc{left:50%;top:0;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
+.svc{left:50%;translate:-50% 0;top:0;transition:opacity .2s;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
 .svc .svw{position:absolute;left:5%;right:1%;bottom:.2vh;height:5vh;background:radial-gradient(closest-side,#000 30%,#000a 62%,#0000);transform:rotate(-2.6deg);opacity:.8}
-.svc .svm{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.62;filter:url(#svrip) blur(.12vh) brightness(1.25);-webkit-mask:linear-gradient(#0000 30%,#0006 60%,#000 90%);mask:linear-gradient(#0000 30%,#0006 60%,#000 90%)}
-.svc .svy{position:absolute;left:0;bottom:0;width:100%}
+.svz{position:relative;width:100%}
+.svc .svm{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.9;filter:url(#svrip) blur(.16vh) brightness(.78) contrast(1.08);-webkit-mask:linear-gradient(#0000 34%,#0007 62%,#000 92%);mask:linear-gradient(#0000 34%,#0007 62%,#000 92%)}
+.svs{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;background:linear-gradient(104deg,#0000 38%,#ffffff24 44%,#ffffffb0 50%,#ffffff24 56%,#0000 62%) 130% 0/260% 100% no-repeat;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat;opacity:.55}
 .svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
 /* миравикс */
 .svh{background:radial-gradient(34% 56% at 50% 48%,var(--sc),#0000);mix-blend-mode:screen;opacity:0}
