@@ -5,7 +5,7 @@
    Секретные коды сюда не вписывать: этот файл видят все.
    FACEIT, VK ID, Kick, Telegram и почте нужен сервер, здесь это пример.
    PUBG Mobile: открытого API нет, результат подтверждает судья по снимку. */
-const API={twitch:'35xmmd1mzghqgv0ndi4s5nnjx6snfy',dc:'',google:''};
+const API={twitch:'iw6qgpxi0o5s0tbuo3nq2w6iiv176z',dc:'',google:''};
 
 async function apGet(u,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);let r;
  try{r=await fetch(u,{headers:h||{},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok)return await r.json()}catch(e){throw Error('net')}finally{clearTimeout(t)}
