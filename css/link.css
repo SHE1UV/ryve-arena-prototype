@@ -40,3 +40,9 @@ form:has(select[name=g] option[value=pubg]:checked) .sdf,form:has(select[name=g]
 .dtb{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}.dtb .lkq{margin:0}.dtb .list{margin-bottom:14px}.dtb.list{margin-top:14px}.dtw{color:var(--lime)}
 
 .lks .list small{overflow-wrap:anywhere}
+/* плеер Twitch на странице турнира */
+.twp{position:relative;display:block;width:100%;aspect-ratio:16/9;margin-bottom:10px;padding:0;border:0;border-radius:var(--r2);overflow:hidden;background:#05070A;isolation:isolate}.twp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.twp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:opacity .25s}.twp>span{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#0B1206}.twp>span svg{width:30px;height:30px}
+@media(hover:hover){button.twp:hover img{opacity:.75}}
+@media(max-width:600px){.twp>span{width:60px;height:60px}}
+[data-key=st-ryve]>.lki{width:36px;height:36px;border-radius:12px}
