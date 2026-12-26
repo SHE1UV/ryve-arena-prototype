@@ -1,9 +1,11 @@
-/* Настоящие данные игр.
+/* Настоящие данные игр и сервисов, без своего сервера.
    Dota 2: открытые данные OpenDota, ключ не нужен.
-   CS2: FACEIT Data API. Сюда ставят только клиентский ключ (Client side API key) из кабинета developers.faceit.com:
-   файл видят все посетители сайта. Пока ключа нет, привязка FACEIT остаётся примером.
+   Steam: вход на стороне Steam, ключ не нужен.
+   Twitch, Discord, Google: нужен только открытый Client ID. Пусто: привязка остаётся примером.
+   Секретные коды сюда не вписывать: этот файл видят все.
+   FACEIT, VK ID, Kick, Telegram и почте нужен сервер, здесь это пример.
    PUBG Mobile: открытого API нет, результат подтверждает судья по снимку. */
-const API={faceit:''};
+const API={twitch:'35xmmd1mzghqgv0ndi4s5nnjx6snfy',dc:'',google:''};
 
 async function apGet(u,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);let r;
  try{r=await fetch(u,{headers:h||{},signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok)return await r.json()}catch(e){throw Error('net')}finally{clearTimeout(t)}
@@ -19,19 +21,17 @@ function dtId(s){s=s.trim();const m=s.match(/^(?:(?:https?:\/\/)?(?:www\.)?(?:st
  let n=BigInt(m[1]);if(m[1].length===17)n-=76561197960265728n;return n>0n&&n<4294967296n?Number(n):0}
 async function dtPl(id){const[p,w]=await Promise.all([apGet(OD+'players/'+id),apGet(OD+'players/'+id+'/wl')]);if(!p.profile||!p.profile.personaname)throw Error('none');
  const g=w.win+w.lose;return{n:p.profile.personaname,id,t:dtRank(p.rank_tier,p.leaderboard_rank),g,wr:g?Math.round(w.win/g*100):0}}
-async function fcPl(n){const p=await apGet('https://open.faceit.com/data/v4/players?game=cs2&nickname='+encodeURIComponent(n),{Authorization:'Bearer '+API.faceit}),g=p.games&&p.games.cs2;if(!g)throw Error('none');return{n:p.nickname,lv:+g.skill_level,elo:+g.faceit_elo}}
 
 /* ---------- привязка: ввод, проверка, подтверждение ---------- */
 let apQ=0,apP=null;
 const APF={
  dota:{l:'Номер аккаунта или ссылка',ph:'Например, 123456789',nt:'Номер есть в профиле Dota 2 рядом с ником. Данные возьмём из открытой базы OpenDota.',bad:'Нужны цифры или ссылка на Steam, OpenDota либо Dotabuff',src:'OpenDota',no:'Такого игрока нет в открытой базе. Включи в Dota 2 показ истории матчей',
-  go(v){const id=dtId(v);return id&&(()=>dtPl(id))},sub:x=>[x.t,x.g?`${nf(x.g)} матчей, побед ${x.wr}%`:'']},
- faceit:{l:'Ник на FACEIT',ph:'Vektor',nt:'Уровень и Elo в CS2 возьмём с FACEIT.',bad:'Ник: от 3 до 20 символов',src:'FACEIT',no:'Игрока с таким ником в CS2 нет. Регистр букв важен',
-  go(v){v=v.trim();return/^[\w-]{3,20}$/.test(v)&&(()=>fcPl(v))},sub:x=>[`Уровень ${x.lv}, Elo ${elo(x.elo)}`]}};
-function apForm(v){const f=APF[v];apQ++;open_(LK[v].n,`<form data-f="apadd" data-v="${v}" novalidate><label class="f">${f.l}<input class="inp" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="${f.ph}" value="${esc(S.ln[v]&&(v==='dota'?String(S.ln[v].id):S.ln[v].n)||'')}"></label><p class="note apn">${f.nt}</p><button class="b go w">Найти</button></form>`)}
+  go(v){const id=dtId(v);return id&&(()=>dtPl(id))},sub:x=>[x.t,x.g?`${nf(x.g)} матчей, побед ${x.wr}%`:'']}};
+function apForm(v){const f=APF[v];apQ++;open_(LK[v].n,`<form data-f="apadd" data-v="${v}" novalidate><label class="f">${f.l}<input class="inp" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="${f.ph}" value="${esc(S.ln[v]&&String(S.ln[v].id)||'')}"></label><p class="note apn">${f.nt}</p><button class="b go w">Найти</button></form>`)}
 const apBusy=(f,on)=>{const b=f.querySelector('button');b.disabled=on;if(on){b._t=b.textContent;b.textContent='Ищем…'}else b.textContent=b._t};
-{const old=A4.lkadd;Object.assign(A4,{
- lkadd(v){v==='dota'||v==='faceit'&&API.faceit?need(()=>apForm(v)):old(v)},
+{const old=A4.lkadd,lim0=A4.lim,real=v=>SV.includes(v)&&S.lx!==v;Object.assign(A4,{
+ lkadd(v){v==='dota'?need(()=>apForm(v)):real(v)?need(()=>svGo(v,1)):old(v)},
+ lim(v){real(v)?svGo(v,0):lim0(v)},
  apok(v){if(!apP)return;S.ln[v]=Object.assign({},S.ln[v],apP);apP=null;closeSheet();render();toast(LK[v].n+' привязан')},
  dtdel(v){const[k,id]=v.split('|');S.dm[k]=S.dm[k].filter(x=>x.id!==id);render();dtFill(k)}})}
 Object.assign(F3,{
@@ -43,6 +43,42 @@ Object.assign(F3,{
    if(typeof m.radiant_win!=='boolean')return liErr(f.m,'Матч ещё не завершён');if(!me_)return liErr(f.m,'Тебя нет в этом матче, или у тебя скрыта история матчей');
    const r=me_.player_slot<128;S.dm[v]=l.concat({id,w:r===m.radiant_win,s:r?m.radiant_score+':'+m.dire_score:m.dire_score+':'+m.radiant_score,d:Math.max(1,Math.round(m.duration/60)),t:m.start_time});f.m.value='';render();dtFill(v);toast('Матч найден',{ic:'ok'})}
   catch(e){if(!f.isConnected)return;apBusy(f,false);liErr(f.m,apErr(e,'Матча с таким номером нет в открытой базе',APF.dota.src))}}});
+
+/* ---------- вход и привязка на стороне сервиса ---------- */
+const STM='https://steamcommunity.com/openid/',ONS='http://specs.openid.net/auth/2.0';
+/* токен нужен на один запрос профиля и нигде не сохраняется */
+const OA={
+ twitch:{u:'https://id.twitch.tv/oauth2/authorize',s:'',x:{force_verify:'true'},async me(t){const u=((await apGet('https://api.twitch.tv/helix/users',{Authorization:'Bearer '+t,'Client-Id':API.twitch})).data||[])[0];return{n:u.login,id:u.id}},
+  end:t=>fetch('https://id.twitch.tv/oauth2/revoke',{method:'POST',body:new URLSearchParams({client_id:API.twitch,token:t})}).catch(()=>{})},
+ dc:{u:'https://discord.com/oauth2/authorize',s:'identify',async me(t){const u=await apGet('https://discord.com/api/v10/users/@me',{Authorization:'Bearer '+t});return{n:u.username,id:u.id,in:1}}},
+ google:{u:'https://accounts.google.com/o/oauth2/v2/auth',s:'openid email profile',async me(t){const u=await apGet('https://openidconnect.googleapis.com/v1/userinfo',{Authorization:'Bearer '+t});return{n:u.email||u.name,id:u.sub}}}};
+const SV=['steam',...Object.keys(OA).filter(k=>API[k])],svSite=location.origin+location.pathname.replace(/index\.html$/,'');
+function svGo(k,link){const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),o=OA[k];
+ try{sessionStorage.setItem('lk',JSON.stringify({st,k,link,at:location.hash||'#/home'}))}catch(e){return toast('Браузер запретил хранить данные входа',{ic:'info'})}
+ const sel=ONS+'/identifier_select';
+ location.href=k==='steam'?STM+'login?'+new URLSearchParams({'openid.ns':ONS,'openid.mode':'checkid_setup','openid.return_to':svSite+'?lk='+st,'openid.realm':svSite,'openid.identity':sel,'openid.claimed_id':sel})
+  :o.u+'?'+new URLSearchParams({response_type:'token',client_id:API[k],redirect_uri:svSite,scope:o.s,state:st,...o.x})}
+const SVE={cancel:'Вход отменён',old:'Время вышло. Попробуй ещё раз',fail:'Сервис не подтвердил аккаунт. Попробуй ещё раз'};
+/* возврат: Steam пишет ответ в ?openid…, остальные в #access_token. Адрес сразу очищаем */
+const svB=(()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(/^#(?!\/)/.test(location.hash)?location.hash.slice(1):'');
+ if(!q.has('openid.mode')&&!q.has('error')&&!h.has('access_token')&&!h.has('error'))return null;
+ let w=null;try{w=JSON.parse(sessionStorage.getItem('lk'));sessionStorage.removeItem('lk')}catch(e){}
+ history.replaceState(null,'',location.pathname+(w&&/^#\//.test(w.at)?w.at:'#/home'));return{q,h,w}})();
+/* подпись Steam из браузера не проверить: в показе данные видит только сам игрок, на рабочем сайте её проверяет сервер */
+function svSteam(q,w){const id=(/^https:\/\/steamcommunity\.com\/openid\/id\/(7656\d{13})$/.exec(q.get('openid.claimed_id')||'')||[])[1];
+ return id&&q.get('openid.mode')==='id_res'&&q.get('openid.op_endpoint')===STM+'login'&&q.get('openid.return_to')===svSite+'?lk='+w.st&&id}
+async function svBack(){const{q,h,w}=svB,no=c=>toast(SVE[c],{ic:'info'}),p=h.has('access_token')||h.has('error')?h:q;
+ if(!w||(w.k==='steam'?q.get('lk'):p.get('state'))!==w.st)return no('old');
+ if(p.get('error')==='access_denied'||q.get('openid.mode')==='cancel')return no('cancel');
+ let x,d;
+ if(w.k==='steam'){const id=svSteam(q,w);if(!id)return no('fail');
+  /* Steam подтверждает и аккаунт Dota 2: номер у них общий. Оттуда же берём ник */
+  try{d=await dtPl(dtId(id))}catch(e){}x={n:d?d.n:'ID '+id,id}}
+ else{const t=h.get('access_token');try{x=await OA[w.k].me(t)}catch(e){}OA[w.k].end&&t&&OA[w.k].end(t);if(!x||!x.n)return no('fail')}
+ const put=(k,x)=>{S.ln[k]=Object.assign(S.ln[k]&&S.ln[k].hid?{hid:1}:{},x)};
+ if(!w.link&&guest())S.role='solo';put(w.k,x);if(d)put('dota',Object.assign(d,{in:1}));render();
+ toast(w.link?LK[w.k].n+' привязан':'Вход выполнен')}
+if(svB)addEventListener('load',svBack);
 
 /* ---------- страница матча Dota 2: счёт по номерам матчей ---------- */
 const dtL=id=>(S.dm||{})[id]||[];
