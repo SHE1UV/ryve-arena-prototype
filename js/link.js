@@ -1,5 +1,5 @@
 /* Вход и привязки сервисов.
-   Здесь показ. Steam и Twitch подключаются по-настоящему, это в js/api.js. На рабочем сайте остальным нужен сервер, он же хранит ключи. */
+   Здесь показ. Настоящие подключения в js/api.js: что указано в API, работает по-настоящему, остальное пример. */
 
 /* ---------- сервисы ---------- */
 const LKI={
@@ -76,13 +76,13 @@ function lkStream(c){const on=joined(c.id)==='live';if(c.off!==0&&!on)return'';c
 const TX={ru:{t:'Вход в RYVE ARENA',ru:'Россия',int:'Другая страна',w:n=>'Продолжить с '+n,or:'или по почте',em:'Почта',get:'Получить код',new:'Аккаунт создастся сам при первом входе.',ag:(a,b)=>`Продолжая, ты принимаешь ${a} и ${b}`,d1:'соглашение',d2:'политику конфиденциальности',back:'Другой способ',ex:{tg:'Пример сообщения бота',mail:'Пример письма'},cf:'Код для входа',cl:{tg:'Код из сообщения бота',mail:'Код из письма'},go:'Войти',left:'Код действует',again:'Получить новый код',old:'Код больше не действует',bad:'Код не подходит. Проверь цифры',badm:'Проверь адрес почты',to:'Отправили на',win:n=>'Открыли окно '+n,win2:'Подтверди вход там и возвращайся сюда',stop:'Отменить',ok:'Вход выполнен (пример)',why:''},
  en:{t:'Sign in to RYVE ARENA',ru:'Russia',int:'Other country',w:n=>'Continue with '+n,or:'or use email',em:'Email',get:'Send code',new:'We create your account on first sign-in.',ag:(a,b)=>`By continuing you accept the ${a} and ${b}`,d1:'terms',d2:'privacy policy',back:'Other options',ex:{tg:'Sample bot message',mail:'Sample email'},cf:'Your sign-in code',cl:{tg:'Code from the bot',mail:'Code from the email'},go:'Sign in',left:'Code expires in',again:'Send a new code',old:'This code has expired',bad:'Wrong code. Check the digits',badm:'Check the email address',to:'Sent to',win:n=>n+' window is open',win2:'Approve the sign-in there and come back',stop:'Cancel',ok:'Signed in (demo)',why:'Sign in and we will bring you back'}};
 /* st: pick | code | wait; link: привязка из профиля; nt: сразу включить уведомления */
-const LI={st:'pick',m:'',code:'',end:0,iv:0,to:'',link:0,nt:0,tm:0};
+const LI={st:'pick',m:'',code:'',tk:'',dm:'',nc:'',mq:'',end:0,iv:0,to:'',link:0,nt:0,tm:0};
 const T_=()=>TX[!LI.link&&S.en?'en':'ru'];
 const clk=l=>String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
 const liLeft=()=>Math.max(0,Math.ceil((LI.end-Date.now())/1000));
 const mailF=(t,go)=>`<form data-f="limail" novalidate><label class="f">${t.em}<input class="inp" name="e" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="name@mail.com" value="${esc(LI.to)}"></label><button class="b ${go?'go':''} w">${t.get}</button></form>`;
 const lbig=(k,t,c='')=>`<button class="b w lib ${c}" style="--c:${LK[k].c}" data-a="lim" data-v="${k}">${k==='google'?GGL:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${LKI[k]}"/></svg>`}${t}</button>`;
-function liDraw(){const t=T_(),m=LI.m,left=liLeft(),dead=LI.code&&!left;let h;
+function liDraw(){const t=T_(),m=LI.m,left=liLeft(),dead=(LI.code||LI.tk)&&!left;let h;
  if(LI.st==='pick')h=LI.link?`<div class="lkh">${lki('mail')}<p class="note">Пришлём код, чтобы убедиться, что адрес твой.</p></div>${mailF(t,1)}`
  :`<div class="lit"><div class="seg" role="group" aria-label="${S.en?'Country':'Страна'}">${['ru','int'].map(k=>`<button data-a="lirg" data-v="${k}" aria-pressed="${intl()===(k==='int')}">${t[k]}</button>`).join('')}</div><button class="lnk" data-a="lien" lang="${S.en?'ru':'en'}">${S.en?'Русский':'English'}</button></div>
  ${U.pend&&U.why?`<p class="why">${ic('info')}${t.why||U.why}</p>`:''}
@@ -90,28 +90,29 @@ function liDraw(){const t=T_(),m=LI.m,left=liLeft(),dead=LI.code&&!left;let h;
  <p class="lor"><span>${t.or}</span></p>${mailF(t)}
  <p class="agr">${t.new} ${t.ag(`<a href="${DOCS[0][1]}" target="_blank" rel="noopener">${t.d1}</a>`,`<a href="${DOCS[1][1]}" target="_blank" rel="noopener">${t.d2}</a>`)}</p>`;
  else if(LI.st==='wait')h=`<div class="liw">${lki(m)}<h3>${t.win(LK[m].n)}</h3><p class="note">${t.win2}</p><i class="lil" role="status" aria-label="${S.en&&!LI.link?'Waiting':'Ждём ответ'}"></i>${LI.link&&LK[m].get?`<p class="note lig">${ic('shield')}Получим: ${LK[m].get}. Пароль не увидим.</p>`:''}<button class="b w" data-a="lib">${t.stop}</button></div>`;
- else h=`${m==='mail'?`<p class="note lto">${t.to} <b>${esc(LI.to)}</b></p>`:''}<div class="tgm ${dead?'old':''}">${lki(m)}<div><b>RYVE ARENA</b><p>${LI.link?'Код подтверждения':t.cf}: <strong class="num">${LI.code.slice(0,3)} ${LI.code.slice(3)}</strong></p><small>${t.ex[m]}</small></div></div>
- ${dead?`<p class="err" role="alert" style="text-align:center">${t.old}</p><button class="b go w" style="margin-top:14px" data-a="liag">${t.again}</button>`:`<form data-f="licode"><label class="f">${t.cl[m]}<input class="inp num otp" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"></label><button class="b go w">${LI.link?'Подтвердить':t.go}</button></form><p class="tml">${t.left} <b class="num" id="tgl">${clk(left)}</b></p>`}
+ else h=`${m==='mail'?`<p class="note lto">${t.to} <b>${esc(LI.to)}</b></p>`:''}${LI.tk?'':`<div class="tgm ${dead?'old':''}">${lki(m)}<div><b>RYVE ARENA</b><p>${LI.link?'Код подтверждения':t.cf}: <strong class="num">${LI.code.slice(0,3)} ${LI.code.slice(3)}</strong></p><small>${t.ex[m]}</small></div></div>`}
+ ${dead?`<p class="err" role="alert" style="text-align:center">${LI.dm||t.old}</p><button class="b go w" style="margin-top:14px" data-a="liag">${t.again}</button>`:`<form data-f="licode"><label class="f">${t.cl[m]}<input class="inp num otp" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"></label><button class="b go w">${LI.link?'Подтвердить':t.go}</button></form><p class="tml">${t.left} <b class="num" id="tgl">${clk(left)}</b></p>`}
  <div class="lifo">${dead?'':`<button class="lnk" data-a="liag">${t.again}</button>`}${LI.link&&m==='tg'?'':`<button class="lnk" data-a="lib">${LI.link?'Другой адрес':t.back}</button>`}</div>`;
  open_(LI.link?(LI.nt?'Уведомления: ':'Привязать: ')+LK[m||'mail'].n:t.t,`<div class="lg li" lang="${S.en&&!LI.link?'en':'ru'}">${h}</div>`)}
 const liStop=()=>{clearInterval(LI.iv);clearTimeout(LI.tm)};
 function liTick(){clearInterval(LI.iv);LI.iv=setInterval(()=>{if(!sheet.open||LI.st!=='code')return clearInterval(LI.iv);const l=liLeft(),e=$('#tgl');if(!l){clearInterval(LI.iv);return liDraw()}if(e)e.textContent=clk(l)},500)}
-function liCode(m){LI.m=m;LI.st='code';LI.code=String(Math.floor(1e5+Math.random()*9e5));LI.end=Date.now()+3e5;liDraw();liTick();const i=$('.otp');i&&i.focus()}
+function liCode(m){LI.tk=LI.dm='';LI.m=m;LI.st='code';LI.code=String(Math.floor(1e5+Math.random()*9e5));LI.end=Date.now()+3e5;liDraw();liTick();const i=$('.otp');i&&i.focus()}
 function liWin(m){LI.m=m;LI.st='wait';liDraw();clearTimeout(LI.tm);LI.tm=setTimeout(()=>{if(!sheet.open||LI.st!=='wait'||LI.m!==m)return;liDone(m)},1600)}
-function liDone(m){liStop();LI.st='pick';LI.code='';const link=LI.link,nt=LI.nt;
- if(link&&S.lx===m){S.lx='';return open_(LK[m].n+' уже занят',`<div class="liw">${lki(m)}<h3>Привязан к другому игроку</h3><p class="note">Один аккаунт ${LK[m].n} можно привязать только к одному профилю. Если он твой, напиши в поддержку, мы проверим и перенесём.</p><a class="b go w" href="#/help">Написать в поддержку</a><button class="b w" data-a="lkadd" data-v="${m}">Выбрать другой аккаунт</button></div>`)}
+function liDone(m,x){liStop();LI.st='pick';LI.code=LI.tk=LI.dm='';const link=LI.link,nt=LI.nt;
+ if(link&&S.lx===m&&!x){S.lx='';return open_(LK[m].n+' уже занят',`<div class="liw">${lki(m)}<h3>Привязан к другому игроку</h3><p class="note">Один аккаунт ${LK[m].n} можно привязать только к одному профилю. Если он твой, напиши в поддержку, мы проверим и перенесём.</p><a class="b go w" href="#/help">Написать в поддержку</a><button class="b w" data-a="lkadd" data-v="${m}">Выбрать другой аккаунт</button></div>`)}
  if(!link)S.role=guest()?'solo':S.role;
- S.ln[m]=m==='mail'?{n:LI.to}:lkNew(m);
+ if(x&&!link)svReal();
+ S.ln[m]=x||(m==='mail'?{n:LI.to}:lkNew(m));
  if(nt)S.nt[m]=1;LI.link=LI.nt=0;const p=U.pend;U.pend=null;closeSheet();render();
- toast(link?nt?(m==='tg'?'Уведомления придут в Telegram':'Уведомления придут на почту'):LK[m].n+(LK[m].g==='in'?' подключён':' привязан'):T_().ok);if(!link&&p)p()}
-const liLink=(m,nt)=>{liStop();Object.assign(LI,{link:1,nt:nt?1:0,m,st:'pick',code:'',to:''});if(LK[m].how==='win'||m==='dc')return liWin(m);if(m==='mail')return liDraw();liCode(m)};
+ toast(link?nt?(m==='tg'?'Уведомления придут в Telegram':'Уведомления придут на почту'):LK[m].n+(LK[m].g==='in'?' подключён':' привязан'):x?T_().ok.replace(/ \(.*/,''):T_().ok);if(!link&&p)p()}
+const liLink=(m,nt)=>{liStop();Object.assign(LI,{link:1,nt:nt?1:0,m,st:'pick',code:'',tk:'',dm:'',mq:'',to:''});if(LK[m].how==='win'||m==='dc')return liWin(m);if(m==='mail')return liDraw();liCode(m)};
 
 Object.assign(A4,{
- login(){liStop();Object.assign(LI,{link:0,nt:0,st:'pick',m:'',code:'',to:''});if(!U.pend)U.why='';liDraw()},
+ login(){liStop();Object.assign(LI,{link:0,nt:0,st:'pick',m:'',code:'',tk:'',dm:'',mq:'',to:''});if(!U.pend)U.why='';liDraw()},
  lirg(v){S.rg=v==='int'?'int':'';save();liDraw()},
  lien(){S.en=S.en?0:1;if(S.en)S.rg='int';save();liDraw()},
  lim(v){LK[v].how==='win'||v==='dc'?liWin(v):liCode(v)},
- lib(){const m=LI.m;liStop();if(LI.link&&LI.st==='wait')return closeSheet();LI.st='pick';LI.code='';if(!LI.link)LI.m='';liDraw()},
+ lib(){const m=LI.m;liStop();if(LI.link&&LI.st==='wait')return closeSheet();LI.st='pick';LI.code=LI.tk=LI.dm=LI.mq='';if(!LI.link)LI.m='';liDraw()},
  liag(){liCode(LI.m)},
  lkadd(v){need(()=>{if(LK[v].how!=='url'||v==='dc'&&intl())return liLink(v);open_(LK[v].n,`<form data-f="lkurl" data-v="${v}" novalidate><label class="f">${v==='dc'?'Ник в Discord':'Адрес канала'}<input class="inp" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${LK[v].ph}" value="${esc(S.ln[v]?(v==='yt'?'youtube.com/':'')+S.ln[v].n:'')}"></label><button class="b go w">Сохранить</button></form>`)})},
  lkset(v){const l=S.ln[v],s=LK[v],inn=LKIN().includes(v),last=inn&&lkIns().length<2;open_(s.n,`<div class="lkh">${lki(v)}<div><b>${esc(l.n)}</b><small>${v==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:l.t?esc(l.t):inn?'Способ входа':lkOk(v)?'Аккаунт подтверждён':'Указан вручную'}</small></div></div>
