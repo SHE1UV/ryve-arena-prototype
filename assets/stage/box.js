@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const TAU=Math.PI*2,CX=2443,HOR=1562,EYE=466,DS=5299,RD=686,M0=[724,587,124],G=7300;
-const BW=680,BD=680,BH=600,TS=252,TH=UCTile.T*2*TS,FULLV=6000,YAW=-Math.PI/4;
+const BW=650,BD=650,BH=650,TS=252,TH=UCTile.T*2*TS,YAW=-.36;
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mul=(a,b)=>{const r=new Array(9);for(let c=0;c<3;c++)for(let i=0;i<3;i++)r[c*3+i]=a[i]*b[c*3]+a[3+i]*b[c*3+1]+a[6+i]*b[c*3+2];return r};
 const rot=(w,h)=>{const l=Math.hypot(...w)||1,x=w[0]/l,y=w[1]/l,z=w[2]/l,c=Math.cos(h),s=Math.sin(h),k=1-c;return[c+x*x*k,y*x*k+z*s,z*x*k-y*s,x*y*k-z*s,c+y*y*k,z*y*k+x*s,x*z*k+y*s,y*z*k-x*s,c+z*z*k]};
@@ -39,13 +39,14 @@ function crate(){const v=[];let sd=1;
     for(let d=0;d<3;d++){const e=(d+1)%3,f=(d+2)%3;for(const g of[-1,1])for(const h of[-1,1]){const n=[0,0,0];n[e]=g*q2;n[f]=h*q2;const w=(z,o)=>{const p=[0,0,0];p[d]=z*I[d];p[e]=g*(o?H[e]:I[e]);p[f]=h*(o?I[f]:H[f]);return p};poly([w(-1,1),w(1,1),w(1,0),w(-1,0)],n)}}
     for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])poly([[x*H[0],y*I[1],z*I[2]],[x*I[0],y*H[1],z*I[2]],[x*I[0],y*I[1],z*H[2]]],[x*q3,y*q3,z*q3])};
   /* квадратный открытый ящик: вертикальные доски, крест на каждой стороне, широкие доски сверху и снизу */
-  const X=BW/2,po=74,W=BW-po*2,RH=98;
+  const X=BW/2,po=74,W=BW-po*2,RH=98,PL=84;
   const side=g=>{const i0=v.length,n=5,w=W/n;                                                                       /* собираем переднюю сторону и поворачиваем на четверть */
     for(let i=0;i<n;i++)box([-W/2+w*(i+.5),BH/2,X-29],[w-3,BH-16,26],.3,1,4);
     const U=W/2-6,Y0=RH+6,Y1=BH-RH-6,L=Math.hypot(U*2,Y1-Y0),a=Math.atan2(Y1-Y0,U*2);
     for(const s of[-1,1]){const k=v.length;box([0,0,0],[L-40,66,s>0?15:11],.1,0,4);const c=Math.cos(a*s),e=Math.sin(a*s);for(let q=k;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],y=v[q+o+1];v[q+o]=x*c-y*e;v[q+o+1]=x*e+y*c+(o?0:(Y0+Y1)/2);if(!o)v[q+2]+=X-9}}
     for(const s of[-1,1])box([s*(X-po/2),BH/2,X-21.5],[po,BH-12,43],0,1,6);
-    box([0,BH-RH/2,X+2],[BW+28-(g%2)*50,RH,24],.4,0,5);box([0,RH/2+2,X+2],[BW+28-(g%2)*50,RH-4,24],.4,0,5);
+    for(const y of[BH-RH/2,RH/2+1]){box([0,y,X+2],[BW-30,RH-2,24],.2,0,5);const o=g%2;
+      for(const s of[-1,1])box([s*(X+17-o*1.5-PL/2),y,X+3],[PL,RH+7-o*2,28],1,0,4)}                                   /* стальные уголки сверху и снизу, одинаковые со всех сторон */
     box([0,RH+4,X-4],[W+4,5,8],3,0,1);
     const c=Math.cos(g*Math.PI/2),e=Math.sin(g*Math.PI/2);for(let q=i0;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],z=v[q+o+2];v[q+o]=x*c+z*e;v[q+o+2]=-x*e+z*c}};
   for(let g=0;g<4;g++)side(g);
@@ -67,7 +68,7 @@ const VB=HD+PRJ+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(
 const VI=HD+PRJ.replace('wp,wn','w0,w1').replace('wp=w;wn=n;','w0=w;w1=n;')+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec3 c0;layout(location=3)in vec3 c1;layout(location=4)in vec3 c2;layout(location=5)in vec3 c3;layout(location=6)in float in_;layout(location=7)in vec2 m;uniform mat3 uY;uniform vec3 uP;uniform float uSz;
 out vec3 lp,ln,wp;flat out vec2 k;flat out mat3 uR;flat out vec3 uEy;out float vS,vY;
 void main(){lp=a;ln=n;k=m;uR=uY*mat3(c0,c1,c2);vec3 r=uR*a,c=uY*c3+uP,h=vec3(c.x/uSz*.25,clamp(c.y/uSz*.22,0.,1.1),c.z/uSz*.25);wp=r+h;uEy=h+(vec3(0.,${EYE}.,${DS}.)-c)/uSz;
-  float y=c3.y+dot(vec3(c0.y,c1.y,c2.y),a)*uSz;vS=in_>.5?mix(.34,1.,smoothstep(20.,${BH+30}.,y)):1.;vY=r.y*uSz+c.y;prj(r*uSz+c,uR*n);}`;
+  float y=c3.y+dot(vec3(c0.y,c1.y,c2.y),a)*uSz;vS=in_>.5?mix(.30,.92,smoothstep(20.,${BH+90}.,y)):.80;vY=r.y*uSz+c.y;prj(r*uSz+c,uR*n);}`;
 const FI=(()=>{let f=UCDrop.FT;const s=(a,b)=>{const i=f.indexOf(a);if(i<0)throw Error('BOX: '+a);f=f.slice(0,i)+b+f.slice(i+a.length)},fn=n=>{const i=f.indexOf(n),j=f.indexOf('\n',i);return f.slice(i,j)};
   s('uniform mat3 uR;','flat in mat3 uR;in float vS,vY;uniform sampler2D uD;');s('uniform vec3 uEy;','flat in vec3 uEy;');
   s(fn('float sg(vec2 p){'),'vec2 dq(vec2 p){return texture(uD,vec2(p.x+.5,p.y/.6+.5)).rg;}float sg(vec2 p){return k.y<0.?sb(p):dq(p).r;}');s(fn('float so(vec2 p){'),'float so(vec2 p){return dq(p).g;}');
@@ -85,21 +86,21 @@ void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${
   float ao=mix(.42,1.,smoothstep(-20.,150.,lp.y));
   bool fz=Z>${BD/2-46}.&&abs(n.z)>.5;
   /* тень от железа на досках: обод сверху, пояс снизу, ремни и стойки по бокам */
-  float U=fz?lp.x:lp.z,du=${BH-98}.-lp.y,dd=lp.y-98.,ds=${BW/2-74}.-abs(U),cy=lp.y-300.+7.,m=${((600-98*2-12)/(680-148-12)).toFixed(4)},q0=inversesqrt(1.+m*m),dx=min(abs(cy-m*U),abs(cy+m*U))*q0;
+  float U=fz?lp.x:lp.z,du=${BH-98}.-lp.y,dd=lp.y-98.,ds=${BW/2-74}.-abs(U),cy=lp.y-${BH/2}.,m=${((BH-98*2-12)/(BW-148-12)).toFixed(4)},q0=inversesqrt(1.+m*m),dx=min(abs(cy-m*U),abs(cy+m*U))*q0;
   float con=mix(.20,1.,smoothstep(-2.,70.,du))*mix(.42,1.,smoothstep(-2.,22.,dd))*mix(.26,1.,smoothstep(-2.,34.,ds))*mix(.24,1.,smoothstep(30.,58.,dx));con=mix(con,1.,inn);
   if(k.x<.5){
     vec2 q=uv.xy/vec2(900.,300.)+vec2(fract(k.y*.371),fract(k.y*.617));vec4 t=texture(uT,q);vec3 f=texture(uT,q*vec2(2.3,2.9)+.3).rgb;float g=t.r*.50+f.r*.22+f.g*.28;
     vec3 w=mix(vec3(.0016,.0008,.0005),vec3(.036,.0140,.0050),g*g*(1.45-.45*g));w=mix(w,vec3(.030,.0125,.0046),.30)*2.1;w*=.62+.76*fract(k.y*.173);w=mix(w,w*vec3(.78,.90,1.10),fract(k.y*.77)*.55);w*=.74+.52*t.b;
-    float wear=(1.-smoothstep(0.,6.,e+10.*(f.r-.42)))*smoothstep(1.,9.,uv.w);w=mix(w,vec3(.085,.038,.015),wear*.45);float nl=0.;if(k.x>.35){vec2 d=vec2(uv.z-24.-abs(uv.x),abs(uv.y)-26.);nl=1.-smoothstep(5.,6.6,length(d));w*=1.-.45*(1.-smoothstep(6.,13.,length(d)));w=mix(w,vec3(.21,.115,.040),nl);}
+    float wear=(1.-smoothstep(0.,6.,e+10.*(f.r-.42)))*smoothstep(1.,9.,uv.w);w=mix(w,vec3(.085,.038,.015),wear*.45);float nl=0.;if(k.x>.15&&k.x<.25){vec2 d=vec2(uv.z-84.-abs(uv.x),abs(uv.y)-26.);nl=1.-smoothstep(5.,6.6,length(d));w*=1.-.45*(1.-smoothstep(6.,13.,length(d)));w=mix(w,vec3(.21,.115,.040),nl);}
     float post=step(uv.w,40.)*step(k.x,.05);w*=mix(1.,.80,post);
     vec3 b=bump(n,t.a*2.2+f.g*.7+wear*.8),r=reflect(-V,b);float grv=mix(1.,mix(.22,1.,smoothstep(0.,9.,uv.w-abs(uv.y))),(1.-post)*(1.-inn));
-    float occ=ao*mix(1.,con,step(.2,k.x)*step(k.x,.35))*grv;occ*=mix(1.,mix(.10,.62,smoothstep(60.,${BH}.,lp.y)),inn);
+    float occ=ao*mix(1.,con,step(.25,k.x)*step(k.x,.35))*grv;occ*=mix(1.,mix(.10,.62,smoothstep(60.,${BH}.,lp.y)),inn);
     vec3 dif=env(b,p,.80)*2.2+vec3(1.,.70,.40)*(.55*max(b.y,0.)+.18*max(b.z,0.)+.045);
     float nv=max(dot(b,V),.03),fr=.050+.45*pow(1.-nv,5.);
     c=w*dif*occ*2.9*mix(.66,1.14,smoothstep(30.,${BH-40}.,lp.y))+env(r,p,.22+.18*(1.-g))*fr*(.55+.9*g)*occ;
     c+=vec3(1.,.55,.16)*w*7.*inn*uFl*smoothstep(uFl*${BH+80}.,uFl*${BH-120}.,lp.y);
-    if(post>.5&&min(lp.x,lp.z)<${BW/2-80}.&&(lp.z>${BD/2-2}.||lp.x>${BW/2-2}.)){                                                                    /* световая шкала в стойке: деление = 10 плиток, полная при 6 000 UC, когда ящик полон до краёв */
-      float gx=lp.z>${BD/2-2}.?abs(X-${BW/2-37}.):abs(Z-${BD/2-37}.),y=(lp.y-128.)/${BH-128-140}.,sg=abs(fract(y*10.)-.5);float sl=(1.-smoothstep(6.,7.5,gx))*step(0.,y)*step(y,1.)*(1.-smoothstep(.43,.46,sg)),lv=uFl*1.02-.01,on=sl*(1.-smoothstep(lv-.004,lv+.004,y))*step(.004,uFl);
+    if(post>.5&&(Z>${BD/2-2}.||X>${BW/2-2}.)){                                                                    /* световая шкала в стойке: деление = 10 плиток, полная, когда ящик полон до краёв */
+      float gx=Z>${BD/2-2}.?abs(X-${BW/2-37}.):abs(Z-${BD/2-37}.),y=(lp.y-128.)/${BH-128-140}.,sg=abs(fract(y*10.)-.5);float sl=(1.-smoothstep(6.,7.5,gx))*step(0.,y)*step(y,1.)*(1.-smoothstep(.43,.46,sg)),lv=uFl*1.02-.01,on=sl*(1.-smoothstep(lv-.004,lv+.004,y))*step(.004,uFl);
       c=mix(c,vec3(.004,.0025,.0015),sl*.92);c+=vec3(2.3,1.20,.40)*on*(1.-smoothstep(2.,6.5,gx)*.75);c+=w*vec3(1.,.56,.18)*8.*exp(-gx/11.)*(1.-smoothstep(lv,lv+.05,y))*step(-.02,y)*step(.004,uFl)*(1.-sl);}
     c+=w*vec3(1.,.56,.18)*7.*exp(-abs(lp.y-108.)/26.)*(1.-inn);                                                            /* отсвет линии на досках */
   }else if(k.x<2.5){
@@ -109,7 +110,7 @@ void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${
     float wear=(1.-smoothstep(.5,4.6,e+4.*(f.r-.45)));vec3 F=mix(vec3(.050,.040,.034),vec3(.92,.54,.21),clamp(wear*.90+riv*.75,0.,1.));F*=.55+.55*t.r+.35*f.r;
     vec3 s=vec3(0);for(int i=-1;i<=1;i++)s+=env(reflect(-V,normalize(b+vec3(0.,float(i)*.08,0.))),p,rough);s/=3.;float nv=max(dot(b,V),.03);
     float occ=ao*mix(1.,.20,inn)*mix(1.,.40,pl*(smoothstep(8.2,9.2,r)*(1.-smoothstep(9.4,16.,r))));
-    c=s*(F+(1.-F)*pow(1.-nv,5.)*.45)*1.85*occ+F*vec3(1.,.70,.40)*(.055+.22*max(b.y,0.))*occ;c+=F*vec3(1.,.5,.14)*.9*inn*uFl;
+    c=s*(F+(1.-F)*pow(1.-nv,5.)*.45)*1.85*occ+F*vec3(1.,.70,.40)*(.16+.22*max(b.y,0.)+.20*max(b.z,0.))*occ;c+=F*vec3(1.,.5,.14)*.9*inn*uFl;
     c+=F*vec3(1.,.60,.22)*.9*exp(-abs(lp.y-101.)/16.)*(1.-inn);
   }else c=vec3(2.6,1.42,.50);
   c*=k.x>2.5?vec3(min(uB,1.3)):uB*vec3(1.07,.94,.74);c=1.-exp(-c*1.32);c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.3,.55,.15));c=mix(vec3(y),c,1.06);
@@ -120,6 +121,9 @@ const VQ=HD+'layout(location=0)in vec2 a;out vec2 q;void main(){q=a;gl_Position=
 const FS=HD+`in vec2 q;out vec4 o;uniform vec4 uV;uniform vec4 uA;uniform vec2 uDu;void main(){vec2 p=uV.xy+vec2(q.x,1.-q.y)*uV.zw;float s=(p.y-${HOR}.)/${EYE}.;if(s<.7)discard;vec2 w=vec2((p.x-${CX}.)/s,${DS}.-${DS}./s);float in1=smoothstep(${RD-4}.,${RD-14}.,length(w));w=vec2(w.x*uA.x-w.y*uA.y,w.x*uA.y+w.y*uA.x);vec2 d=abs(w)-vec2(${BW/2}.,${BD/2}.);float sd=length(max(d,0.))+min(max(d.x,d.y),0.);
   float h=uA.z;o=vec4(0,0,0,in1*uA.w*(.80*smoothstep(26.+h*.5,-22.-h*.4,sd)+.42*smoothstep(170.+h,-20.,sd)*(1.-.8*smoothstep(26.,-22.,sd)))/(1.+h*h/6e4));
   if(uDu.y>0.){float a=uDu.x,r=length(vec2((p.x-${CX}.)/s,${DS}.-${DS}./s)),R=330.+330.*(1.-exp(-5.*a)),g=atan(w.y,w.x),n=.62+.38*sin(g*7.+r*.013)*sin(g*3.+1.7),k=exp(-pow((r-R)/(70.+190.*a),2.))*exp(-3.4*a)*smoothstep(0.,.03,a)*uDu.y*n*in1*.42;o.rgb+=vec3(.92,.55,.24)*k;}}`;
+/* мягкая тень под каждой плиткой, лежащей на подиуме или на полу */
+const VT=HD+`layout(location=0)in vec2 a;layout(location=1)in vec4 i;layout(location=2)in vec2 j;uniform vec4 uV;out vec2 q;out vec2 w;flat out vec2 f;void main(){vec2 p=(a*2.-1.)*vec2(196.,146.);q=p;float y=j.y;f=vec2(y,i.y-y);p=vec2(p.x*i.w-p.y*j.x,p.x*j.x+p.y*i.w);w=i.xz+p;float d=${DS}.-w.y,s=${DS}./d;vec2 sp=vec2(${CX}.+w.x*s,${HOR}.+(${EYE}.-y)*s);vec2 e=(sp-uV.xy)/uV.zw*2.-1.;gl_Position=vec4(e.x,-e.y,0.,1.);}`;
+const FT=HD+`in vec2 q;in vec2 w;flat in vec2 f;out vec4 o;void main(){float r=length(w);if(f.x>-5.){if(r>686.)discard;}else if(r<905.)discard;vec2 d=abs(q)-vec2(112.,60.);float s=length(max(d,0.))+min(max(d.x,d.y),0.),h=max(0.,f.y-8.),b=20.+h*.35;o=vec4(0,0,0,.72*(1.-smoothstep(-b*.55,b,s))/(1.+h*h/9e3));}`;
 const FC=HD+'in vec2 q;out vec4 o;uniform sampler2D uT;void main(){o=texture(uT,q);}';
 
 /* ---------- звук: удар дерева о металл ---------- */
@@ -129,11 +133,11 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
   const now=()=>performance.now()/1000,S=sim().T,RK={x:0,z:0,vx:0,vz:0};
   const prog=(a,b)=>{const p=gl.createProgram(),s=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);gl.attachShader(p,o);return o},x=s(gl.VERTEX_SHADER,a),y=s(gl.FRAGMENT_SHADER,b);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('BOX: '+gl.getShaderInfoLog(x)+gl.getShaderInfoLog(y)+gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const m=gl.getActiveUniform(p,i).name;u[m]=gl.getUniformLocation(p,m)}return{p,u}};
   function init(g){try{build(g)}catch(e){api.bad=true;B=null;L=[];console.warn(e.message)}}
-  function build(g){gl=g;R={box:prog(VB,FB),tile:prog(VI,FI),sh:prog(VQ,FS),comp:prog(VQ,FC),F:null};const F=gl.FLOAT,buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b},at=(i,n,st,o,dv)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,F,false,st,o);if(dv)gl.vertexAttribDivisor(i,1)};
+  function build(g){gl=g;R={box:prog(VB,FB),tile:prog(VI,FI),sh:prog(VQ,FS),ts:prog(VT,FT),comp:prog(VQ,FC),F:null};const F=gl.FLOAT,buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b},at=(i,n,st,o,dv)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,F,false,st,o);if(dv)gl.vertexAttribDivisor(i,1)};
     const C=crate(),M=UCTile.mesh(2);R.nb=C.length/12;R.nt=M.length/8;
     R.vb=gl.createVertexArray();gl.bindVertexArray(R.vb);buf(C);at(0,3,48,0);at(1,3,48,12);at(2,4,48,24);at(3,2,48,40);
     R.vi=gl.createVertexArray();gl.bindVertexArray(R.vi);buf(M);at(0,3,32,0);at(1,3,32,12);at(7,2,32,24);R.ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,R.ib);R.data=new Float32Array(S.length*13);gl.bufferData(gl.ARRAY_BUFFER,R.data.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<4;i++)at(2+i,3,52,i*12,1);at(6,1,52,48,1);
-    R.vq=gl.createVertexArray();gl.bindVertexArray(R.vq);buf(new Float32Array([0,0,1,0,0,1,1,1]));at(0,2,0,0);gl.bindVertexArray(null);
+    R.vq=gl.createVertexArray();gl.bindVertexArray(R.vq);const qb=buf(new Float32Array([0,0,1,0,0,1,1,1]));at(0,2,0,0);R.vt=gl.createVertexArray();gl.bindVertexArray(R.vt);gl.bindBuffer(gl.ARRAY_BUFFER,qb);at(0,2,0,0);R.tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,R.tb);R.td=new Float32Array(S.length*6);gl.bufferData(gl.ARRAY_BUFFER,R.td.byteLength,gl.DYNAMIC_DRAW);at(1,4,24,0,1);at(2,2,24,16,1);gl.bindVertexArray(null);
     gl.activeTexture(gl.TEXTURE0);const tx=(f)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);f();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return x};
     R.wood=tx(()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,wood()));R.skin=tx(()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,UCTile.paint()));
     const D=dist();R.dist=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.dist);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG16F,D[0],D[1],0,gl.RG,gl.FLOAT,D[2]);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
@@ -143,21 +147,23 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
     gl.bindRenderbuffer(gl.RENDERBUFFER,f.c);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);gl.bindRenderbuffer(gl.RENDERBUFFER,f.d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);
     gl.bindFramebuffer(gl.FRAMEBUFFER,f.a);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,f.c);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,f.d);
     gl.bindTexture(gl.TEXTURE_2D,f.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f.b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.t,0);return f}
-  const UP=5200,HIT=sim().ev[0][0],SET=sim().set;
+  const QB=(a=>{const b=-YAW/2;a/=2;return[Math.cos(b)*Math.sin(a),Math.sin(b)*Math.cos(a),-Math.sin(b)*Math.sin(a),Math.cos(b)*Math.cos(a)]})(.95),UP=5200,HIT=sim().ev[0][0],SET=sim().set;
   /* где плитка сейчас: своё падение плюс всё, чем её потом толкнули следующие */
   const T0=new Float64Array(S.length).fill(1e9),TO=new Float64Array(S.length).fill(-1),r1=new Float64Array(7),r2=new Float64Array(7);
   const marks=()=>{T0.fill(1e9);TO.fill(-1);for(const x of L){T0[x.i]=x.t0;TO[x.i]=x.out==null?-1:x.out}};
   function pose(x,t){const s=S[x.i],u=t-x.t0;if(u<0)return null;const p=at(s.K,u,r1,true);
-    for(const g of s.S){const v=t-T0[g.j];if(v<=g.K[0])continue;const q=at(g.K,v,r2),K=g.K;let w=1;if(TO[g.j]>=0){w=cl(1-(t-TO[g.j]-.10)/.38,0,1);w=w*w*(3-2*w)}if(!w)continue;
+    for(const g of s.S){const v=t-T0[g.j];if(v<=g.K[0])continue;const q=at(g.K,v,r2),K=g.K;let w=1;if(TO[g.j]>=0&&!(B&&B.out!=null)){w=cl(1-(t-TO[g.j]-.10)/.38,0,1);w=w*w*(3-2*w)}if(!w)continue;
       p[0]+=(q[0]-K[1])*w;p[1]+=(q[1]-K[2])*w;p[2]+=(q[2]-K[3])*w;
       /* поворот от толчка: q * обратный(начальный) */
       const ax=-K[4],ay=-K[5],az=-K[6],aw=K[7],bx=q[3],by=q[4],bz=q[5],bw=q[6];let x1=bw*ax+bx*aw+by*az-bz*ay,y1=bw*ay-bx*az+by*aw+bz*ax,z1=bw*az+bx*ay-by*ax+bz*aw,w1=bw*aw-bx*ax-by*ay-bz*az;if(w1<0){x1=-x1;y1=-y1;z1=-z1;w1=-w1}if(w<1){x1*=w;y1*=w;z1*=w;w1=1-w+w1*w}
       const cx=p[3],cy=p[4],cz=p[5],cw=p[6];p[3]=w1*cx+x1*cw+y1*cz-z1*cy;p[4]=w1*cy-x1*cz+y1*cw+z1*cx;p[5]=w1*cz+x1*cy-y1*cx+z1*cw;p[6]=w1*cw-x1*cx-y1*cy-z1*cz;nrm(p)}
-    let M=q2m(p[3],p[4],p[5],p[6]),y=p[1],k=1;if(x.out!=null&&t>x.out){const d=t-x.out;y+=UP*Math.pow(d,2.2);let e=cl((y-BH-70)/640,0,1);e=e*e*(3-2*e);k=1-.5*e;M=mul(rot([1,.35*(x.i%3-1),.4],-e*(1.1+.5*(x.i%4))),M)}return{p:[p[0]*k,y,p[2]*k],R:M}}
+    let M=q2m(p[3],p[4],p[5],p[6]),y=p[1];if(x.out!=null&&t>x.out){const d=t-x.out;y+=UP*Math.pow(d,2.2);let e=cl((y-BH-40)/420,0,1);e=e*e*(3-2*e);                    /* над ящиком плитки собираются в четыре ровные стопки и так уходят в туннель */
+      const ux=x.i%2?134:-134,uz=x.i&2?88:-88,h=p[3]*QB[0]+p[4]*QB[1]+p[5]*QB[2]+p[6]*QB[3]<0?-1:1;for(let i=3;i<7;i++)p[i]=p[i]*(1-e)+QB[i-3]*h*e;nrm(p);M=q2m(p[3],p[4],p[5],p[6]);p[0]+=(ux-p[0])*e;p[2]+=(uz-p[2])*e}
+    return{p:[p[0],y,p[2]],R:M}}
   const land=x=>x.t0+S[x.i].hit;
   function pre(X){const t=now(),dt=cl(t-tm,0,.05);tm=t;if(!B&&pend!=null){const v=pend;pend=null;fill(v)}marks();for(const k of['x','z']){const v='v'+k;for(let i=0;i<3;i++){RK[v]+=(-2600*RK[k]-34*RK[v])*dt/3;RK[k]+=RK[v]*dt/3}}if(!B){last=t;return}
     if(!T.held){T.vy+=(-46*T.yaw-7.5*T.vy)*dt;T.yaw+=T.vy*dt}
-    L=L.filter(x=>x.out==null||t<x.out+.72);if(B.out!=null){if(last<B.out&&t>=B.out)A.sfx('ucair',UCDrop.air,.6,.72,0);if(t>B.out+GO){B=null;L=[];last=t;return}}
+    L=L.filter(x=>x.out==null||t<x.out+.78);if(B.out!=null){if(last<B.out&&t>=B.out)A.sfx('ucair',UCDrop.air,.6,.72,0);if(t>B.out+GO){B=null;L=[];last=t;return}}
     if(pend!=null&&B.out==null&&!L.some(x=>x.out!=null)){const v=pend;pend=null;fill(v)}
     const h=B.t0+HIT,u=t-h;if(u>0&&u<1.2){X.kx+=.8*Math.min(1,u/.03)*Math.exp(-u/.22)}
     if(last>=0&&B.out==null){for(const[e,j]of sim().ev){const q=B.t0+e;if(last<q&&t>=q&&t-q<.5){const k=Math.min(1,j);dust=k>.4&&q-dustT>.3?(dustT=q,k):dust;A.sfx('boxthud',thud,.14+.66*k,1.28-.28*k,0);if(k>.3)A.hit(.35*k)}}
@@ -166,11 +172,15 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
   let snd=0,dust=0,dustT=-9;
   function draw(g,X){if(!B||api.bad)return;const t=tm,u=t-B.t0;if(u<0)return;const V=X.V,k=X.W/V.w,E=X.E,sag=.5*(E[9]+E[10]),on=X.g<9?cl((X.g-3.25)/.15,0,1):1,br=(1-.24*sag)*(.10+.90*on)*(1+.03*E[1]+.18*X.kx);
     const ho=t-T.hop,hy=ho>=0&&ho<.30?62*Math.sin(Math.PI*ho/.30):0;const cp=crAt(u);let lift=hy;if(B.out!=null&&t>B.out){const d=t-B.out;lift+=4300*Math.pow(d,2.3)}const by=cp.y+lift;
-    const vis=[];for(const x of L){const q=pose(x,t);q&&vis.push([x,q])}let n=0,fill=0;for(const[x,p]of vis){const o=n*13;R.data.set(p.R,o);R.data.set(p.p,o+9);R.data[o+12]=S[x.i].ins;n++;if(t>land(x)&&x.out==null&&S[x.i].ins)fill++}fill=Math.min(1,fill*ONE/FULLV);
+    const yaw=YAW+T.yaw,rm=mul(rot([0,1,0],yaw),mul(rot([1,0,0],cl(RK.x,-.02,.02)),rot([0,0,1],cl(RK.z,-.02,.02)))),RS=mul([rm[0],rm[3],rm[6],rm[1],rm[4],rm[7],rm[2],rm[5],rm[8]],rot([0,1,0],YAW));   /* RS снимает поворот ящика с тех плиток, что лежат на подиуме */
+    const vis=[];for(const x of L){const q=pose(x,t);q&&vis.push([x,q])}let n=0,fill=0;for(const[x,p]of vis){const o=n*13;const w=!S[x.i].ins,a=p.p,g=w?mul(RS,p.R):p.R,e=w?[0,1,2].map(i=>RS[i]*a[0]+RS[3+i]*a[1]+RS[6+i]*a[2]):a;if(w)e[1]-=hy*.8;const m=mul(rm,g),b=[0,1,2].map(i=>rm[i]*e[0]+rm[3+i]*e[1]+rm[6+i]*e[2]);                  /* плитка двусторонняя: к зрителю всегда повёрнута сторона с надписью */
+      R.data.set(-m[3]*b[0]+m[4]*(EYE-b[1])+m[5]*(DS-b[2])<0?[g[0],g[1],g[2],-g[3],-g[4],-g[5],-g[6],-g[7],-g[8]]:g,o);R.data.set(e,o+9);R.data[o+12]=S[x.i].ins;n++;if(t>land(x)&&x.out==null&&S[x.i].ins)fill++}fill=Math.min(1,fill/FULL);
     /* верхние плитки отскакивают от крышки дальше: область рисования шире, чтобы их не срезало */const wd=L.some(x=>x.i>=100),x0=CX-(wd?1200:880),x1=CX+(wd?1200:880),y0=Math.min(560,V.y+V.h),y1=HOR+EYE*(wd?2.05:1.3),sx=Math.floor((x0-V.x)*k),sy=Math.floor((y0-V.y)*k),sw=Math.ceil((x1-x0)*k),sh=Math.ceil((y1-y0)*k);if(sw<8||sh<8)return;
-    const ss=Math.min(2,2200/Math.max(sw,sh)),f=target(Math.round(sw*ss),Math.round(sh*ss)),v=[V.x+sx/k,V.y+sy/k,sw/k,sh/k],yaw=YAW+T.yaw,rm=mul(rot([0,1,0],yaw),mul(rot([1,0,0],cl(RK.x,-.02,.02)),rot([0,0,1],cl(RK.z,-.02,.02))));
+    const ss=Math.min(2,2200/Math.max(sw,sh)),f=target(Math.round(sw*ss),Math.round(sh*ss)),v=[V.x+sx/k,V.y+sy/k,sw/k,sh/k];
     gl.bindFramebuffer(gl.FRAMEBUFFER,f.a);gl.viewport(0,0,f.w,f.h);gl.clearColor(0,0,0,0);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);
     let P=R.sh;gl.useProgram(P.p);gl.uniform4fv(P.u.uV,v);gl.uniform2f(P.u.uDu,t-dustT,t-dustT<1.4?dust:0);gl.uniform4f(P.u.uA,Math.cos(yaw),Math.sin(yaw),Math.max(0,by),by>900?0:1-by/900);gl.bindVertexArray(R.vq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    let ns=0;for(const[x,p]of vis)if(!S[x.i].ins&&p.p[1]<260){const c=Math.cos(YAW),s=Math.sin(YAW),wx=p.p[0]*c+p.p[2]*s,wz=-p.p[0]*s+p.p[2]*c,q=mul(rot([0,1,0],YAW),p.R),l=Math.hypot(q[0],q[2])||1;R.td.set([wx,p.p[1],wz,q[0]/l,q[2]/l,Math.hypot(wx,wz)<700?0:-200],ns++*6)}
+    if(ns){P=R.ts;gl.useProgram(P.p);gl.uniform4fv(P.u.uV,v);gl.bindBuffer(gl.ARRAY_BUFFER,R.tb);gl.bufferSubData(gl.ARRAY_BUFFER,0,R.td.subarray(0,ns*6));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(R.vt);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,ns);gl.disable(gl.BLEND)}
     if(n){gl.bindBuffer(gl.ARRAY_BUFFER,R.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,R.data.subarray(0,n*13))}
     gl.enable(gl.DEPTH_TEST);for(const m of[-1,1]){if(m>0)gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(true,true,true,m>0);
       P=R.box;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,R.wood);const com=()=>{gl.uniform1i(P.u.uT,0);if(P.u.uD){gl.uniform1i(P.u.uD,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.dist);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(P.u.uL,0)}gl.uniform4fv(P.u.uV,v);gl.uniform1f(P.u.uM,m);P.u.uMf&&gl.uniform1f(P.u.uMf,m);gl.uniform1f(P.u.uB,br);gl.uniformMatrix3fv(P.u.uR||P.u.uY,false,rm)};com();{const c=Math.cos(yaw),s=Math.sin(yaw);gl.uniformMatrix3fv(P.u.uR,false,mul(rm,cp.R));gl.uniform3f(P.u.uP,cp.b[0]*c+cp.b[2]*s,cp.b[1]+lift,-cp.b[0]*s+cp.b[2]*c)}gl.uniform1f(P.u.uFl,fill);gl.bindVertexArray(R.vb);gl.drawArrays(gl.TRIANGLES,0,R.nb);
@@ -179,7 +189,7 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.viewport(sx,X.H-sy-sh,sw,sh);P=R.comp;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.uniform1i(P.u.uT,0);gl.bindVertexArray(R.vq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.viewport(0,0,X.W,X.H);gl.bindVertexArray(null)}
   let pend=null;const GO=.66,live=()=>L.filter(x=>x.out==null);
   /* убрать плитки, начиная с номера n: последние уходят первыми */
-  function pull(n){const t=now();L=L.filter(x=>x.t0<=t||x.i<n);const o=L.filter(x=>x.out==null&&x.i>=n).sort((a,b)=>b.i-a.i),s=Math.min(.05,.95/o.length);let e=t;o.forEach((x,j)=>{x.out=Math.max(t+j*s,land(x)+.12);e=Math.max(e,x.out)});if(o.length)A.sfx('ucair',UCDrop.air,.45,1.05,0);return e}
+  function pull(n){const t=now();L=L.filter(x=>x.t0<=t||x.i<n);const o=L.filter(x=>x.out==null&&x.i>=n).sort((a,b)=>b.i-a.i),s=Math.min(.05,1.15/o.length);let e=t;o.forEach((x,j)=>{x.out=Math.max(t+j*s,land(x)+.12);e=Math.max(e,x.out)});if(o.length)A.sfx('ucair',UCDrop.air,.45,1.05,0);return e}
   function fill(v){const t=now(),n=count(v);want=n;if(!B){B={t0:Math.max(t+.30,t+4.1-A.age),out:null};L=[];last=t;RK.x=RK.z=RK.vx=RK.vz=0}
     const c=live().length;if(n<c){pull(n);return}const D=sim().d,slow=cl(3.2/(n-c),.016,.13);let q=Math.max(t,B.t0+SET+.10,...L.map(x=>x.t0+.03));for(let i=c;i<n;i++){L.push({i,t0:q,out:null});q+=Math.max(slow,D[i+1]||0)}}
   const off=A.layer({init,pre,draw});
@@ -189,7 +199,7 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
       if(B&&B.out!=null||L.some(x=>x.out!=null)&&count(v)>live().length){pend=v;return}pend=null;fill(v)},
     /* всё возвращается в туннель: сначала плитки сверху вниз, потом сам ящик. Ответ: через сколько секунд сцена свободна */
     hide(){pend=null;if(!B)return 0;const t=now();if(B.t0>t){B=null;L=[];return 0}if(B.out==null){const e=pull(0);B.out=Math.max(t,e+(e>t?.26:0),B.t0+SET);RK.vx+=.10}return this.left()},
-    swap(v){this.hide();want=count(v);pend=v},left(){return B?B.out==null?0:Math.max(0,B.out+GO-now()):0},clear(){B=null;L=[];pend=null},hop(){if(this.on&&now()>B.t0+SET+.2)T.hop=now()},drag(px){T.held=1;T.yaw=cl(px*.006,-.9,.9);T.vy=0},drop(){T.held=0},
+    swap(v){this.hide();want=count(v);pend=v},left(){return B?B.out==null?0:Math.max(0,B.out+GO-now()):0},clear(){B=null;L=[];pend=null},hop(){if(this.on&&now()>B.t0+SET+.2)T.hop=now()},drag(px){T.held=1;T.yaw=cl(px*.007,-1.35,1.35);T.vy=0},drop(){T.held=0},
     destroy(){gone=true;off();B=null;L=[]}};
   return api}
 window.UCBox={mount,count};
