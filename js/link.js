@@ -27,7 +27,7 @@ const LK={
  kick:{n:'Kick',g:'live',how:'win',c:'#53FC18',k:'#0B1206',d:'Эфир появится на странице турнира',get:'название канала и статус эфира'},
  yt:{n:'YouTube',g:'live',how:'url',c:'#FF0000',d:'Ссылка на записи и нарезки',ph:'youtube.com/@канал',re:/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[\p{L}\p{N}._-]{3,30})\/?$/u,er:'Нужен адрес вида youtube.com/@канал'},
  dc:{n:'Discord',g:'live',how:'url',c:'#5865F2',d:'Ник для связи с командой',ph:'vektor',re:/^@?([a-z0-9_.]{2,32})$/,er:'Ник: латиница, цифры, точка или _, от 2 символов'}};
-const lki=k=>`<span class="lki" style="--c:${LK[k].c};--k:${LK[k].k||'#fff'}">${k==='google'?GGL:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${LKI[k]}"/></svg>`}</span>`;
+const lki=k=>`<span class="lki" style="--c:${LK[k].c};--k:${LK[k].k||'#fff'}">${k==='google'?GGL:k==='dota'?ic('swords'):`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${LKI[k]}"/></svg>`}</span>`;
 const LKG=[['in','Вход','Любой из них открывает один и тот же аккаунт'],['game','Игры','Судья видит, что игровой аккаунт твой'],['live','Стримы и связь','']];
 const intl=()=>S.rg==='int';
 /* способы входа: в России только свои, Google и Discord предлагаем игрокам из других стран */
@@ -38,8 +38,8 @@ const lkOk=k=>LK[k].how!=='url'||!!(S.ln[k]&&S.ln[k].in);
 const elo=n=>nf(n).replace(/[\u00a0\u202f]/g,' ');
 
 /* ---------- значки игрока ---------- */
-const lkBadge=([k,l])=>`<li>${lki(k)}<span class="g"><b>${esc(l.n)}</b><small>${k==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:LK[k].n}</small></span></li>`;
-const lkShown=()=>['steam','faceit','twitch','vkl','kick','yt','dc'].filter(k=>S.ln[k]&&!S.ln[k].hid).map(k=>[k,S.ln[k]]);
+const lkBadge=([k,l])=>`<li>${lki(k)}<span class="g"><b>${esc(l.n)}</b><small>${k==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:l.t?esc(l.t):LK[k].n}</small></span></li>`;
+const lkShown=()=>['steam','faceit','dota','twitch','vkl','kick','yt','dc'].filter(k=>S.ln[k]&&!S.ln[k].hid).map(k=>[k,S.ln[k]]);
 /* примеры для карточек других игроков */
 const LKP={Mirra:[['twitch',{n:'mirra_live'}]],Nova:[['steam',{n:'Nova'}],['faceit',{n:'Nova',lv:7,elo:1480}]],Drax:[['steam',{n:'Drax'}],['faceit',{n:'Drax',lv:10,elo:2140}],['vkl',{n:'drax'}]],Kite:[['steam',{n:'Kite'}]]};
 const lkOf=v=>LKP[v]?`<ul class="lkb">${LKP[v].map(lkBadge).join('')}</ul>`:'';
@@ -48,7 +48,7 @@ const lkOf=v=>LKP[v]?`<ul class="lkb">${LKP[v].map(lkBadge).join('')}</ul>`:'';
 const lkPl=(n,mi)=>{const l=mi?lkShown():LKP[n]||[];return l.length?`<section class="card pane"><h2>Аккаунты</h2><ul class="lkb">${l.map(lkBadge).join('')}</ul></section>`:''};
 
 /* ---------- страница «Привязки» ---------- */
-const lkRow=k=>{const l=S.ln[k],dl=k==='dc'&&intl(),s=dl?{n:'Discord',g:'in',how:'win',d:'Вход в один клик'}:LK[k];return`<li data-key="lk-${k}">${lki(k)}<span class="g"><b>${s.n}</b><small>${l?(k==='faceit'?`${esc(l.n)}, уровень ${l.lv}`:esc(l.n))+(lkOk(k)?'':', указан вручную'):s.d}</small></span>${l?`<button class="b s lkon" data-a="lkset" data-v="${k}" aria-label="${s.n}: привязан, настроить">${ic('ok')}<span>${s.g==='in'?'Включён':'Привязан'}</span></button>`:`<button class="b s" data-a="lkadd" data-v="${k}" aria-label="${s.how==='url'?'Указать':'Привязать'} ${s.n}">${s.how==='url'?'Указать':'Привязать'}</button>`}</li>`};
+const lkRow=k=>{const l=S.ln[k],dl=k==='dc'&&intl(),s=dl?{n:'Discord',g:'in',how:'win',d:'Вход в один клик'}:LK[k];return`<li data-key="lk-${k}">${lki(k)}<span class="g"><b>${s.n}</b><small>${l?(k==='faceit'?`${esc(l.n)}, уровень ${l.lv}`:esc(l.n)+(l.t?', '+esc(l.t):''))+(lkOk(k)?'':', указан вручную'):s.d}</small></span>${l?`<button class="b s lkon" data-a="lkset" data-v="${k}" aria-label="${s.n}: привязан, настроить">${ic('ok')}<span>${s.g==='in'?'Включён':'Привязан'}</span></button>`:`<button class="b s" data-a="lkadd" data-v="${k}" aria-label="${s.how==='url'?'Указать':'Привязать'} ${s.n}">${s.how==='url'?'Указать':'Привязать'}</button>`}</li>`};
 function linksPage(){if(guest())return`<div style="margin-top:26px">${empty('brand/player.webp','Войди, чтобы привязать сервисы','Steam, FACEIT, Twitch и другие','<button class="b go" data-a="login">Войти</button>')}</div>`;
  const ins=LKIN(),b=lkShown();
  return`<div class="ph"><a class="ib box" href="#/profile/settings" aria-label="В настройки профиля">${ic('l')}</a><h1>Привязки</h1></div><div class="two lks" style="margin-top:0"><div>${LKG.map(([g,n,d])=>`<section class="card pane"><h2>${n}</h2>${d?`<p class="note lkd">${d}</p>`:''}<ul class="list">${(g==='in'?ins:Object.keys(LK).filter(k=>LK[k].g===g&&!ins.includes(k))).map(lkRow).join('')}${g==='game'?`<li data-key="lk-pubg"><span class="lki" style="--c:#F2A900;--k:#1A1200"><b>PM</b></span><span class="g"><b>PUBG Mobile</b><small>${S.pid.pubg?'ID '+esc(S.pid.pubg):'Игровой ID из профиля игры'}</small></span><button class="b s ${S.pid.pubg?'lkon':''}" data-a="lkpid">${S.pid.pubg?ic('ok')+'<span>Указан</span>':'Указать'}</button></li>`:''}</ul></section>`).join('')}</div>
@@ -110,7 +110,7 @@ Object.assign(A4,{
  lib(){const m=LI.m;liStop();if(LI.link&&LI.st==='wait')return closeSheet();LI.st='pick';LI.code='';if(!LI.link)LI.m='';liDraw()},
  liag(){liCode(LI.m)},
  lkadd(v){need(()=>{if(LK[v].how!=='url'||v==='dc'&&intl())return liLink(v);open_(LK[v].n,`<form data-f="lkurl" data-v="${v}" novalidate><label class="f">${v==='dc'?'Ник в Discord':'Адрес канала'}<input class="inp" name="u" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${LK[v].ph}" value="${esc(S.ln[v]?(v==='yt'?'youtube.com/':'')+S.ln[v].n:'')}"></label><button class="b go w">Сохранить</button></form>`)})},
- lkset(v){const l=S.ln[v],s=LK[v],inn=LKIN().includes(v),last=inn&&lkIns().length<2;open_(s.n,`<div class="lkh">${lki(v)}<div><b>${esc(l.n)}</b><small>${v==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:inn?'Способ входа':lkOk(v)?'Аккаунт подтверждён':'Указан вручную'}</small></div></div>
+ lkset(v){const l=S.ln[v],s=LK[v],inn=LKIN().includes(v),last=inn&&lkIns().length<2;open_(s.n,`<div class="lkh">${lki(v)}<div><b>${esc(l.n)}</b><small>${v==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:l.t?esc(l.t):inn?'Способ входа':lkOk(v)?'Аккаунт подтверждён':'Указан вручную'}</small></div></div>
   ${inn?'':`<ul class="list"><li><span class="g">Показывать в профиле<small>Другие игроки увидят значок</small></span>${sw('lkhid',v,!l.hid,'Показывать в профиле')}</li></ul>`}
   ${last?`<p class="note lkl">${ic('info')}Это единственный способ входа. Чтобы отключить его, сначала добавь другой.</p>`:`<div class="row lkr">${s.how==='url'&&!l.in||v==='mail'?`<button class="b" data-a="lkadd" data-v="${v}">Изменить</button>`:''}<button class="b bad" data-a="lkoff" data-v="${v}">${inn?'Отключить':'Отвязать'}</button></div>`}`)},
  lkhid(v){S.ln[v].hid=!S.ln[v].hid;render();A.lkset(v)},

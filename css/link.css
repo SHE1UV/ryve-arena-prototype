@@ -34,3 +34,7 @@
 .sdp .bm .flv{color:var(--t2)}.sdp .bm .flv.t1{color:var(--tx)}.sdp .bm .flv.t2{color:var(--gold)}.sdp .bm .flv.t3{color:#FF6B2C}
 .sdb{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:2px 12px}.sdb li{min-height:36px;display:flex;align-items:center}.sdb .my{color:var(--lime)}
 form:has(select[name=g] option[value=pubg]:checked) .sdf,form:has(select[name=g] option[value=dota]:checked) .sdf{display:none}
+
+/* данные из игр */
+.lki .i{fill:none;width:20px;height:20px}.lkb .lki .i{width:17px;height:17px}.apn{margin:-4px 0 16px}
+.dtb{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}.dtb .lkq{margin:0}.dtb .list{margin-bottom:14px}.dtb.list{margin-top:14px}.dtw{color:var(--lime)}
