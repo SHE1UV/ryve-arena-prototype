@@ -13,11 +13,9 @@ const LG=[
  {id:'five',g:'cs2',k:'swiss',n:'Лига пятёрок',f:'5×5',sys:'Швейцарка и плей-офф',len:'BO1, решающие BO3',prize:'60 000 ₽',tier:'Уровень 1 и 2',img:'cups/cs-squad.webp',at:'20:00',stop:3},
  {id:'squad',g:'pubg',k:'pts',n:'Сквад-лига',f:'Сквад',sys:'Серия карт',len:'6 туров по 3 карты',prize:'90 000 UC',tier:'Уровень 1 и 2',img:'cups/squad.webp',at:'19:00',stop:3,of:6},
  {id:'ward',g:'dota',k:'rr',n:'Лига Dota',f:'5×5',sys:'Каждый с каждым',len:'7 туров, BO1',prize:'40 000 ₽',tier:'Уровень 2 и 3',img:'cups/dota-heroes.webp',at:'18:00',stop:4,of:7}];
-const lgRn=n=>n<6?'Тур '+n:['Четвертьфинал','Полуфинал','Финал'][n-6];
 
 /* ---------- расчёт ---------- */
-const lgH=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return h>>>0};
-const lgR=s=>lgH(s)/4294967296;
+const lgRn=n=>n<6?'Тур '+n:['Четвертьфинал','Полуфинал','Финал'][n-6];
 function lgSim(id,a,b,bo,r){const k=[id,r,a.n,b.n].join('|'),win=lgR(k)<.5+(b.i-a.i)*.02,l=bo===3?(lgR(k+'x')<.45?1:0):3+Math.floor(lgR(k+'x')*9),w=bo===3?2:13;return win?[w,l]:[l,w]}
 const lgBuch=x=>x.op.reduce((s,o)=>s+o.w-o.l,0);
 /* пары внутри группы: сильный со слабым, прошлые соперники не повторяются */
@@ -38,7 +36,6 @@ function lgSwiss(L,my){const me_=my&&my.me,t=LGT[L.id].map((n,i)=>({n:n||me_||''
 function lgRound(L){const t=LGT[L.id].map((n,i)=>({n,i,w:0,l:0,op:[]})),a=[...t],rs=[];for(let r=1;r<=L.of;r++){const ms=[];for(let i=0;i<4;i++){const x=a[i],y=a[7-i],s=r<=L.stop?lgSim(L.id,x,y,1,r):null;if(s){const w=s[0]>s[1];x.w+=w;x.l+=!w;y.w+=!w;y.l+=w;x.op.push(y);y.op.push(x)}ms.push({a:x,b:y,bo:1,s,rec:''})}rs.push(ms);a.splice(1,0,a.pop())}
  return{rs,cur:L.stop+1,t:t.sort((x,y)=>y.w-x.w||lgBuch(y)-lgBuch(x)||x.i-y.i)}}
 /* серия карт: обычный счёт PUBG Mobile, место от 10 до 1 очка и очко за каждое устранение */
-const LGP=[10,6,5,4,3,2,1,1];
 function lgPts(L){const t=LGT[L.id].map((n,i)=>({n:n==='Flare Gun'&&inTeam()?MINE.n:n,key:n,i,p:[],k:0,win:0,sum:0}));
  for(let r=1;r<=L.stop;r++){t.forEach(x=>x.p.push(0));for(let m=0;m<3;m++)t.map(x=>[x,x.i*.045+lgR(L.id+r+'-'+m+x.key)]).sort((a,b)=>a[1]-b[1]).forEach(([x],i)=>{const k=Math.floor(lgR(x.key+r+m+'k')*(i<4?11:i<9?7:4)),s=(LGP[i]||0)+k;x.k+=k;x.win+=i===0;x.p[r-1]+=s;x.sum+=s})}
  return{t:t.sort((a,b)=>b.sum-a.sum||b.win-a.win||b.k-a.k),cur:L.stop+1}}
@@ -48,10 +45,8 @@ const lgMy=()=>!guest()&&S.lg&&S.lg.me===me()?S.lg:null;
 const lgRun=L=>L.k==='pts'?lgPts(L):L.k==='rr'?lgRound(L):lgSwiss(L,L.solo?lgMy():null);
 
 /* ---------- страницы ---------- */
-const LGC=[['#7DD3FC','#1D4ED8'],['#FCA5A5','#B91C1C'],['#FDE68A','#B45309'],['#6EE7B7','#047857'],['#C4B5FD','#5B21B6'],['#FDBA74','#C2410C'],['#E5E7EB','#4B5563'],['#A5F3FC','#155E75']];
-const lgT=n=>n===MINE.n?MINE:TEAMS.find(t=>t.n===n)||{n,k:lgH(n)%4,c:LGC[lgH(n+'c')%8]};
 const lgIcon=(L,n)=>L.solo?ini(n,n===me()?'#3F6212':lgT(n).c[1]):crest(lgT(n));
-const lgHead=on=>`<div class="ph lgh"><div class="lgt">${[['cups','Турниры'],['league','Лиги'],['ladder','Ладдеры'],['live','Эфир']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a>${on?'':`<button class="b ${S.x==='org'||(S.org||[]).length?'go':''}" data-a="newcup" aria-label="Создать турнир">${ic('plus')}<span>Создать</span></button>`}</div>`;
+const lgHead=on=>`<div class="ph lgh"><div class="lgt">${[['cups','Турниры'],['league','Лиги'],['ladder','Ладдеры'],['live','Эфир'],['clips','Клипы']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a>${on?'':`<button class="b ${S.x==='org'||(S.org||[]).length?'go':''}" data-a="newcup" aria-label="Создать турнир">${ic('plus')}<span>Создать</span></button>`}</div>`;
 const lgCn=L=>L.solo&&!lgMy()?'Осталось одно место':L.k==='pts'||L.k==='rr'?`Идёт тур ${L.stop+1} из ${L.of}`:(x=>x.champ?'Завершена, победа: '+x.champ:'Идёт '+lgRn(x.cur).toLowerCase())(lgRun(L));
 const lgProg=L=>{if(L.solo&&!lgMy())return[15,16,'15 из 16 игроков'];const x=lgRun(L),n=L.of||8,d=x.champ?n:x.cur-1;return[d,n,`Сыграно ${d} из ${n} ${L.of?'туров':'этапов'}`]};
 const lgCard=L=>{const p=lgProg(L),my=L.solo&&lgMy()||L.k==='pts'&&inTeam();return`<article class="tc" data-key="l-${L.id}"><div class="tc-i">${pic(L.img)}<span class="pz num">${ic('cup')}${L.prize}</span></div><div class="tc-b"><h3>${L.n}</h3><p class="tm-w">${lgCn(L)}</p><ul class="fxs"><li>${L.f}</li><li>${L.sys}</li><li>${L.tier}</li></ul><div class="pl num"><span>${p[2]}</span></div><div class="bar"><i style="width:${p[0]/p[1]*100}%"></i></div></div><a class="open" href="#/league/${L.id}" aria-label="${L.n}"></a><div class="tc-f">${my?`<span class="b s on">${ic('ok')}Ты участвуешь</span>`:L.solo?'<span class="b s go">Участвовать</span>':'<span class="b s">Смотреть</span>'}<span class="gm-n">${GAMES[L.g].s}</span></div></article>`};
