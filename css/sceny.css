@@ -1,0 +1,28 @@
+/* живые сцены магазина (js/sceny.js): ПП, Наборы, Миравикс, Bentley, Metro, Подписки, Дом */
+.svb{position:absolute;left:50%;top:var(--y);height:var(--h);width:calc(var(--h)*1.7775);translate:-50% 0}
+.svr{position:absolute;inset:0;overflow:hidden;background:#000;isolation:isolate;font-family:Onest,system-ui,sans-serif;color:#fff;-webkit-mask:linear-gradient(90deg,#0000,#000 7% 93%,#0000);mask:linear-gradient(90deg,#0000,#000 7% 93%,#0000)}
+.svx{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}.svx.on{opacity:1;visibility:visible;transition:opacity .5s}
+.svx>*{position:absolute}.svx .sf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.svx .bg{opacity:0;transition:opacity .7s}.svx .bg.on{opacity:1}
+.svx .o{position:absolute;left:var(--x);top:var(--y);height:var(--s);width:auto;max-width:none;transform:translate(-50%,-50%)}.svx .o.ob{transform:translate(-50%,-100%)}.svx .o.riv{transform:translate(50%,-100%)}
+.svx .shd{left:var(--x);top:var(--y);width:var(--s);height:5%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#000d,#0000)}
+.svx .note{left:50%;translate:-50% 0;font-size:12.5px;color:#C9CDD6;background:rgb(9 10 13/.66);padding:5px 12px;border-radius:10px;white-space:nowrap}
+.svx .svv{left:50%;top:9.5%;width:44%;translate:-50% 0}.svv::before{content:'';position:absolute;inset:-70% -14% -40%;background:radial-gradient(closest-side,#000d 45%,#0000);z-index:-1}
+.svv .svr2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-weight:650}.svv b{font-size:clamp(20px,2.3vw,32px);line-height:1.05;display:block;font-weight:750;font-variant-numeric:tabular-nums}.svv small{font-size:13px;font-weight:600}.svv .svr2 div:last-child{text-align:right}
+.svv .svl{height:16px;border-radius:9px;background:linear-gradient(90deg,#1E7FD0,#53C4FF);position:relative;overflow:hidden}.svv .svl i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#FF7A1A,#FFC45C);width:40%;box-shadow:3px 0 0 #fff}.svv p{margin-top:10px;text-align:center;font-weight:600;font-size:15px}
+.svx[data-s=prime] .note{display:none}
+/* наборы */
+.svx .svf{left:50%;top:-70%;height:156.3%;transform:translate(-50%,0);transform-origin:50% 0}.svn{inset:0}.svn .o{filter:drop-shadow(0 1.4vh 1.2vh #000a)}
+/* машины: отражение под колёсами, кузов поверх */
+.svc{left:50%;top:0;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
+.svc .svw{position:absolute;left:4%;right:1%;bottom:-.5vh;height:8.5vh;background:radial-gradient(closest-side,#000 35%,#000c 62%,#0000);transform:rotate(-2.6deg)}
+.svc .svm{position:absolute;left:0;bottom:0;transform:translateY(81%) scaleY(-1);opacity:.5;filter:blur(.22vh);-webkit-mask:linear-gradient(#0000 38%,#000 96%);mask:linear-gradient(#0000 38%,#000 96%)}
+.svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
+/* миравикс */
+.svh{background:radial-gradient(34% 56% at 50% 48%,var(--sc),#0000);mix-blend-mode:screen;opacity:0}
+.svx .svg{-webkit-mask:linear-gradient(#000 70%,#0000 97%);mask:linear-gradient(#000 70%,#0000 97%);transform-origin:50% 0}
+.stg.sv .swh{z-index:2}
+@media(max-width:860px){.svb{--sh:var(--fit);height:var(--sh);width:calc(var(--sh)*1.7775);top:calc(var(--top) + (var(--vh) - var(--top) - var(--low) - var(--sh)*.82)/2 - var(--sh)*.092)}
+ .svr{-webkit-mask:linear-gradient(#0000,#000 9% 90%,#0000);mask:linear-gradient(#0000,#000 9% 90%,#0000)}.svx .svv{top:17%;width:min(44%,calc(100vw - 32px))}.svv b{font-size:22px}}
+@media(max-width:700px){.svx[data-s=home]{transform:scale(.8);transform-origin:50% 62%}.svx[data-s=prime]{left:-7%;right:7%;transform:scale(.9);transform-origin:50% 88%}.svx .npp{top:36%!important}}
+@media(prefers-reduced-motion:reduce){.svx,.svx .bg{transition:none}}
