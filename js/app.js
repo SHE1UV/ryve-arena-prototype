@@ -115,9 +115,9 @@ let arenaBox=null,arena=null,arenaWide=null,loading3d=false;
 let tile=null,tileOn=false,tileBad=false;
 const soloTile=()=>!calm.matches&&!LIT.fail&&!tileBad;
 function addTile(){tile=null;tileOn=false;try{tile=window.UCDrop.mount(arena,{mode:'hover',start:false,size:tileSize()})}catch(e){}if(!tile){tileBad=true;render();return}try{box=window.UCBox.mount(arena);boxN=-1}catch(e){box=null}syncTile()}
-/* на сцене либо одна плитка, либо ящик: он выходит на своём количестве и на больших номиналах */
+/* на сцене либо одна плитка, либо ящик: он выходит только на своём количестве */
 let box=null,boxN=-1;
-const boxV=()=>{if(route()[0]!=='shop'||!route()[1])return -1;const c=ctx();return!c.build?-1:U.own?ownN(c):c.it.v>=8100?c.it.v:-1};
+const boxV=()=>{if(route()[0]!=='shop'||!route()[1])return -1;const c=ctx();return!c.build?-1:U.own?ownN(c):-1};
 const boxOn=()=>!!(box&&boxN>=0);
 let rdyT=0,swapN=0;
 function syncTile(){if(!tile)return;if(arena&&!arena.ready){clearTimeout(rdyT);rdyT=setTimeout(syncTile,120);return}const st=!!$('.stg.solo'),v=st&&box&&!box.bad?boxV():-1,on=st&&v<0;
@@ -200,7 +200,7 @@ function mountArena(){const slot=$('.live3d');if(!slot){syncTile();arena&&arena.
   if(arenaBox){if(arenaBox.parentNode!==slot)slot.append(arenaBox);arena&&arena.play&&arena.play();syncTile();return}
   if(loading3d)return;loading3d=true;
   load3d().then(()=>{loading3d=false;const sl=$('.live3d');if(!sl)return;
-    const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';sl.append(box);arenaWide=wide;arena=window.Arena.mount(box,{assets:window.ARENA_ASSETS,sound:!!S.snd,intro:!LIT.on});if(arena){arenaBox=box;volSet();const a=arena;load3d.rest.then(()=>{if(arena===a)addTile()})}else{box.remove();LIT.fail=1;render()}}).catch(()=>{loading3d=false;LIT.fail=1})}
+    const hid=!LIT.on&&document.documentElement.classList.contains('intro-on');/* под заставкой свет не включаем, ждём, пока сцену увидят */const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';sl.append(box);arenaWide=wide;arena=window.Arena.mount(box,{assets:window.ARENA_ASSETS,sound:!!S.snd,intro:!LIT.on,wait:hid});if(arena&&hid){const a=arena;addEventListener('ryve-shown',()=>{if(arena===a)a.restart()},{once:true})}if(arena){arenaBox=box;volSet();const a=arena;load3d.rest.then(()=>{if(arena===a)addTile()})}else{box.remove();LIT.fail=1;render()}}).catch(()=>{loading3d=false;LIT.fail=1})}
 
 /* ---------- корзина, заказ, профиль ---------- */
 const needs=()=>[...new Set(cart().filter(i=>!i.C.noid).map(i=>i.g))];
@@ -295,7 +295,7 @@ const A={ordall(){U.ordAll=!U.ordAll;render()},
  qv(v){U.qv[ctx().it.id]=+v;render()}, flt(v){const c=ctx();if(c.build)ownEnd(c);U.flt[c.k+c.m]=+v;render()}, mode(v){U.mode[ctx().k]=+v;render()},
  add(v){Amb.tap(1);setQ(v,1);render();toast('Добавлено в корзину')},
  q(v){const[k,d]=v.split('|');setQ(k,(S.cart[k]||0)+ +d);render()},
- uq(v,b){const[k,d]=v.split('|'),c=ctx(),w=b&&b.closest('.act')?'.act':'.tl';const id=k.split('/')[2];setQ(k,(S.cart[k]||0)+ +d);if(c.it.id===id&&d>0&&tile&&!boxOn())tile.view.to+=Math.PI*2;pickUC(c,id);render();if(document.activeElement===document.body){const e=$(`${w} [data-v="${v}"]`)||$(`${w} [data-v="${k}|1"]`);e&&e.focus({preventScroll:true})}},
+ uq(v,b){const[k,d]=v.split('|'),c=ctx(),w=b&&b.closest('.act')?'.act':'.tl';const id=k.split('/')[2];setQ(k,(S.cart[k]||0)+ +d);pickUC(c,id);render();if(document.activeElement===document.body){const e=$(`${w} [data-v="${v}"]`)||$(`${w} [data-v="${k}|1"]`);e&&e.focus({preventScroll:true})}},
  uclr(){const o=ucCart().map(i=>[i.k,i.q]);o.forEach(i=>setQ(i[0],0));U.ownW=0;U.ownP=null;render();toast('Выбор очищен',{act:['Вернуть',()=>{o.forEach(i=>setQ(i[0],i[1]));render()}]})},
  found(v){if(LB)ownEnd(LB);LB=null;const p=v.split('|'),r=route();if(p.length>2)r[1]=p.shift();const[c,i]=p;const C=catOf(r[1],c);const m=C.modes?C.modes.findIndex(x=>x[1].some(y=>y.id===i)):0;U.q='';U.mode[r[1]+'/'+c]=m;const fl=C.modes?C.modes[m][2]:C.flt;if(fl)U.flt[r[1]+'/'+c+m]=fl.length-1;U.sel[r[1]+'/'+c+m]=i;document.activeElement.blur();$('#q').value='';const h=`#/shop/${r[1]}/${c}`;if(location.hash===h)render();else location.hash=h},
  cond(v){const g=GUIDE[v];open_(g[0],`<p class="gl">${g[1]}</p><ol class="gd">${g[2].map(x=>`<li>${ic(x[0])}<div><b>${x[2]}</b><p>${x[3]}</p></div></li>`).join('')}</ol><p class="gn">${g[3]}</p><button class="b go w" data-a="close">Понятно</button>`,1)},

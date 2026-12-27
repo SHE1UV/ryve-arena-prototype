@@ -12,7 +12,8 @@ float up(float a,float d){return sst(a,a+d,uG);}
 float flick(float a,float h){float x=uG-a;return x<0.?0.:max(sst(.42,.55,x),max(ga((x-.05)/.035)*.8,ga((x-.19-.09*h)/.045)*.6));}
 float fls(){float x=uG-3.25;return x<0.||uG>9.?0.:exp(-x/.26);}                  /* вспышка удара луча */
 float dip(){return uG>9.?0.:sst(2.90,3.16,uG)*(1.-up(3.25,.04));}                 /* вдох перед ударом: свет на миг проседает */
-float amb(){return .25+(.08*up(.7,1.7)+.07*up(1.9,.9))*(1.-.6*dip())+.60*up(3.25,1.15);}
+float dark(){return uG>9.?1.:sst(.50,1.75,uG);}                                    /* ангар проступает из полной темноты */
+float amb(){return .25*dark()+(.08*up(.7,1.7)+.07*up(1.9,.9))*(1.-.6*dip())+.60*up(3.25,1.15);}
 float sweep(vec2 p){float x=mix(-1500.,6900.,fract(t/12.+.30))+(p.y-1400.)*.42;return ga((p.x-x)/430.);}   /* свет снаружи проходит по ангару */
 `;
 const HEAD='#version 300 es\nprecision highp float;precision highp sampler2D;\n#define TAU 6.2831853\nuniform float t;uniform float uE[13];uniform float uG;uniform vec4 uV;uniform vec2 uR;\nfloat ph(float k){return t*k*TAU/24.;}\nfloat sst(float a,float b,float x){return smoothstep(a,b,x);}\nfloat ga(float x){return exp(-x*x);}\nfloat led(float k,float o){float f=fract(t*k/24.+o)*24./k;return sst(0.,.05,f)*(1.-sst(.30,.80,f));}\n'+DEPTH;
@@ -108,13 +109,13 @@ void main(){
     float inr=step(length(vec2(pr.x-2443.,pr.y-822.)/vec2(812.,pr.y>822.?154.6:231.)),1.);float fs=seg(pr,inr);float qa=uG-(inr>.5?2.28+.52*(1.-fs/8.):1.72+.72*min(fs/5.6,1.2));       /* наружная лампа бежит сверху двумя дугами, внутренняя ей навстречу */
     float hd=sst(0.,.05,qa)*exp(-max(qa,0.)/.15),rg=sst(0.,.13,qa)*(1.-.68*DP),dR=inr>.5?arc_(pr,vec2(763.5,pr.y>820.7?142.8:199.7),820.7):arc_(pr,vec2(1067.9,pr.y>668.5?277.:289.),668.5),strR=sst(11.5,9.,abs(dR));
     float bLoc=sst(0.,.05,uG-3.25-.11*clamp((p.y-560.)/1430.,0.,1.));              /* луч бьёт сверху вниз */
-    float kr=mix(.05,1.,(.55*up(1.75,1.)+.45*bOn)*(1.-.55*DP)),kp=mix(.05+.42*pod*sst(2100.,2250.,p.y)+.36*pod,1.,bOn);
-    float k=mix(mix(AM,kr,M.r),kp,M.b);k=mix(k,.03+.97*bLoc,max(M.g,sst(1560.,780.,axi)*sst(560.,900.,p.y)*sst(2030.,1980.,p.y))*(1.-M.r)*(1.-M.b));
-    k=mix(k,.02+.98*pod,strP);k=mix(k,1.,max(strR,pyS));float pyq=uG-1.72-.78*clamp(mix(p.y-1207.0,1393.0-p.y,1.)/(1393.0-1207.0),0.,1.);pyF=sst(0.,.16,pyq)*(1.-.68*DP);k=max(k,.55*pyF*max(pyG*sst(30.,20.,pyd),pyR));
+    float DK=dark(),kr=mix(.05*DK,1.,(.55*up(1.75,1.)+.45*bOn)*(1.-.55*DP)),kp=mix(.05*DK+.42*pod*sst(2100.,2250.,p.y)+.36*pod,1.,bOn);
+    float k=mix(mix(AM,kr,M.r),kp,M.b);k=mix(k,.03*DK+.97*bLoc,max(M.g,sst(1560.,780.,axi)*sst(560.,900.,p.y)*sst(2030.,1980.,p.y))*(1.-M.r)*(1.-M.b));
+    k=mix(k,.02*DK+.98*pod,strP);k=mix(k,1.,max(strR,pyS));float pyq=uG-1.72-.78*clamp(mix(p.y-1207.0,1393.0-p.y,1.)/(1393.0-1207.0),0.,1.);pyF=sst(0.,.16,pyq)*(1.-.68*DP);k=max(k,.55*pyF*max(pyG*sst(30.,20.,pyd),pyR));
     float fF=sst(2200.,2300.,p.y)*(1.-M.b)*sst(1400.,1000.,axi);k=max(k,fF*(.55*sst(0.,.3,uG-.5-axi/1250.)+.45*bOn));
     c*=pow(vec3(clamp(k,0.,1.)),vec3(1.,1.16,1.42));
     /* лампа разгорается как накал: тёмное стекло, оранжевый, тёплый белый; металл рядом светлеет вместе с ней */
-    c*=mix(vec3(1.),mix(vec3(.20,.115,.06)*(.25+.75*up(1.6,.8)),vec3(1.),pow(vec3(clamp(rg,0.,1.)),vec3(.70,1.30,2.3))),strR);
+    c*=mix(vec3(1.),mix(vec3(.20,.115,.06)*(.25*DK+.75*up(1.6,.8)),vec3(1.),pow(vec3(clamp(rg,0.,1.)),vec3(.70,1.30,2.3))),strR);
     c*=1.-.62*(1.-rg)*ga(dR/48.)*M.r*(1.-strR);
     c*=1.+hd*(1.5*ga(dR/46.)+.7*ga(dR/130.))*M.r*(1.-strR)*sst(1.,.35,L);          /* бегущий разряд освещает металл рядом */
     if(FL>.003){float cr=ga(dx/(300.+.16*p.y)),bm=max(M.g,sst(1120.,960.,axi)*sst(640.,760.,p.y)*sst(2030.,1980.,p.y)*(1.-M.b))*(1.-M.r);
@@ -266,13 +267,13 @@ void main(){
   if(p.x>uSB.x&&p.x<uSB.z&&p.y>uSB.y&&p.y<uSB.w){
     vec2 q=(p-uSB.xy)/(uSB.zw-uSB.xy);float a=texture(uC,q).r*mix(1.,sst(1180.,1330.,p.x)*sst(3850.,3560.,p.x),uPC)*sst(905.,1010.,p.y)*sst(2046.,1890.,p.y)*(1.-uPC*mix(.45,.80,sst(1700.,1860.,p.y))*sst(3180.,3560.,p.x))*(1.-uPC*behind(p));
     if(a>.004){vec3 s=smoke(p);float far=sst(780.,1330.,abs(dx));s*=mix(vec3(1.),vec3(.46,.40,.34),far);s*=1.+.75*pyE*ga(pyd/150.)*sst(1207.0-60.,1207.0+160.,p.y)*sst(1393.0+260.,1393.0,p.y);   /* дым рядом со стойкой ловит её свет */   /* дальше от луча дым освещён слабее */
-      s*=(1.+.05*br)*(1.-.26*sag)*(.03+.07*up(1.2,1.6)+(.90*bOn+.6*FL)*(uG<9.?sst(0.,.10,uG-3.25-.11*clamp((p.y-560.)/1430.,0.,1.)):1.));c+=s*a*(1.-.35*c);}}
+      s*=(1.+.05*br)*(1.-.26*sag)*(.03*dark()+.07*up(1.2,1.6)+(.90*bOn+.6*FL)*(uG<9.?sst(0.,.10,uG-3.25-.11*clamp((p.y-560.)/1430.,0.,1.)):1.));c+=s*a*(1.-.35*c);}}
   float wf=(1.-M.b)*sst(2185.,2265.,p.y);c.g=mix(c.g,min(c.g,c.r*.62),wf);c.b=mix(c.b,min(c.b,c.r*.22),wf);
   float ed=min(v.x,1.-v.x)*uR.x;c*=mix(1.,sst(0.,1.,ed/max(uFade,1.)),step(.5,uFade));
   float lum=max(c.r,max(c.g,c.b));
   c+=(hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+17.)-1.)/255.*sst(.0,.012,lum);
   c.b=min(c.b,c.g);  /* в самых тёмных местах синий не выше зелёного: без фиолетового оттенка */
-  o=vec4(max(c,0.)*IN,1);}`;
+  o=vec4(max(c,0.)*IN*(uG>9.?1.:sst(.46,.62,uG)),1);}`;
 
 /* ---------------- флаг ---------------- */
 const CLOTH=`
@@ -580,7 +581,7 @@ function mount(el,opt){
     X.E=E;for(const l of LY){if(l.gl!==gl||l.lost){l.init(gl);l.gl=gl;l.lost=false}l.draw(gl,X)}
     gl.bindVertexArray(null)}
   const LY=[];
-  const LEAD=.95;                                   /* запуск начинается сразу с бегущего света на подиуме, без тёмной паузы */
+  const LEAD=.10;                                   /* сначала 0,4 с полной темноты, потом по подиуму бежит первый свет */
   const KEY='ryve-arena-start',was=()=>{try{return sessionStorage.getItem(KEY)==='1'}catch(e){return false}};
   let intro=!calm&&opt.intro!==false&&(opt.intro===true||!was());       /* запуск света один раз за визит */
   const age=t=>!intro||t>=T?99:t;
@@ -591,7 +592,7 @@ function mount(el,opt){
     if(++cnt>30)slow+=d;if(cnt<120)return;const m=slow/90;slow=cnt=0;
     if(prev&&m>prev*.88){q=qp;fixed=true;fit()}            /* не помогло: дело не в видеокарте, возвращаем чёткость */
     else if(m>24&&q>.62){prev=m;qp=q;q*=.8;fit()}else{prev=0;if(m<18)fixed=true}}
-  function play(){if(run)return;t0=performance.now()/1000-tp;run=true;last=performance.now();slow=cnt=0;if(scene)snd.run();raf=requestAnimationFrame(tick)}
+  function play(){if(run||held)return;t0=performance.now()/1000-tp;run=true;last=performance.now();slow=cnt=0;if(scene)snd.run();raf=requestAnimationFrame(tick)}
   function pause(){if(!run)return;tp=now();run=false;snd.stop();cancelAnimationFrame(raf)}
   let vis=true;
   let held=!!opt.wait;if(held&&snd.prep)snd.prep();                                      /* wait: стоим в темноте и тишине, пока не вызовут restart() */

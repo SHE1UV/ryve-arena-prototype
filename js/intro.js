@@ -21,7 +21,7 @@
   // сайт проявляется снизу вверх, блок за блоком
   function reveal(d){
     const up=(n,i,y)=>n&&n.animate([{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],{duration:700,delay:d+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
-    root.classList.remove('intro-on');
+    root.classList.remove('intro-on');setTimeout(()=>dispatchEvent(new Event('ryve-shown')),d);
     up($1('#scb'),0,0);
     document.querySelectorAll('#top>div>:not(.logo)').forEach(n=>up(n,1,0));
     [...document.querySelectorAll('#main>*')].filter(n=>n.getBoundingClientRect().top<innerHeight).forEach((n,i)=>up(n,1+i,document.body.classList.contains('shop')?0:34)); // в магазине в это время включается ангар, поэтому там ничего не ездит

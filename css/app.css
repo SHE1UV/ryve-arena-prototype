@@ -332,7 +332,7 @@ button.ti:hover{background:#ffffff17}.ti[aria-pressed=true],.ti.on{border-color:
 .buy .nm{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}.buy .nm>b{font-size:16px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cnd{grid-row:2;grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);width:max-content;max-width:100%;min-height:22px}button.cnd:hover{color:var(--tx)}.cnd svg{width:14px;height:14px}
 .buy .pc{grid-row:1;grid-column:2;font-size:16px;font-weight:700;white-space:nowrap}.buy:has([data-a=add]) .pc{display:none}
 .act{display:flex;gap:8px}.act .b{flex:1;min-height:46px;padding:0 16px;justify-content:space-between;font-size:15px}.act a.b{justify-content:center}.act .b b{font-weight:800}.act .b[disabled]{opacity:.45}
-.act .qty{flex:none;height:46px;grid-template-columns:38px 26px 38px;background:#ffffff14}.act .qty button{height:46px}.shop .qty button:hover{background:#ffffff1f}
+.act .qty{flex:none;height:46px;grid-template-columns:38px 26px 38px;background:#ffffff14}.act .qty button{height:46px}.shop .qty button{transition:color .15s,scale .12s}.shop .qty button:hover{background:none;color:var(--ac)}.shop .qty button:active{scale:.86}
 /* UC: цена в плитке превращается в счётчик */
 .sw a{height:28px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--t2);white-space:nowrap;display:grid;place-items:center;transition:.15s}.sw a:hover{color:var(--tx)}.sw [aria-current]{background:#ffffff24;color:var(--tx)}
 .ti.bi{min-width:154px;padding:4px 5px;gap:6px}.ti.bi i{height:28px;border-radius:9px;background:#ffffff14;font:600 13px/28px Onest;transition:.15s}button.ti.bi:hover i{background:var(--lime);color:var(--limeink)}
@@ -484,7 +484,7 @@ em{font-style:normal}
 @media(prefers-reduced-motion:reduce){.dots [aria-current] u{transform:none}}
 
 /* сцена UC: сначала темнота, потом свет, потом товар */
-.sc .bgp{transition:opacity .6s}.sc.off .bgp{opacity:.26;filter:sepia(.25)}.itm.wait,.pool.wait{opacity:0;animation:none}.pool{transition:opacity .5s}
+.sc .bgp{transition:opacity .6s}.sc.off .bgp{opacity:0}.itm.wait,.pool.wait{opacity:0;animation:none}.pool{transition:opacity .5s}
 .itm.in-up{animation:up3 .9s var(--ease)}@keyframes up3{0%{opacity:0;translate:0 46px;scale:.72;filter:brightness(3)}45%{opacity:1;filter:brightness(1.7)}100%{filter:none}}
 
 /* панель сценариев */
