@@ -19,7 +19,7 @@
 .svc{left:50%;translate:-50% 0;top:0;transition:opacity .2s;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
 .svz{position:relative;width:100%}
 .svc .svm{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
-.svs{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;background:linear-gradient(104deg,#0000 38%,#ffffff24 44%,#ffffffb0 50%,#ffffff24 56%,#0000 62%) 130% 0/260% 100% no-repeat;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat;opacity:.55}
+
 .svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
 /* миравикс */
 .svh{background:radial-gradient(34% 56% at 50% 48%,var(--sc),#0000);mix-blend-mode:screen;opacity:0}

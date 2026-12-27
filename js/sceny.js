@@ -131,7 +131,7 @@ const sets={init(r){this.bg=['sbros-pole','sbros-zakryt','sbros-otkryt'].map(n=>
 /* ---------- Bentley: ангар, темнота и свет ---------- */
 /* диски в картинке 760px: переднее x,y,rx,ry, заднее x,y,rx,ry (по ним строится отражение) */
 const WH={"01":[356,228,43.5,58,682,211,31,49,347,226],"02":[381,228,42,58,683,211,31,49,373,228],"10":[366,228,42,58,685,211,32,49,359,228],"13":[381,228,42,58,683,211,31,49,373,228],"03":[314.5,181.5,40.5,54,678,168,28.5,43.5,312,181],"06":[326.5,181.5,39.5,54,678.5,168,28.5,43.5,324,181],"09":[313,181.5,42,54,678,168,28.5,43.5,313,181],"12":[326.5,181.5,39.5,54,678.5,168,28.5,43.5,324,181],"04":[355.5,182.5,42.5,57,687,171,30,46,351,182],"05":[347.5,182.5,41.5,57,684.5,171,29.5,45.5,343,183],"08":[328.5,184.5,40,55,677.5,171,30,46,329,186],"11":[330,184.5,42,55.5,674.5,170.5,30,46,328,186],"07":[368,183,42,56.5,687,169,29,45,362,183],"14":[368,183,42,56.5,687,169,28.5,45,363,183]};
-const cars={WH,init(r){this.bg=['avto-svet'].map(n=>el(r,'<img class="sf bg" src="'+P+n+'.webp" alt="">'));this.tn=el(r,'<i class="sf svt"></i>');this.v0=cv(r);this.w=el(r,'<div class="svc"><div class="svz"><canvas class="svm"></canvas><img class="svk" alt=""><i class="svs"></i></div></div>');this.v=cv(r);this.s=smoke();this.d=dots();this.L=0;this.x=0},
+const cars={WH,init(r){this.bg=['avto-svet'].map(n=>el(r,'<img class="sf bg" src="'+P+n+'.webp" alt="">'));this.tn=el(r,'<i class="sf svt"></i>');this.v0=cv(r);this.w=el(r,'<div class="svc"><div class="svz"><canvas class="svm"></canvas><img class="svk" alt=""></div></div>');this.v=cv(r);this.s=smoke();this.d=dots();this.L=0;this.x=0},
  /* отражение и тень считаются один раз на машину. Пол мокрый, но шершавый: кузов отражается мягким пятном света без чётких контуров,
     у колёс плотнее, дальше тает. Борт и передок переворачиваются каждый по своей линии касания, поэтому пятно не отрывается от машины */
  bake(){const w=this.w,q=this.q,im=w.querySelector('.svk'),c=w.querySelector('.svm');if(!q||!im.complete||!im.naturalWidth||this.bk===im.src)return;this.bk=im.src;
@@ -160,20 +160,20 @@ const cars={WH,init(r){this.bg=['avto-svet'].map(n=>el(r,'<img class="sf bg" src
   if(!on){fx('dark');an(b,[{filter:'brightness(1) contrast(1)'},{filter:'brightness(.45) contrast(1.7)',offset:.45},{filter:'brightness(0) contrast(1.7)'}],{duration:D,easing:e});an(k,[{filter:'brightness(1)'},{filter:'brightness(.2)',offset:.5},{filter:'brightness(0)',offset:.85},{filter:'brightness(0)'}],{duration:D,easing:e});for(const c of[this.v0.c,this.v.c])an(c,[{opacity:1},{opacity:0,offset:.7},{opacity:0}],{duration:D});return}
   fx('lamps');an(b,[{filter:'brightness(0) contrast(2)'},{filter:'brightness(.5) contrast(2)',offset:.16},{filter:'brightness(.55) contrast(1.8)',offset:.34},{filter:'brightness(1) contrast(1)'}],{duration:D,easing:'ease-out'});
   an(k,[{filter:'brightness(0)'},{filter:'brightness(0)',offset:.16},{filter:'brightness(.14)',offset:.36},{filter:'brightness(1)'}],{duration:D,easing:'ease-out'});for(const c of[this.v0.c,this.v.c])an(c,[{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:D});
-  later(()=>{const z=this.w.querySelector('.svs');off(z);an(z,[{backgroundPosition:'130% 0'},{backgroundPosition:'-60% 0'}],{duration:1500,easing:'cubic-bezier(.3,.1,.4,1)'})},760)},
+  },
  go(o){const w=this.w,k=w.querySelector('.svk');{const f=this.pre=new Image();f.src=o[2];f.decode&&f.decode().catch(()=>0)}/* новая машина загружается заранее, пока горит прежняя */this.wd=Math.min(58,fr()*94);w.style.width=this.wd+'%';this.x=0;
-  const place=()=>{k.src=o[2];k.alt=o[0];this.tn.style.background=o[6];this.c=o[6];const z=w.querySelector('.svs'),u=`url("${new URL(o[2],document.baseURI)}")`;z.style.webkitMaskImage=z.style.maskImage=u;this.q=WH[/(\d\d)_/.exec(o[2])[1]];this.hl=/suv/.test(o[2])?[[-.21,.24,1],[-.435,.235,.6]]:[[-.2,.2,1],[-.42,.19,.6]]};this.gy=innerWidth<=700?.8:.86;w.style.height=this.gy*100+'%';
+  const place=()=>{k.src=o[2];k.alt=o[0];this.tn.style.background=o[6];this.c=o[6];this.q=WH[/(\d\d)_/.exec(o[2])[1]];this.hl=/suv/.test(o[2])?[[-.21,.24,1],[-.435,.235,.6]]:[[-.2,.2,1],[-.42,.19,.6]]};this.gy=innerWidth<=700?.8:.86;w.style.height=this.gy*100+'%';
   if(calm.matches){place();this.L=1;this.lamps(true);this.m='on';return}
   const lit=()=>{off(w.querySelector('.svz'));/* прежняя машина уже погасла и убрана */place();const d=k.decode?k.decode().catch(()=>0):Promise.resolve();d.then(()=>{if(k.src!==new URL(o[2],document.baseURI).href)return;w.style.opacity=1;later(()=>{this.lamps(true);this.m='on';this.t=0},160)})};
   this.L=0;if(this.m==='on'){this.m='off';this.lamps(false);later(lit,460)}else{if(this.m!=='off'){w.style.opacity=0;w.querySelector('.svz').style.filter=this.bg[0].style.filter='brightness(0)'}this.m='off';later(lit,380)}},
  tick(dt){const w=this.w;if(this.m==='on'){this.t+=dt;/* фары включаются после ламп */this.L=this.t<1.15?0:this.t<1.22?.8:this.t<1.32?.15:Math.min(1,.15+(this.t-1.32)*5)}else this.L=Math.max(0,this.L-dt*8);
   this.bake();
   const[W,Hh]=this.v.fit();this.v0.fit();const g=this.v.g,b=this.v0.g,wd=this.wd/100*W,cx=(.5+this.x)*W,q=this.L*(calm.matches?1:.94+.06*Math.sin(performance.now()/90));
-  /* свет фар: мягкие пятна в воздухе и на мокром полу, блики на стёклах фар */
+  /* свет фар: мягкие пятна в воздухе и на мокром полу, поверх машины ничего не рисуем: ни бликов, ни дымки */
   if(q){const hx=cx-wd*.3,hy=Hh*this.gy-wd*.205,sp=(G,x,y,r,ky,a,c='220,234,255')=>{G.save();G.globalCompositeOperation='lighter';G.translate(x,y);G.scale(1,ky);const d=G.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,`rgba(${c},${a*q})`);d.addColorStop(.35,`rgba(${c},${a*q*.35})`);d.addColorStop(1,`rgba(${c},0)`);G.fillStyle=d;G.fillRect(-r,-r,r*2,r*2);G.restore()};
    sp(b,hx-wd*.26,hy+wd*.03,wd*.5,.42,.3);sp(b,hx-wd*.2,Hh*(this.gy+.035),wd*.52,.2,.62);sp(b,cx-wd*.2,Hh*(this.gy+.07),wd*.3,.22,.25);
-   for(const[x,y,k]of this.hl)sp(g,cx+wd*x,Hh*this.gy-wd*y,wd*.085*k*(1+Math.max(0,this.x)*1.6),1,.8)}
-  if(!calm.matches){if(Math.random()<.05)this.s.add({x:rn(.1,.9),y:rn(.74,.82),vx:rn(-.02,.02),vy:-.005,l:rn(3,5),r:.05,k:.03,a:.09,c:'#aab4c4'});this.s.draw(g,W,Hh,dt)}}};
+   for(const[x,y,k]of this.hl)sp(b,cx+wd*x,Hh*this.gy-wd*y,wd*.085*k,1,.8)}
+  if(!calm.matches){if(Math.random()<.05)this.s.add({x:rn(.1,.9),y:rn(.74,.82),vx:rn(-.02,.02),vy:-.005,l:rn(3,5),r:.05,k:.03,a:.09,c:'#aab4c4'});this.s.draw(b,W,Hh,dt)}}};
 
 /* ---------- Миравикс: выход бойца ---------- */
 const SK={ice:['led','#7FE3FF','#DFF8FF',.03],fire:['ogon','#FF5A2E','#FFC06A',-.08],crystal:['kristall','#B98CFF','#F3D9FF',-.02]};

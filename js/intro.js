@@ -20,7 +20,7 @@
 
   // сайт проявляется снизу вверх, блок за блоком
   function reveal(d){
-    const up=(n,i,y)=>n&&n.animate([{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],{duration:700,delay:d+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+    const up=(n,i,y)=>n&&n.animate(y?[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],/* без сдвига не ставим и transform: с ним закреплённая сцена магазина считает место от блока, а не от экрана, и потом прыгает */{duration:700,delay:d+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
     root.classList.remove('intro-on');setTimeout(()=>dispatchEvent(new Event('ryve-shown')),d);
     up($1('#scb'),0,0);
     document.querySelectorAll('#top>div>:not(.logo)').forEach(n=>up(n,1,0));
