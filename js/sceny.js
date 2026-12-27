@@ -46,17 +46,31 @@ const pp={init(r){el(r,'<img class="sf" src="'+P+'pp.webp" alt="">');this.fl=el(
 /* o[4]: [наклон предмета, длина в ширинах кейса]. Смена товара: крышка закрывается, внутри уже другой предмет, крышка открывается */
 /* на узком экране ящик отъезжает, чтобы был виден почти целиком */
 const Mz=f=>f<.9?cl(f/.8,.64,1):1;
-const metro={init(r){this.r=r;this.v=el(r,'<canvas class="sf"></canvas>');this.K=Sc3.kejs(this.v);this.im=el(r,'<img class="sf bg on" src="'+P+'kejs-zakryt.webp" alt="" style="z-index:-1">');this.v.setAttribute('role','img');this.p=this.q=0;this.g=9;this.it=null},
+const metro={init(r){this.r=r;this.v=el(r,'<canvas class="sf"></canvas>');this.K=Sc3.kejs(this.v);this.im=el(r,'<img class="sf bg on" src="'+P+'kejs-zakryt.webp" alt="" style="z-index:-1">');this.v.setAttribute('role','img');this.p=this.q=this.j=0;this.ax=this.ay=this.tx=this.ty=0;
+  /* предмет чуть поворачивается за курсором или пальцем, чтобы был виден объём, и сам ложится обратно */
+  const mv=e=>{if(!this.v.isConnected||calm.matches)return;const b=this.v.getBoundingClientRect(),i=e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom&&b.width;this.tx=i?cl((e.clientX-b.left)/b.width*2-1,-1,1):0;this.ty=i?cl((e.clientY-b.top)/b.height*2-1,-1,1):0},z=()=>{this.tx=this.ty=0};
+  addEventListener('pointermove',mv,{passive:true});addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')z()},{passive:true});addEventListener('pointercancel',z,{passive:true});document.documentElement.addEventListener('mouseleave',z)},
  /* снимок открытого кейса проступает, пока крышка доходит последние градусы: детали не появляются потом */
  Q:p=>cl((p-.93)/.07),
  go(o){this.v.setAttribute('aria-label',o[0]);this.r.style.setProperty('--mz',Mz(fr()));const nx=this.nx=[o[2],...o[4]];if(calm.matches){this.K.rdy.then(()=>this.K.set(...nx)).then(()=>{this.p=1;this.q=1;this.dr=1});return}
-  if(this.p>.02){if(this.m!=='in'){this.m='in';this.v0=this.p;this.t=0}}else{this.m='wait';this.t=0;this.ld()}},
- ld(){const n=this.nx;this.K.rdy.then(()=>this.K.set(...n)).then(()=>{if(this.nx===n&&this.m==='wait')later(()=>{if(this.m!=='wait')return;fx('latch');this.m='out';this.t=0},this.sn?120:320)}).catch(()=>0)},
+  if(this.p>.02||this.m==='un'){if(this.m!=='in'){this.L=this.lk();this.m='in';this.v0=this.p;this.t=0;this.j=0}}else{this.m='wait';this.t=0;this.ld()}},
+ ld(){const n=this.nx;this.K.rdy.then(()=>this.K.set(...n)).then(()=>{if(this.nx===n&&this.m==='wait')later(()=>{if(this.m!=='wait')return;fx('unlock');this.m='un';this.t=0},this.sn?60:380)}).catch(()=>0)},
+ /* Открытие как у настоящего кейса. un: рычаги откидываются по очереди, петли отпускают крышку.
+    out: уплотнитель отпускает, крышка подаётся, тяжело идёт вверх и упирается с отдачей. Рычаги тем временем падают на место.
+    lk по защёлке: [угол рычага, наклон петли, высота петли, видимость подвижной детали] */
+ lk(){const m=this.m,T=this.t,U=2.05;if(m==='on'||m==='in'&&this.p>.35)return null;
+  if(m==='in'){const v=cl((.35-this.p)/.12),z=1-.45*cl(this.p/.14);return[0,1].map(k=>{const l=this.L&&this.L[k],e=l?1-cl(T/.3):0;return l&&l[3]>0?[l[0]*e*e,l[1]*e,l[2]+(1-l[2])*(1-e),Math.max(v,l[3])]:[0,0,z,v]})}
+  if(m==='un')return[0,1].map(k=>{const u=cl((T-k*.17)/.20),w=T-k*.17-.20,a=U*u*u*(1.7-.7*u)-(w>0?.16*Math.exp(-w*13)*Math.sin(w*42):0),c=cl((u-.45)/.55);return[a,.42*c,1-.30*c,1]});
+  if(m==='out'){const g=T-.62;return[0,1].map(k=>{const w=g-k*.07;if(w<=0)return[U,.42,.70,1];const f=w/.30,a=f<1?U*(1-f*f):.26*Math.abs(Math.sin((w-.30)*15))*Math.exp(-(w-.30)*7),c=.42*(1-cl(w/.26));return[a,c,.70-.15*cl(w/.26),1-cl((w-.62)/.22)]})}
+  return[[0,0,1,1],[0,0,1,1]]},
  tick(dt){const K=this.K,c=this.v;if(!K.ok)return;let d=c.width!==this.cw||this.dr;this.cw=c.width;
+  /* слабое устройство: если кадры идут медленно, рисуем чуть мельче */if(this.m==='out'&&dt>.045&&dt<.12&&(this.sl=(this.sl||0)+1)>7)K.lo=1;
   if(this.m==='in'){this.t+=dt/.55;const u=cl(this.t);this.p=this.v0*(1-u*u*(1.6-.6*u));this.q=this.Q(this.p);d=1;if(u>=1){this.p=0;fx('latch');shake(3);this.m='wait';this.ld()}}
-  else if(this.m==='out'){this.t+=dt/1.05;const u=cl(this.t),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;this.p=e+.035*Math.sin(Math.PI*cl((u-.72)/.28))*(u>.72?1:0);this.p=Math.min(this.p,1);this.q=this.Q(this.p);d=1;if(u>=1){this.m='on';this.sn=1;this.p=1;this.g=-.75;this.hd=0;fx('shine')}}
-  else if(this.m==='on'){if(this.g<1.2){this.g+=dt*1.25;d=1}else if((this.hd+=dt)>5.5){this.g=-.75;this.hd=0}}
-  if(d||!this.dn){K.draw(cl(this.p),this.q,this.g);this.dn=1;this.dr=0}}};
+  else if(this.m==='un'){this.t+=dt*(this.sn?1.35:1);d=1;if(this.t>=.56){this.m='out';this.t=0;this.hit=0;fx('lid')}}
+  else if(this.m==='out'){this.t+=dt;d=1;const T=this.t,a=cl(T/.15),u=cl((T-.30)/1.15);this.p=.032*(1-Math.pow(1-a,3)+.25*Math.sin(Math.PI*cl((T-.10)/.16)))+.968*(1-Math.pow(1-Math.pow(u,1.9),1.55));this.p=Math.min(this.p,1);this.q=this.Q(this.p);
+    if(u>=1){this.p=this.q=1;if(!this.hit){this.hit=1;fx('stop');shake(2)}const w=T-1.45;this.j=-.055*Math.exp(-w*8)*Math.sin(w*24);if(w>.6){this.j=0;this.m='on';this.sn=1}}}
+  {const k=1-Math.exp(-dt*5),X=(this.m==='on'?this.ty*.11:0)-this.ax,Y=(this.m==='on'?this.tx*.07:0)-this.ay;if(Math.abs(X)+Math.abs(Y)>.0006){this.ax+=X*k;this.ay+=Y*k;d=1}}
+  if(d||!this.dn){K.draw(cl(this.p),this.q,this.ax,this.ay,this.lk(),this.j||0);this.dn=1;this.dr=0}}};
 
 /* ---------- Подписки: дорога на 12 месяцев ---------- */
 const prime={init(r){r.classList.add('pr');this.bg=['prime','prime-plus'].map(n=>el(r,'<img class="sf bg" src="'+P+''+n+'.webp" alt="">'));this.v=cv(r);this.gw=el(r,'<i class="svpg"></i>');this.c=el(r,'<canvas class="o svp3" role="img"></canvas>');this.K=Sc3.karta(this.c);this.n=el(r,'<span class="note" style="left:auto;font-size:15px;font-weight:650;color:#fff"></span>');this.k=0;this.T=0;this.a=1;this.mx=this.my=this.tx=this.ty=0;
@@ -178,7 +192,8 @@ const MAP={
  sets:{s:sets,ac:i=>i.id==='emb'||i.id==='myth'?'#FF6B78':'#FFB43C',o:(i,c)=>[i.n,'',H(i.img),{ice:36,emb:27}[i.id]||29,[1,3,5][c.v]||1,0,{ice:'#FFB43C',first:'#CFE2FF',mat:'#FFC98A',emb:'#FF4A63',myth:'#FF5A6E'}[i.id]||'#FFC46A']},
  miravix:{s:skins,ac:i=>SK[/mira-(\w+)/.exec(i.img)[1]][1],o:i=>[i.n,'',H(i.img),86]},
  bentley:{s:cars,ac:i=>CC[num(i.id)%CC.length],o:i=>[i.full||i.n,'',H(i.img),0,0,0,CC[num(i.id)%CC.length]]},
- metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',P+'metro-'+i.id+'.webp',0,[0,L,i.id==='kar']]}},
+ metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',P+'metro-'+i.id+'.webp',0,[0,L,i.id!=='bt',/* части: [конец, половина толщины, ширина скоса, круглая ли, рельеф] */
+  {sw:[[.62,.0125,.030,0,.004],[.735,.020,.022,1,.010],[.855,.020,.020,1,.008],[1,.028,.036,1,.008]],bt:[[.46,.0115,.040,0,.003],[1,.025,.014,1,.006]]}[i.id]||[[.405,.0125,.055,0,.003],[.80,.032,.046,1,.008],[1,.020,.016,1,.004]]]]}},
  prime:{s:prime,o:i=>[i.full||i.n,'',H(i.img),42,parseInt(/(\d+)m$/.exec(i.id)[1]),0,/plus/.test(i.id)?'#F2B457':'#62DCEB']},
  home:{s:home,ac:'#FFB45C',o:i=>[i.n,'','',0,num(i.id)>=1000],i:i=>{const v=num(i.id);return v>=500?3:v>=100?2:v>=40?1:0}}};
 let cur=null,key='',last=0;

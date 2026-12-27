@@ -34,60 +34,125 @@ function lidMesh(){const S=[[225,712],[190,709],[165,702],[154,693],[151,672],[1
   for(let i=0;i<T.length;i++){const j=(i+1)%T.length,a=R[Math.min(i,R.length-1)],b=R[Math.min(j,R.length-1)];if(R.length!==T.length)break;tri(a,T[i],T[j],0);tri(a,T[j],b,0)}         /* бока */
   const m=[0,.3,0];for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];for(let k=0;k<6;k++){const f=k/6,q=(k+1)/6,l=(p,s)=>[m[0]+(p[0]-m[0])*s,m[1]+(p[1]-m[1])*s,-.0005];tri(l(a,f),l(b,f),l(b,q),1);tri(l(a,f),l(b,q),l(a,q),1)}}
   return v}
+/* защёлки на картинке: петля, рычаг и скоба, левая и правая. Ось рычага на высоте LY, передняя стенка кейса в плоскости UF */
+const UF=un(836,712,0)[1],LY=732,LT=[{c:[348,463],p:[372,438],b:[358,458],d:128},{c:[1213,1327],p:[1236,1301],b:[1217,1317],d:-128}];
 const CAM=`const float F=${F}.,SN=${SN},CS=${CS},Z0=${Z0},YF=${YF};vec3 pr(vec3 p){float z=Z0+p.y*CS-p.z*SN;return vec3(${W/2}.+F*p.x/z,${CY}+F*(YF-p.y*SN-p.z*CS)/z,z);}`;
 function kejs(c){let T={},pr,lid,q,fr=[],item=null,src=null;const S={p:0};
-  const o=base(c,g=>{pr={b:o.prog('layout(location=0)in vec2 a;out vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}',`in vec2 v;out vec4 o;uniform sampler2D uA,uB,uI,uD;uniform float uP,uT,uG;${CAM}
+  const o=base(c,g=>{pr={b:o.prog('layout(location=0)in vec2 a;out vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}',`in vec2 v;out vec4 o;uniform sampler2D uA,uB,uI,uD;uniform float uP,uT,uL,uK,uM,uF,uH;uniform mat3 uR;uniform vec3 uC;uniform vec2 uPx;uniform vec4 uS;uniform float uJ;${CAM}
 vec3 un(vec2 s,float h){float a=(s.x-${W/2}.)/F,b=(s.y-${CY})/F,u=(YF-h*CS-b*Z0+b*h*SN)/(SN+b*CS);return vec3(a*(Z0+u*CS-h*SN),u,h);}
-vec2 tc(vec2 p){return vec2(p.x/${TX.toFixed(1)}+.5,.5-(p.y-${ZC})/${TZ});}
-/* расстояние до края предмета */
-float sd(vec2 p){return texture(uD,tc(p)).r;}
-/* точка предмета под пикселем. Масштаб один по обеим осям: форма оружия на экране точно как в исходной картинке, кейс её не сплющивает */
-vec2 ip(vec2 s,float h){vec3 o=pr(vec3(0.,${ZC},h));return vec2(s.x-o.x,o.y-s.y)*o.z/F+vec2(0.,${ZC});}
-/* предмет лежит прямо на пирамидках: верхняя грань с исходным рисунком, под ней тонкий тёмный борт, на поролоне плотная тень */
-const float TH=.0085;
-vec3 cut(vec2 s,vec3 foam){vec3 g=un(s,${FO});if(abs(g.x)>.49||g.y<.025||g.y>.575)return foam;vec2 a=ip(s,${FO});
-  float d=sd(a),near=1.-smoothstep(-.012,.004,d),far=1.-smoothstep(-.010,.045,sd(a+vec2(.004,.014)));
-  vec3 c=foam*(1.-.85*near)*(1.-.74*far);
-  float w=0.;vec3 e=vec3(0);for(int i=0;i<8;i++){vec4 t=texture(uI,tc(ip(s,${FO}+TH*float(i)/8.)));if(t.a>w){w=t.a;e=t.rgb/max(t.a,.02);}}
-  c=mix(c,e*e*.10,w);
-  vec2 p=ip(s,${FO}+TH);vec4 t=texture(uI,tc(p),-.6);vec3 q=t.rgb/max(t.a,.02);q*=q;
-  float Y=dot(q,vec3(.3,.6,.1)),x=p.x*.94+(p.y-${ZC})*.55-uG,gl=exp(-x*x/.0011)+.45*exp(-pow(x-.085,2.)/.00025);              /* блик пробегает по металлу */
-  return mix(c,q*1.04+(q*.9+Y*.5)*gl,t.a);}
-void main(){vec2 s=v*vec2(${W}.,${H}.);vec3 A=texture(uA,v).rgb,B=texture(uB,v).rgb;A*=A;B*=B;
+/* ---- Оружие: объёмное тело. В карте uD лежат r расстояние до контура, g половина толщины в этой точке, b металл рукояти.
+   Тело симметрично относительно своей плоскости, луч идёт сквозь него в пространстве предмета. */
+vec2 tc(vec2 p){return vec2(p.x/${TX.toFixed(1)}+.5,.5-p.y/${TZ});}
+vec4 md(vec2 p){return textureLod(uD,tc(p),0.);}
+vec3 loc(vec3 w){vec3 q=(w-uC)*uR;q.y/=uK;return q;}
+vec3 dir(vec3 w){vec3 q=w*uR;q.y/=uK;return q;}
+float hit(vec3 o,vec3 d){float a=(-uM-o.z)/d.z,b=(uM-o.z)/d.z,t=min(a,b),e=max(a,b),l=length(d.xy),pt=t;
+  for(int i=0;i<70;i++){if(t>e)return -1.;vec3 p=o+d*t;vec4 m=md(p.xy);if(m.r<0.&&abs(p.z)<m.g){float x=pt,y=t;for(int k=0;k<7;k++){float c=(x+y)*.5;vec3 q=o+d*c;vec4 n=md(q.xy);if(n.r<0.&&abs(q.z)<n.g)y=c;else x=c;}return y;}
+    pt=t;t+=m.r>0.?max(m.r/l*.95,.0007):max((abs(p.z)-m.g)*.32,.0007);}
+  return -1.;}
+const vec3 LK=vec3(-.42,.56,.71);
+/* тень на поролоне: луч к лампе проходит мимо тела, чем ближе к нему, тем темнее */
+float shade(vec3 w){vec3 o=loc(w),d=dir(LK);float s=1.;for(int i=1;i<=16;i++){float t=.0035*float(i)*(1.+.12*float(i));vec3 p=o+d*t;vec4 m=md(p.xy);float q=max(m.r,(abs(p.z)-m.g)*.8);s=min(s,smoothstep(-.10,1.,.5+q/(t*.42+.004)));}
+  vec4 m=md(o.xy);float ao=1.-.86*(1.-smoothstep(-.004,.052,m.r))*(1.-smoothstep(.01,.10,abs(o.z)-m.g));return s*ao*ao;}
+vec3 surf(vec3 p,vec3 rd){vec4 m=md(p.xy);float E=.0011;vec2 g=vec2(md(p.xy+vec2(E,0.)).g-md(p.xy-vec2(E,0.)).g,md(p.xy+vec2(0.,E)).g-md(p.xy-vec2(0.,E)).g)/(2.*E);
+  vec2 k=vec2(md(p.xy+vec2(E,0.)).r-md(p.xy-vec2(E,0.)).r,md(p.xy+vec2(0.,E)).r-md(p.xy-vec2(0.,E)).r)/(2.*E);
+  float wall=smoothstep(-.0022,-.0004,m.r)*step(.0035,m.g);vec3 n=normalize(vec3(-g,1.));if(p.z<0.)n.z=-n.z;n=normalize(mix(n,vec3(k,n.z*.12),wall));
+  vec2 c=p.xy-k*max(0.,m.r+.0035+wall*.004);vec4 t=textureLod(uI,tc(c),uL+wall*3.2);vec3 q=t.rgb/max(t.a,.05);q*=q;
+  vec3 N=normalize(uR*vec3(n.x,n.y/uK,n.z)),V=-normalize(rd),L=normalize(LK),Hf=normalize(L+V),R=reflect(-V,N);vec3 up=uR*vec3(0.,0.,1.);
+  float nl=max(dot(N,L),0.),n0=max(dot(up,L),.2),Y=dot(q,vec3(.3,.6,.1));
+  /* рисунок уже содержит свой свет, поэтому свет сцены только подчёркивает форму */
+  vec3 col=q*(.30+.70*nl/n0)*mix(1.,.62,wall);
+  float sp=pow(max(dot(N,Hf),0.),mix(70.,34.,m.b)),st=smoothstep(.05,.0,abs(R.z-.62-R.x*.10)-.05)*smoothstep(-.9,.2,R.y+.8);
+  col+=(q*1.1+Y*.30+.02)*(sp*.16+st*.05)*(1.-.85*smoothstep(.30,.8,Y));
+  float f=pow(1.-max(dot(N,V),0.),3.);col+=f*(vec3(.10,.42,.26)*max(-N.x,0.)+vec3(.48,.10,.08)*max(N.x,0.)+vec3(.05))*(.10+q*1.5);       /* цветной отсвет комнаты по граням */
+  vec3 w=uR*vec3(p.x,p.y*uK,p.z)+uC;return col*mix(.42,1.,smoothstep(-.030,.004,w.z-(${FO})));}                                 /* у самого поролона темнее */
+/* ---- Вырез в поролоне по форме оружия: a канал карты. Стенки и дно это тот же поролон на срезе, зернистый и матовый */
+float rc(vec2 w){return textureLod(uD,tc(vec2(w.x,(w.y-${ZC})/uF)),0.).a;}
+float cl01(float x){return clamp(x,0.,1.);}
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
+float gr(vec2 p){float a=ns(p*300.),b=ns(p*640.);return .50+.55*a+.50*b-.55*smoothstep(.62,.9,ns(p*430.+7.))-.12*ns(p*60.);}
+vec3 cut(vec2 s,vec3 foam){float a=(s.x-${W/2}.)/F,b=(s.y-${CY})/F;vec3 ro=vec3(0.,-Z0*CS+YF*SN,Z0*SN+YF*CS),rd=vec3(a,CS-b*SN,-SN-b*CS);
+  vec3 g=un(s,${FO});if(abs(g.x)>.49||g.y<.0||g.y>.60)return foam;float zf=Z0+g.y*CS-g.z*SN;vec3 o=loc(ro),d=dir(rd);
+  float t=hit(o,d),k=rc(g.xy);if(t>0.&&t<zf)return surf(o+d*t,rd);
+  if(k>0.){float e=smoothstep(.030,.0,k);vec3 c=foam*mix(1.,shade(g),.85)*(1.-.25*e);                                              /* край среза: пирамидки обрезаны ровно, кромка ловит свет */
+    vec2 n=vec2(rc(g.xy+vec2(.003,0.))-k,rc(g.xy+vec2(0.,.003))-k)/.003;float f=.30+.70*max(0.,dot(normalize(n+1e-5),vec2(-.35,-.94)));
+    return c+(vec3(.075,.080,.070)+vec3(-.02,.05,.02)*smoothstep(.1,-.45,g.x)+vec3(.07,-.01,-.01)*smoothstep(-.1,.45,g.x))*f*smoothstep(.0042,.0004,k)*(.35+.9*ns(g.xy*190.));}
+  float zb=zf+uH/-rd.z,x=zf,y=zb;bool wl=false;for(int i=1;i<=22;i++){float q=mix(zf,zb,float(i)/22.);if(rc((ro+rd*q).xy)>0.){wl=true;y=q;break;}x=q;}
+  if(wl)for(int i=0;i<6;i++){float m=(x+y)*.5;if(rc((ro+rd*m).xy)>0.)y=m;else x=m;}
+  if(t>0.&&t<y)return surf(o+d*t,rd);
+  vec3 w=ro+rd*(wl?x:zb);float dp=cl01((${FO}-w.z)/uH);
+  if(wl){float E=.003;vec2 n=-normalize(vec2(rc(w.xy+vec2(E,0.))-rc(w.xy-vec2(E,0.)),rc(w.xy+vec2(0.,E))-rc(w.xy-vec2(0.,E)))+1e-5);
+    float l=.62+.38*dot(n,normalize(vec2(.25,-.95)));float ly=.86+.14*smoothstep(.35,.5,abs(fract(dp*2.5)-.5));return vec3(.098,.106,.093)*l*ly*mix(1.12,.16,smoothstep(0.,1.,dp))*gr(vec2(w.x+w.y*.7,w.z*1.6))*mix(.45,1.,shade(w));}
+  float kk=rc(w.xy),ex=rc(w.xy+LK.xy*(uH/LK.z)),ao=mix(.38,1.,smoothstep(0.,.024,-kk));
+  return vec3(.045,.050,.044)*gr(w.xy)*ao*mix(1.,.55,smoothstep(-.012,.012,ex))*mix(.16,1.,shade(w));}
+/* пока детали защёлки движутся, под ними виден гладкий борт и тёмный паз. uS: видимость и откинутость слева и справа */
+vec3 la(sampler2D t,vec2 s,vec3 c){${LT.map((l,i)=>`{float x=s.x,k=uS.${'xy'[i]};if(k>0.){float a=smoothstep(${l.c[0]-5}.,${l.c[0]}.,x)*smoothstep(${l.c[1]+5}.,${l.c[1]}.,x)*smoothstep(664.,669.,s.y)*smoothstep(738.,732.,s.y);vec3 q=texture(t,(s+vec2(${l.d}.,0.))/vec2(${W}.,${H}.)).rgb;c=mix(c,q*q,a*k);
+  a=max(smoothstep(${l.p[0]-8}.,${l.p[0]-2}.,x)*smoothstep(${l.p[1]+8}.,${l.p[1]+2}.,x)*smoothstep(722.,730.,s.y)*smoothstep(797.,791.,s.y),smoothstep(${l.b[0]-5}.,${l.b[0]}.,x)*smoothstep(${l.b[1]+5}.,${l.b[1]}.,x)*smoothstep(768.,774.,s.y)*smoothstep(836.,831.,s.y));q=texture(t,(s+vec2(${l.d}.,0.))/vec2(${W}.,${H}.)).rgb;c=mix(c,q*q*mix(.16,.5,smoothstep(790.,825.,s.y)),a*uS.${'zw'[i]});}}`).join('\n  ')}return c;}
+void main(){vec2 s=v*vec2(${W}.,${H}.);vec2 vb=v;if(s.y<206.)vb.y=(206.-(206.-s.y)*(1.+uJ))/${H}.;vec3 A=texture(uA,v).rgb,B=texture(uB,vb).rgb;A*=A;B*=B;if(s.y>660.){A=la(uA,s,A);B=la(uB,s,B);}
   /* пока крышка движется, выше петель остаётся ночь из закрытой картинки */
   vec3 bk=mix(A,B,smoothstep(203.,207.,s.y)*step(260.,s.x)*step(s.x,1412.)+smoothstep(290.,330.,s.y)*(1.-step(260.,s.x)*step(s.x,1412.)));bk=mix(bk,vec3(.0008,.0012,.001),smoothstep(207.,203.,s.y)*smoothstep(0.,14.,min(s.x-268.,1404.-s.x))*step(185.,s.y));
-  vec3 c=mix(bk,B,uT);vec2 e=s-vec2(836.,475.);if(uP>0.&&abs(e.y)<232.&&abs(e.x)<640.)c=cut(s,c);
-  float in_=smoothstep(20.,60.,s.y-215.)*smoothstep(0.,60.,712.-s.y);c*=mix(1.,mix(.10,1.,smoothstep(.12,.92,uP)),in_);
+  vec3 c=mix(bk,B,uT);vec2 e=s-vec2(836.,475.);if(uP>0.&&abs(e.y)<250.&&abs(e.x)<640.){vec3 r=vec3(0);for(int i=0;i<4;i++){vec2 j=i==0?vec2(-.13,-.38):i==1?vec2(.38,-.13):i==2?vec2(.13,.38):vec2(-.38,.13);r+=sqrt(clamp(cut(s+j*uPx,c),0.,1.));}r*=.25;c=r*r;}
+  float in_=smoothstep(20.,60.,s.y-215.)*smoothstep(0.,60.,712.-s.y);c*=mix(1.,mix(.07,1.,smoothstep(0.,.42,uP*1.42-.06-(712.-s.y)/500.*.94)),in_);
   c=mix(A,c,smoothstep(0.,.05,uP));o=vec4(sqrt(c),1.);}`)};
     pr.l=o.prog(`layout(location=0)in vec4 a;uniform float uA;out vec3 w0,w1;flat out float k;${CAM}
 vec3 rt(vec3 p,float a){float y=${DP}-p.y,c=cos(a),s=sin(a);return vec3(p.x,${DP}-y*c+p.z*s,y*s+p.z*c);}
 void main(){k=a.w;w0=a.xyz;w1=a.xyz;vec3 p=rt(a.xyz,uA),q=pr(p);gl_Position=vec4((q.x/${W/2}.-1.)*q.z,(1.-q.y/${H/2})*q.z,(q.z-1.)/2.*2.*q.z-q.z*.5,q.z);}`,`in vec3 w0;flat in float k;out vec4 o;uniform sampler2D tA,tB;uniform float uAn,uP,uH;${CAM}
-void main(){vec3 c;float sy=(1.-gl_FragCoord.y/uH)*${H}.;if(uAn>1.2&&sy>mix(260.,206.,smoothstep(1.42,1.66,uAn)))discard;/* у петель крышка не заходит на борт. Только когда она уже поднялась: лежащую резать нельзя */if(k<.5){vec3 q=pr(w0);c=texture(tA,q.xy/vec2(${W}.,${H}.)).rgb;c*=c;c*=mix(1.,.34,smoothstep(0.,.8,uAn));}
+void main(){vec3 c;float sy=(1.-gl_FragCoord.y/uH)*${H}.;if(uAn>1.2&&sy>mix(260.,206.,smoothstep(1.42,1.66,uAn)))discard;/* у петель крышка не заходит на борт. Только когда она уже поднялась: лежащую резать нельзя */if(k<.5){vec3 q=pr(w0);if(q.y>660.){${LT.map(l=>`if(q.x>${l.c[0]-5}.&&q.x<${l.c[1]+5}.)q.x+=${l.d}.;`).join('')}}c=texture(tA,q.xy/vec2(${W}.,${H}.)).rgb;c*=c;c*=mix(1.,.34,smoothstep(0.,.8,uAn));}
   else{float u=${DP}-w0.y,t=u;if(u>.43)t=${DP}-u;else if(u>.17){float m=mod(u-.17,.13);t=.17-(m<.065?m:.13-m);}t=max(t,.004);float a=${A1.toFixed(5)};vec3 p=vec3(w0.x*mix(1.,.985,smoothstep(.43,.6,u)),${DP}-t*cos(a),t*sin(a));vec2 s=pr(p).xy;s.y=max(s.y,2.);c=texture(tB,s/vec2(${W}.,${H}.)).rgb;c*=c;c*=mix(.25,1.,smoothstep(.75,${A1.toFixed(3)},uAn));c+=c*vec3(.3,1.4,.8)*.8*exp(-u/.12)*sin(3.14*clamp(uP,0.,1.));}
   o=vec4(sqrt(c),1.);}`);
+    /* деталь защёлки: прямоугольник картинки на передней стенке, поворачивается вокруг своей оси к зрителю */
+    pr.k=o.prog(`layout(location=0)in vec2 a;uniform vec4 uQ;uniform float uA,uZ,uO;out vec2 s;${CAM}
+float hh(float y){float b=(y-${CY})/F;return (YF-${UF.toFixed(5)}*SN-b*(Z0+${UF.toFixed(5)}*CS))/(CS-b*SN);}
+void main(){s=mix(uQ.xy,uQ.zw,a);float h=hh(s.y),h0=hh(${LY}.),z=Z0+${UF.toFixed(5)}*CS-h*SN,r=(h0-h)*uZ,c=cos(uA),e=sin(uA);vec3 p=vec3((s.x-${W/2}.)*z/F,${UF.toFixed(5)}-r*e-uO*c,h0-r*c+uO*e),q=pr(p);gl_Position=vec4((q.x/${W/2}.-1.)*q.z,(1.-q.y/${H/2})*q.z,0.,q.z);}`,
+`in vec2 s;out vec4 o;uniform sampler2D tA;uniform vec4 uM,uB;uniform float uA,uV,uD;
+float rr(vec4 b,float r){vec2 c=(b.xy+b.zw)*.5,h=(b.zw-b.xy)*.5-r,d=abs(s-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+void main(){float d=rr(uM,4.);if(uB.z>0.)d=min(d,max(max(rr(uB,9.),-rr(uB+vec4(9.,-20.,-9.,-9.),6.)),772.-s.y));float a=smoothstep(.7,-.7,d)*uV;if(a<=0.)discard;vec3 c=texture(tA,s/vec2(${W}.,${H}.)).rgb;c*=c;c.g=min(c.g,max(c.r,c.b)*1.22);c*=mix(1.,1.7,max(0.,sin(uA)))*uD;o=vec4(sqrt(c),a);}`);
     lid=o.buf(lidMesh(),[4],4);q=o.buf([0,0,1,0,0,1,1,1],[2],2);T={};fr.forEach((i,n)=>T['ab'[n]]=o.tex(i,true));if(item)put()});
   /* рисунок предмета лёг в плоскость поролона, по нему считаются расстояния до края */
-  function put(){T.i=o.tex(item.c,true,true);const g=o.g,D=item.d;T.d=g.createTexture();g.bindTexture(g.TEXTURE_2D,T.d);g.texImage2D(g.TEXTURE_2D,0,g.R16F,D.w,D.h,0,g.RED,g.FLOAT,D.f);for(const k of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)}
+  function put(){T.i=o.tex(item.c,true,true);const g=o.g,D=item.d;T.d=g.createTexture();g.bindTexture(g.TEXTURE_2D,T.d);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,D.w,D.h,0,g.RGBA,g.FLOAT,D.f);for(const k of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)}
   function edt(m,w,h){const I=1e9,f=new Float64Array(m),z=new Float64Array(Math.max(w,h)+1),v=new Int32Array(Math.max(w,h)),L=(n,at)=>{const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=f[at(i)];let k=0;v[0]=0;z[0]=-I;z[1]=I;for(let i=1;i<n;i++){let s;do{const r=v[k];s=((a[i]+i*i)-(a[r]+r*r))/(2*i-2*r)}while(s<=z[k]&&--k>-1);k++;v[k]=i;z[k]=s;z[k+1]=I}k=0;for(let i=0;i<n;i++){while(z[k+1]<i)k++;f[at(i)]=(i-v[k])**2+a[v[k]]}};for(let x=0;x<w;x++)L(h,i=>i*w+x);for(let y=0;y<h;y++)L(w,i=>y*w+i);return f}
-  function prep(i,ang,len,fl){const w=innerWidth*(devicePixelRatio||1)>1700?2560:1600,h=Math.round(w*TZ/TX),k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d',{willReadFrequently:true});
+  function prep(i,ang,len,fl,sh){const w=innerWidth*(devicePixelRatio||1)>1700?2560:1600,h=Math.round(w*TZ/TX),k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d',{willReadFrequently:true});
     /* длинная ось предмета и его длина считаются по самой картинке */
     /* зеркало: все предметы лежат клинком влево */if(fl){const z=document.createElement('canvas');z.width=i.naturalWidth;z.height=i.naturalHeight;const y=z.getContext('2d');y.translate(z.width,0);y.scale(-1,1);y.drawImage(i,0,0);z.naturalWidth=z.width;z.naturalHeight=z.height;i=z}
     const n=160,t=document.createElement('canvas');t.width=t.height=n;const tx=t.getContext('2d',{willReadFrequently:true}),iw=i.naturalWidth,ih=i.naturalHeight,s=n/Math.max(iw,ih);tx.drawImage(i,0,0,iw*s,ih*s);const D=tx.getImageData(0,0,n,n).data,P=[];let mx=0,my=0;for(let y=0;y<n;y++)for(let X=0;X<n;X++)if(D[(y*n+X)*4+3]>128){P.push([X,y]);mx+=X;my+=y}mx/=P.length;my/=P.length;let a=0,b=0,d=0;for(const[X,y]of P){a+=(X-mx)**2;b+=(y-my)**2;d+=(X-mx)*(y-my)}let th=-.5*Math.atan2(2*d,a-b);while(th<-Math.PI/2)th+=Math.PI;while(th>Math.PI/2)th-=Math.PI;th+=ang*Math.PI/180;
     const c0=Math.cos(th),s0=Math.sin(th);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[X,y]of P){const u=X*c0-y*s0,v=X*s0+y*c0;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
     const sc=len*w/TX/((x1-x0)/s);x.save();x.translate(w/2,h/2);x.scale(sc,sc);x.translate(-(x0+x1)/2/s,-(y0+y1)/2/s);x.rotate(th);x.imageSmoothingQuality='high';x.drawImage(i,0,0);x.restore();
-    /* поля расстояний */const W2=640,H2=Math.round(W2*TZ/TX),q=document.createElement('canvas');q.width=W2;q.height=H2;const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(k,0,0,W2,H2);const A=g.getImageData(0,0,W2,H2),N=W2*H2,px=TX/W2,I=1e9,al=new Float32Array(N);{const q=j=>A.data[j*4+3]/255,B=j=>j>=0&&j<N&&q(j)>=.5;for(let j=0;j<N;j++){const b=B(j),e=B(j-1)!==b||B(j+1)!==b||B(j-W2)!==b||B(j+W2)!==b;al[j]=e?q(j):b?1:0}}/* доля точки учитывается только на самом контуре */
+    /* камера смотрит под углом: дальние части выглядят мельче, ближние крупнее. Заранее правим это по строкам, чтобы на экране предмет совпадал со своей картинкой */
+    {const u=document.createElement('canvas');u.width=w;u.height=h;u.getContext('2d').drawImage(k,0,0);x.clearRect(0,0,w,h);for(let y=0;y<h;y++){const f=1+.49*(h/2-y)/w*TX;x.drawImage(u,0,y,w,1,w/2*(1-f),y,w*f,1)}}
+    /* поля расстояний */const W2=1024,H2=Math.round(W2*TZ/TX),q=document.createElement('canvas');q.width=W2;q.height=H2;const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(k,0,0,W2,H2);const A=g.getImageData(0,0,W2,H2),N=W2*H2,px=TX/W2,I=1e9,al=new Float32Array(N);{const q=j=>A.data[j*4+3]/255,B=j=>j>=0&&j<N&&q(j)>=.5;for(let j=0;j<N;j++){const b=B(j),e=B(j-1)!==b||B(j+1)!==b||B(j-W2)!==b||B(j+W2)!==b;al[j]=e?q(j):b?1:0}}/* доля точки учитывается только на самом контуре */
     const dist=m=>{const a=new Float64Array(N),b=new Float64Array(N);for(let j=0;j<N;j++){const v=m[j],e=.5-v;a[j]=v>=.99?0:v<=.01?I:Math.max(0,e)**2;b[j]=v>=.99?I:v<=.01?0:Math.max(0,-e)**2}const p=edt(a,W2,H2),r=edt(b,W2,H2),o=new Float32Array(N);for(let j=0;j<N;j++)o[j]=(Math.sqrt(p[j])-Math.sqrt(r[j]))*px;return o};
     /* края без лесенки: учитываем прозрачность крайних точек и слегка сглаживаем */const soft=(a,n)=>{let b=new Float32Array(N);for(;n--;){for(let y=0;y<H2;y++)for(let X=0,j=y*W2;X<W2;X++,j++)b[j]=(a[X?j-1:j]+2*a[j]+a[X<W2-1?j+1:j])/4;for(let y=0;y<H2;y++)for(let X=0,j=y*W2;X<W2;X++,j++)a[j]=(b[y?j-W2:j]+2*b[j]+b[y<H2-1?j+W2:j])/4}return a};
-    const di=dist(al);soft(di,3);
-    return{c:k,d:{w:W2,h:H2,f:di}}}
+    const di=dist(al);soft(di,4);
+    /* толщина. Части вдоль предмета от острия к рукояти: [конец, половина толщины, ширина скоса, 1 круглая или 0 гранёная, рельеф] в долях длины */
+    const lum=n=>{const a=new Float32Array(N);for(let j=0;j<N;j++){const v=A.data[j*4+3]/255;a[j]=v*(A.data[j*4]*.3+A.data[j*4+1]*.59+A.data[j*4+2]*.11)/255}return soft(a,n)},L1=lum(2),L2=lum(40),Z=new Float32Array(N),M=new Float32Array(N);
+    for(let y=0,j=0;y<H2;y++)for(let X=0;X<W2;X++,j++){if(di[j]>.004)continue;const u=((X+.5)/W2-.5)*TX/len+.5,d=Math.max(0,-di[j])/len;let v=0,w=0,b=0,e=0,q=0;for(const[z,T,B,c,r]of sh){const k=(q?sm(q-.006,q+.006,u):1)*(z>=1?1:1-sm(z-.006,z+.006,u));q=z;if(k<=0)continue;const x=cl(d/B),f=c?Math.sqrt(1-(1-x)*(1-x)):x*(1-.18*x)/.82;v+=k*T*f;w+=k;b+=k*c;e+=k*r*cl(d/.008)}
+      w=w||1;Z[j]=Math.max(.0026,len*(v/w+e/w*(L1[j]-L2[j])));M[j]=b/w}
+    soft(Z,3);const f4=new Float32Array(N*4);let zm=0;
+    /* контур выреза: чуть шире предмета, со скруглёнными углами, без мелких зазубрин. Считается на половинной сетке */
+    const w5=W2/2,h5=H2>>1,n5=w5*h5,p5=TX/w5,gp=.012,rr=.024,D5=m=>{const a=new Float64Array(n5),b=new Float64Array(n5);for(let j=0;j<n5;j++){a[j]=m[j]?0:I;b[j]=m[j]?I:0}const p=edt(a,w5,h5),q=edt(b,w5,h5),o=new Float32Array(n5);for(let j=0;j<n5;j++)o[j]=(Math.sqrt(p[j])-Math.sqrt(q[j])+(m[j]?.5:-.5))*p5;return o};
+    let m5=new Uint8Array(n5);for(let y=0;y<h5;y++)for(let X=0;X<w5;X++)m5[y*w5+X]=di[y*2*W2+X*2]<gp+rr?1:0;let d5=D5(m5);for(let j=0;j<n5;j++)m5[j]=d5[j]<-rr?1:0;
+    {const out=new Uint8Array(n5),st=[0];out[0]=1;while(st.length){const j=st.pop(),X=j%w5;for(const e of[X?j-1:-1,X<w5-1?j+1:-1,j-w5,j+w5])if(e>=0&&e<n5&&!out[e]&&!m5[e]){out[e]=1;st.push(e)}}for(let j=0;j<n5;j++)m5[j]=out[j]?0:1}
+    d5=D5(m5);for(let t=0;t<8;t++){const b=d5.slice();for(let y=1;y<h5-1;y++)for(let X=1;X<w5-1;X++){const j=y*w5+X;d5[j]=(4*b[j]+2*(b[j-1]+b[j+1]+b[j-w5]+b[j+w5])+b[j-w5-1]+b[j-w5+1]+b[j+w5-1]+b[j+w5+1])/16}}
+    for(let y=0,j=0;y<H2;y++){const v=Math.min(h5-1.001,Math.max(0,y/2-.25)),y0=v|0,fy=v-y0;for(let X=0;X<W2;X++,j++){const u=Math.min(w5-1.001,Math.max(0,X/2-.25)),x0=u|0,fx=u-x0,k=y0*w5+x0;f4[j*4+3]=(d5[k]*(1-fx)+d5[k+1]*fx)*(1-fy)+(d5[k+w5]*(1-fx)+d5[k+w5+1]*fx)*fy}}
+    for(let j=0;j<N;j++){zm=Math.max(zm,di[j]<0?Z[j]:0);f4[j*4]=di[j];f4[j*4+1]=Z[j];f4[j*4+2]=M[j]}
+    return{c:k,d:{w:W2,h:H2,f:f4},zm:zm+.001,hw:(y1-y0)/s*sc*TX/w/2}}
   const rdy=Promise.all([img('assets/sceny/kejs-zakryt.webp'),img('assets/sceny/kejs-otkryt.webp')]).then(l=>{fr=l;o.up()});
   o.back=()=>{S.dirty=1};
-  Object.assign(o,{S,rdy,set(s,ang,len,fl){const k=s+ang+len.toFixed(3);if(src===k)return Promise.resolve();src=k;return img(s).then(i=>{if(src!==k)return;item=prep(i,ang,len,fl);const g=o.g;if(o.ok){if(T.i){g.deleteTexture(T.i);g.deleteTexture(T.d)}put()}})},
-    /* p: 0 закрыт, 1 открыт. t: готовая картинка поверх крышки. gl: место блика */
-    draw(p,t,gl){if(!o.ok||!T.b||!T.i)return;const g=o.g,[w,h]=o.fit(2);o.aa(w,h);g.bindFramebuffer(g.FRAMEBUFFER,o.F.a);g.viewport(0,0,w,h);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.depthMask(true);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  Object.assign(o,{S,rdy,set(s,ang,len,fl,sh){const k=s+ang+len.toFixed(3);if(src===k)return Promise.resolve();src=k;return img(s).then(i=>{if(src!==k)return;item=prep(i,ang,len,fl,sh);const g=o.g;if(o.ok){if(T.i){g.deleteTexture(T.i);g.deleteTexture(T.d)}put()}})},
+    /* p: 0 закрыт, 1 открыт. t: готовая картинка поверх крышки. ax, ay: наклон предмета.
+       lk: по защёлке [угол рычага, наклон петли, высота петли, видимость], j: отдача открытой крышки */
+    draw(p,t,ax=0,ay=0,lk=null,j=0){if(!o.ok||!T.b||!T.i)return;const g=o.g,[w,h]=o.fit(o.lo?1.2:2);o.aa(w,h);g.bindFramebuffer(g.FRAMEBUFFER,o.F.a);g.viewport(0,0,w,h);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.depthMask(true);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       const tx=(P,l)=>l.forEach(([n,x],i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(P.u[n],i)});
-      let P=pr.b;g.useProgram(P.p);tx(P,[['uA',T.a],['uB',T.b],['uI',T.i],['uD',T.d]]);g.uniform1f(P.u.uP,p);g.uniform1f(P.u.uT,t);g.uniform1f(P.u.uG,gl);g.bindVertexArray(q.v);g.drawArrays(g.TRIANGLE_STRIP,0,4);
+      let P=pr.b;g.useProgram(P.p);tx(P,[['uA',T.a],['uB',T.b],['uI',T.i],['uD',T.d]]);g.uniform1f(P.u.uP,p);g.uniform1f(P.u.uT,t);g.uniform1f(P.u.uJ,j);{const e=k=>lk?lk[k][3]:0,f=k=>lk?lk[k][3]*sm(.01,.06,lk[k][0]):0;g.uniform4f(P.u.uS,e(0)*(lk&&(lk[0][1]||lk[0][2]!==1)?1:0),e(1)*(lk&&(lk[1][1]||lk[1][2]!==1)?1:0),f(0),f(1))}g.uniform2f(P.u.uPx,W/w,H/h);
+      {/* поза: лежит плашмя, дальний край чуть приподнят поролоном. ax, ay: лёгкий наклон за курсором */const A0=.10,A=A0+ax,B=ay,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),K=.965/(SN*Math.cos(A0)+CS*Math.sin(A0)),dh=item.zm*1.15+.010;
+      g.uniformMatrix3fv(P.u.uR,false,[cb,sb*sa,-sb*ca,0,ca,sa,sb,-cb*sa,cb*ca]);g.uniform3f(P.u.uC,0,ZC+.010,FO-dh+item.zm+.004+Math.abs(sb)*.13+Math.abs(ax)*.06);g.uniform1f(P.u.uF,K*Math.cos(A0));g.uniform1f(P.u.uH,dh);g.uniform1f(P.u.uK,K);g.uniform1f(P.u.uM,item.zm);g.uniform1f(P.u.uL,Math.max(0,Math.log2(item.c.width/TX/(F/2.02*w/W))-.35))}
+      g.bindVertexArray(q.v);g.drawArrays(g.TRIANGLE_STRIP,0,4);
       if(t<1){g.enable(g.DEPTH_TEST);P=pr.l;g.useProgram(P.p);tx(P,[['tA',T.a],['tB',T.b]]);g.uniform1f(P.u.uA,p*A1);g.uniform1f(P.u.uAn,p*A1);g.uniform1f(P.u.uH,h);g.uniform1f(P.u.uP,p);g.bindVertexArray(lid.v);g.drawArrays(g.TRIANGLES,0,lid.n)}
+      if(lk&&(lk[0][3]>0||lk[1][3]>0)){P=pr.k;g.useProgram(P.p);tx(P,[['tA',T.a]]);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.bindVertexArray(q.v);const u=P.u;
+        LT.forEach((l,i)=>{const[a,b,z,v]=lk[i];if(v<=0)return;const part=(Q,M,B,A,Z,n)=>{g.uniform4f(u.uQ,...Q);g.uniform4f(u.uM,...M);g.uniform4f(u.uB,...B);g.uniform1f(u.uA,A);g.uniform1f(u.uZ,Z);g.uniform1f(u.uV,v);const m=Math.abs(A)>.02?n:0;for(let k=m;k>=0;k--){g.uniform1f(u.uO,k?-.0007*k:0);g.uniform1f(u.uD,k?.30:1);g.drawArrays(g.TRIANGLE_STRIP,0,4)}};
+          part([l.c[0]-2,666,l.c[1]+2,738],[l.c[0],669,l.c[1],736],[0,0,0,0],b,z,7);
+          part([l.b[0]-2,722,l.b[1]+2,834],[l.p[0],726,l.p[1],791],[l.b[0],760,l.b[1],831],a,1,7)});g.disable(g.BLEND)}
       o.out(w,h)}});
   return o}
 /* ---------- Подписки: карта ----------
