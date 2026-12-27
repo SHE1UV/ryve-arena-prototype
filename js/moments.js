@@ -23,7 +23,7 @@ function pmShow(g){const r=pRate(me(),g),h=pHist(me(),g).slice(0,PM),w=h.filter(
 /* ---------- клипы ---------- */
 const CT={pubg:[['Минус отряд',4],['Один против троих',3],['Последняя зона',3],['Выстрел через долину',1],['Отбил штурм дома',3]],cs2:[['Эйс за раунд',5],['Клатч один против троих',3],['Четверо подряд',4],['Тройка с AWP',3],['Дефьюз на последней секунде',1]],dota:[['Рампага',5],['Четверо в драке',4],['Кража Рошана',1],['Удержал трон',3],['Тройное убийство',3]],duel:[['Раунд за восемь секунд',1],['Перестрелял на развороте',1],['Выстрел с разворота',1],['Угадал угол',1]]};
 const CW={pubg:['M416','AWM','Groza','Граната','Kar98k'],cs2:['AK-47','AWP','Deagle','M4A1-S'],dota:['Ульт','Удар','Dagon','Комбо']};
-const CI={pubg:['cups/squad.webp','hero/pubg.webp','cups/studio.webp','cups/duo.webp','cups/arctic.webp','cups/winter.webp'],cs2:['cups/cs-map.webp','hero/cs2.webp','cups/cs-squad.webp'],dota:['cups/dota-dark.webp','hero/dota.webp','cups/dota-heroes.webp','cups/dota-jug.webp']};
+const CI={pubg:['cups/squad.webp','hero/pubg.webp','cups/studio.webp','cups/duo.webp','cups/arctic.webp','cups/winter.webp'],cs2:['cups/cs-map.webp','cups/cs-pyat.webp','cups/cs-gaz.webp','cups/cs-dvoe.webp','cups/cs-zavod.webp'],dota:['cups/dota-drow.webp','cups/dota-axe.webp','cups/dota-heroes.webp','cups/dota-jug.webp','cups/dota-legion.webp']};
 const cid=(...a)=>a.map(x=>encodeURIComponent(x)).join('~');
 function clMk(id,n,g,o={}){const r=s=>lgR(id+s),H=s=>lgH(id+s),[t,k]=o.t||CT[g][H('t')%CT[g].length],vs=o.vs||LDN.filter(x=>x!==n),p=CI[g],a=o.a??H('i'),ev=[];let s=1.6;
  for(let i=0;i<k;i++){ev.push([s,vs[(H('v')+i*7)%vs.length],CW[g][(H('w')+(i>1?1:0))%CW[g].length]]);s+=1.15+r('d'+i)*1.1}

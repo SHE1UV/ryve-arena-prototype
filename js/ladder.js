@@ -3,7 +3,7 @@
 'use strict';
 const LD=[
  {id:'cs2',g:'cs2',n:'Ладдер CS2',sub:'Дуэли на картах aim',img:'cups/cs-map.webp',map:'Карту выбираете по очереди',len:'До 13 раундов',prize:'10 000 ₽',pr:['5 000 ₽','2 000 ₽','1 000 ₽','400 ₽']},
- {id:'dota',g:'dota',n:'Ладдер Dota 2',sub:'Мид на мид',img:'cups/dota-dark.webp',map:'Solo Mid',len:'До 2 побед',prize:'8 000 ₽',pr:['4 000 ₽','1 500 ₽','1 000 ₽','300 ₽']},
+ {id:'dota',g:'dota',n:'Ладдер Dota 2',sub:'Мид на мид',img:'cups/dota-legion.webp',map:'Solo Mid',len:'До 2 побед',prize:'8 000 ₽',pr:['4 000 ₽','1 500 ₽','1 000 ₽','300 ₽']},
  {id:'pubg',g:'pubg',n:'Ладдер PUBG',sub:'Командный бой, один на один',img:'cups/studio.webp',map:'Warehouse',len:'До 20 устранений',prize:'6 000 UC',pr:['3 000 UC','1 200 UC','800 UC','200 UC']}];
 const LDN=['Zed','Rune','Kite','Ghosty','Mara','Drax','Lex','Sable','Nova','Orbit','Pike','Tenzo','Yuna','Hexa','Moss','Vik','Bran','Cinder','Lumen','Fox','Ivo','Kira','Dune','Tomo','Echo','Noa','Rio','Flick','Oris','Quill'];
 const LDZ=8,LDR=5; /* призовых мест, на сколько мест вверх можно вызвать */
