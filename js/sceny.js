@@ -43,20 +43,20 @@ const pp={init(r){el(r,'<img class="sf" src="'+P+'pp.webp" alt="">');this.fl=el(
  tick(dt){const[W,H]=this.v.fit(),g=this.v.g;if(!calm.matches){this.f=(this.f||0)*.88;if(Math.random()<.035)this.f=rn(.5,1);this.fl.style.opacity=.12+this.f*.8;const n=this.f>.45?3:Math.random()<.3?1:0;for(let i=0;i<n;i++){const l=Math.random()<.5;this.d.add({x:.5+rn(-.01,.01),y:rn(.3,.6),vx:(l?-1:1)*rn(.04,.2),vy:rn(-.25,.02),g:.45,l:rn(.5,1.2),r:rn(1,2.6),c:l?'#FFC06A':'#9ADFFF'})}}for(const p of this.d.P)if(p.star&&p.t>0){const r=p.r*W/1440;g.save();g.translate(p.x*W,p.y*H);g.strokeStyle=p.c;g.globalAlpha=.35;g.lineWidth=r*.8;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(-p.vx*W*.05,-p.vy*H*.05);g.stroke();g.globalAlpha=1;g.rotate(p.t*9);g.fillStyle=p.c;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.45:r;g[i?'lineTo':'moveTo'](Math.sin(a)*q,-Math.cos(a)*q)}g.closePath();g.fill();g.restore()}this.d.draw(g,W,H,dt)}};
 
 /* ---------- Metro: оружейный кейс ---------- */
-/* o[4]: [наклон предмета, длина в ширинах кейса]. Смена товара: крышка закрывается, внутри уже другая выемка, крышка открывается */
+/* o[4]: [наклон предмета, длина в ширинах кейса]. Смена товара: крышка закрывается, внутри уже другой предмет, крышка открывается */
 /* на узком экране ящик отъезжает, чтобы был виден почти целиком */
 const Mz=f=>f<.9?cl(f/.8,.64,1):1;
-const metro={init(r){this.r=r;this.v=el(r,'<canvas class="sf"></canvas>');this.K=Sc3.kejs(this.v);this.im=el(r,'<img class="sf bg on" src="'+P+'kejs-zakryt.webp" alt="" style="z-index:-1">');this.v.setAttribute('role','img');this.p=this.q=0;this.g=9;this.lit=0;this.it=null},
+const metro={init(r){this.r=r;this.v=el(r,'<canvas class="sf"></canvas>');this.K=Sc3.kejs(this.v);this.im=el(r,'<img class="sf bg on" src="'+P+'kejs-zakryt.webp" alt="" style="z-index:-1">');this.v.setAttribute('role','img');this.p=this.q=0;this.g=9;this.it=null},
  /* снимок открытого кейса проступает, пока крышка доходит последние градусы: детали не появляются потом */
  Q:p=>cl((p-.93)/.07),
- go(o){this.v.setAttribute('aria-label',o[0]);this.r.style.setProperty('--mz',Mz(fr()));const nx=this.nx=[o[2],...o[4]];if(calm.matches){this.K.rdy.then(()=>this.K.set(...nx)).then(()=>{this.p=1;this.q=1;this.lit=1;this.dr=1});return}
+ go(o){this.v.setAttribute('aria-label',o[0]);this.r.style.setProperty('--mz',Mz(fr()));const nx=this.nx=[o[2],...o[4]];if(calm.matches){this.K.rdy.then(()=>this.K.set(...nx)).then(()=>{this.p=1;this.q=1;this.dr=1});return}
   if(this.p>.02){if(this.m!=='in'){this.m='in';this.v0=this.p;this.t=0}}else{this.m='wait';this.t=0;this.ld()}},
  ld(){const n=this.nx;this.K.rdy.then(()=>this.K.set(...n)).then(()=>{if(this.nx===n&&this.m==='wait')later(()=>{if(this.m!=='wait')return;fx('latch');this.m='out';this.t=0},this.sn?120:320)}).catch(()=>0)},
  tick(dt){const K=this.K,c=this.v;if(!K.ok)return;let d=c.width!==this.cw||this.dr;this.cw=c.width;
-  if(this.m==='in'){this.t+=dt/.55;const u=cl(this.t);this.p=this.v0*(1-u*u*(1.6-.6*u));this.q=this.Q(this.p);this.lit=Math.max(0,this.lit-dt*5);d=1;if(u>=1){this.p=0;fx('latch');shake(3);this.m='wait';this.ld()}}
-  else if(this.m==='out'){this.t+=dt/1.05;const u=cl(this.t),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;this.p=e+.035*Math.sin(Math.PI*cl((u-.72)/.28))*(u>.72?1:0);this.p=Math.min(this.p,1);this.q=this.Q(this.p);this.lit=cl((u-.45)*2.4);d=1;if(u>=1){this.m='on';this.sn=1;this.p=1;this.g=-.75;this.hd=0;fx('shine')}}
+  if(this.m==='in'){this.t+=dt/.55;const u=cl(this.t);this.p=this.v0*(1-u*u*(1.6-.6*u));this.q=this.Q(this.p);d=1;if(u>=1){this.p=0;fx('latch');shake(3);this.m='wait';this.ld()}}
+  else if(this.m==='out'){this.t+=dt/1.05;const u=cl(this.t),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;this.p=e+.035*Math.sin(Math.PI*cl((u-.72)/.28))*(u>.72?1:0);this.p=Math.min(this.p,1);this.q=this.Q(this.p);d=1;if(u>=1){this.m='on';this.sn=1;this.p=1;this.g=-.75;this.hd=0;fx('shine')}}
   else if(this.m==='on'){if(this.g<1.2){this.g+=dt*1.25;d=1}else if((this.hd+=dt)>5.5){this.g=-.75;this.hd=0}}
-  if(d||!this.dn){K.draw(cl(this.p),this.q,this.g,this.lit);this.dn=1;this.dr=0}}};
+  if(d||!this.dn){K.draw(cl(this.p),this.q,this.g);this.dn=1;this.dr=0}}};
 
 /* ---------- Подписки: дорога на 12 месяцев ---------- */
 const prime={init(r){r.classList.add('pr');this.bg=['prime','prime-plus'].map(n=>el(r,'<img class="sf bg" src="'+P+''+n+'.webp" alt="">'));this.v=cv(r);this.gw=el(r,'<i class="svpg"></i>');this.c=el(r,'<canvas class="o svp3" role="img"></canvas>');this.K=Sc3.karta(this.c);this.n=el(r,'<span class="note" style="left:auto;font-size:15px;font-weight:650;color:#fff"></span>');this.k=0;this.T=0;this.a=1;this.mx=this.my=this.tx=this.ty=0;
@@ -109,9 +109,9 @@ const sets={init(r){this.bg=['sbros-pole','sbros-zakryt','sbros-otkryt'].map(n=>
 /* ---------- Bentley: ангар, темнота и свет ---------- */
 /* диски в картинке 760px: переднее x,y,rx,ry, заднее x,y,rx,ry (по ним строится отражение) */
 const WH={"01":[356,228,43.5,58,682,211,31,49,347,226],"02":[381,228,42,58,683,211,31,49,373,228],"10":[366,228,42,58,685,211,32,49,359,228],"13":[381,228,42,58,683,211,31,49,373,228],"03":[314.5,181.5,40.5,54,678,168,28.5,43.5,312,181],"06":[326.5,181.5,39.5,54,678.5,168,28.5,43.5,324,181],"09":[313,181.5,42,54,678,168,28.5,43.5,313,181],"12":[326.5,181.5,39.5,54,678.5,168,28.5,43.5,324,181],"04":[355.5,182.5,42.5,57,687,171,30,46,351,182],"05":[347.5,182.5,41.5,57,684.5,171,29.5,45.5,343,183],"08":[328.5,184.5,40,55,677.5,171,30,46,329,186],"11":[330,184.5,42,55.5,674.5,170.5,30,46,328,186],"07":[368,183,42,56.5,687,169,29,45,362,183],"14":[368,183,42,56.5,687,169,28.5,45,363,183]};
-const cars={WH,init(r){this.bg=['avto-noch','avto-svet'].map(n=>el(r,'<img class="sf bg" src="'+P+n+'.webp" alt="">'));this.tn=el(r,'<i class="sf svt"></i>');this.v0=cv(r);this.w=el(r,'<div class="svc"><div class="svz"><canvas class="svm"></canvas><img class="svk" alt=""><i class="svs"></i></div></div>');this.v=cv(r);this.s=smoke();this.d=dots();this.L=0;this.x=0},
- /* отражение и тень считаются один раз на машину. Борт переворачивается по линии колёс, передок по линии к дальнему колесу,
-    поэтому отражение нигде не отрывается от кузова. Копии, растянутые от линии касания, дают размытие: чем дальше от колёс, тем мягче */
+const cars={WH,init(r){this.bg=['avto-svet'].map(n=>el(r,'<img class="sf bg" src="'+P+n+'.webp" alt="">'));this.tn=el(r,'<i class="sf svt"></i>');this.v0=cv(r);this.w=el(r,'<div class="svc"><div class="svz"><canvas class="svm"></canvas><img class="svk" alt=""><i class="svs"></i></div></div>');this.v=cv(r);this.s=smoke();this.d=dots();this.L=0;this.x=0},
+ /* отражение и тень считаются один раз на машину. Пол мокрый, но шершавый: кузов отражается мягким пятном света без чётких контуров,
+    у колёс плотнее, дальше тает. Борт и передок переворачиваются каждый по своей линии касания, поэтому пятно не отрывается от машины */
  bake(){const w=this.w,q=this.q,im=w.querySelector('.svk'),c=w.querySelector('.svm');if(!q||!im.complete||!im.naturalWidth||this.bk===im.src)return;this.bk=im.src;
   const iw=im.naturalWidth,ih=im.naturalHeight,s=iw/760,g=c.getContext('2d'),h=Math.round(ih*1.7);c.width=iw;c.height=h;
   /* где колёса касаются пола: самые низкие точки картинки под каждым колесом */
@@ -119,24 +119,31 @@ const cars={WH,init(r){this.bg=['avto-noch','avto-svet'].map(n=>el(r,'<img class
   try{const t=document.createElement('canvas');t.width=iw;t.height=ih;const a=t.getContext('2d',{willReadFrequently:true});a.drawImage(im,0,0);const d=a.getImageData(0,0,iw,ih).data;low=(a,b)=>{let Y=0,X=0,c=0;for(let x=Math.max(0,a|0);x<Math.min(iw,b);x++)for(let y=ih-1;y>=Y;y--)if(d[(y*iw+x)*4+3]>150){if(y>Y){Y=y;X=x;c=1}else{X+=x;c++}break}return[c?X/c:0,Y+1]};
    y1=low(x1-q[2]*.5*s,x1+q[2]*.5*s)[1];y2=low(x2-q[6]*.5*s,x2+q[6]*.5*s)[1]}catch(e){}
   const m=(y2-y1)/(x2-x1),kx=x1-q[2]*1.3*s,ky=y1+m*(kx-x1);if(low){const f=low(iw*.03,kx-iw*.05);if(f[1]){px=f[0];py=Math.min(f[1],ky)}}
-  const m2=(ky-py)/Math.max(1,kx-px),N=14;
-  for(let i=0;i<N;i++){const e=(i/(N-1)-.5)*2,z=1+e*.13,o=e*iw*.004;g.globalAlpha=1/(i+1);for(const[mm,a,b]of[[m,kx,iw],[m2,0,kx]]){const L=ky-mm*kx;g.save();g.beginPath();g.rect(a,0,b-a,h);g.clip();g.setTransform(1,mm*(1+z),0,-z,o,L*(1+z));g.drawImage(im,0,0);g.restore()}}
-  /* мокрый бетон гасит цвет и свет, дальше от колёс отражение сходит на нет */
-  g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.fillStyle='rgba(4,6,10,.2)';g.fillRect(0,0,iw,h);g.globalCompositeOperation='destination-in';g.setTransform(1,m,0,1,0,y1-m*x1);{const f=g.createLinearGradient(0,-ih*.1,0,ih*.5);f.addColorStop(0,'rgba(0,0,0,.85)');f.addColorStop(.2,'rgba(0,0,0,.7)');f.addColorStop(.55,'rgba(0,0,0,.26)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(-iw,-h*2,iw*3,h*4)}
+  const m2=(ky-py)/Math.max(1,kx-px),N=30,u=.25,t=document.createElement('canvas'),T=t.getContext('2d');t.width=Math.round(iw*u);t.height=Math.round(h*u);
+  /* много сдвинутых копий в маленьком холсте дают ровное размытие в любом браузере */
+  for(let i=0;i<N;i++){const a=i*2.4,d=Math.sqrt((i+.5)/N),o=Math.cos(a)*d*iw*.026,z=1+Math.sin(a)*d*.3;T.globalAlpha=1/(i+1);for(const[mm,p,q]of[[m,kx,iw*1.1],[m2,-iw*.1,kx]]){const L=ky-mm*kx;T.save();T.setTransform(u,0,0,u,0,0);T.beginPath();T.rect(p+o,0,q-p,h);T.clip();T.setTransform(u,mm*(1+z)*u,0,-z*u,o*u,(L*(1+z)-mm*o)*u);T.drawImage(im,0,0);T.restore()}}
+  g.globalAlpha=1;g.imageSmoothingQuality='high';g.drawImage(t,0,0,iw,h);
+  /* мокрый бетон гасит цвет, рябь рвёт пятно на горизонтальные мазки, дальше от колёс отражение сходит на нет */
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(6,8,13,.16)';g.fillRect(0,0,iw,h);
+  g.globalCompositeOperation='destination-out';{let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const x=R()*iw,y=y2-iw*.02+R()*ih*.62,rx=iw*(.05+R()*.13),f=g.createRadialGradient(0,0,0,0,0,rx);f.addColorStop(0,`rgba(0,0,0,${.10+R()*.22})`);f.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(x,y);g.scale(1,.07+R()*.05);g.fillStyle=f;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}}
+  g.globalCompositeOperation='destination-in';g.setTransform(1,m,0,1,0,y1-m*x1);{const f=g.createLinearGradient(0,-ih*.1,0,ih*.46);f.addColorStop(0,'rgba(0,0,0,1)');f.addColorStop(.25,'rgba(0,0,0,.84)');f.addColorStop(.6,'rgba(0,0,0,.36)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(-iw,-h*2,iw*3,h*4)}
   /* тень под днищем и плотные пятна под каждым колесом */
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';const sp=(x,y,rx,ry,a)=>{g.save();g.translate(x,y);g.scale(1,ry/rx);const f=g.createRadialGradient(0,0,0,0,0,rx);f.addColorStop(0,`rgba(0,0,0,${a})`);f.addColorStop(.5,`rgba(0,0,0,${a*.62})`);f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()};
   for(let i=0;i<=16;i++){const t=i/16;sp(x1+(x2-x1)*t,y1+(y2-y1)*t-iw*.012,iw*.11,iw*.034,.3)}for(let i=0;i<=6;i++){const t=i/6;sp(px+(x1-px)*t,py+(y1-py)*t-iw*.01,iw*.09,iw*.03,.3)}
   sp(x1,y1-iw*.002,q[2]*1.25*s,iw*.013,.95);sp(x2,y2-iw*.002,q[6]*1.3*s,iw*.011,.95);sp(px,py-iw*.001,iw*.05,iw*.009,.85)},
- /* свет ангара: лампы вспыхивают не сразу, вместе с ними из темноты проступает кузов */
- lamps(on){const b=this.bg[1],k=this.w.querySelector('.svz');off(b);off(k);b.classList.toggle('on',on);k.style.filter=on?'none':'brightness(0)';k.style.opacity=on?1:0;this.tn.style.opacity=on?.34:.05;
-  if(!on){fx('dark');an(b,[{opacity:1},{opacity:.2,offset:.4},{opacity:.45,offset:.55},{opacity:0}],{duration:300});an(k,[{filter:'brightness(1)',opacity:1},{filter:'brightness(.25)',opacity:1,offset:.4},{filter:'brightness(.45)',opacity:1,offset:.55},{filter:'brightness(0)',opacity:0}],{duration:300});return}
-  fx('lamps');const T=[[0,0],[.06,.7],[.12,.05],[.30,.05],[.36,.85],[.44,.25],[.56,.3],[.62,1],[1,1]];an(b,T.map(([t,v])=>({opacity:v,offset:t})),{duration:1150});an(k,T.map(([t,v])=>({filter:`brightness(${v})`,opacity:v<.1?0:1,offset:t})),{duration:1150});
-  later(()=>{const z=this.w.querySelector('.svs');off(z);an(z,[{backgroundPosition:'130% 0'},{backgroundPosition:'-60% 0'}],{duration:1500,easing:'cubic-bezier(.3,.1,.4,1)'})},620)},
- go(o){const w=this.w,k=w.querySelector('.svk');{const f=this.pre=new Image();f.src=o[2];f.decode&&f.decode().catch(()=>0)}/* новая машина загружается заранее, пока горит прежняя */this.wd=Math.min(58,fr()*94);w.style.width=this.wd+'%';this.bg[0].classList.add('on');this.x=0;
+ /* свет один на всю сцену: гаснут лампы, за ними темнеют и ангар, и кузов. В полной черноте машина меняется,
+    потом загораются лампы, и их свет плавно открывает новую. Сама машина не мигает и не исчезает */
+ lamps(on){const b=this.bg[0],k=this.w.querySelector('.svz'),D=on?1250:420,F=[b,k,this.v0.c,this.v.c],e='cubic-bezier(.4,0,.3,1)';F.forEach(off);b.classList.add('on');
+  const to=on?['none','none','1','1']:['brightness(0)','brightness(0)','0','0'];b.style.filter=to[0];k.style.filter=to[1];k.style.opacity=1;this.v0.c.style.opacity=to[2];this.v.c.style.opacity=to[3];this.tn.style.opacity=on?.34:0;
+  if(!on){fx('dark');an(b,[{filter:'brightness(1) contrast(1)'},{filter:'brightness(.45) contrast(1.7)',offset:.45},{filter:'brightness(0) contrast(1.7)'}],{duration:D,easing:e});an(k,[{filter:'brightness(1)'},{filter:'brightness(.2)',offset:.5},{filter:'brightness(0)',offset:.85},{filter:'brightness(0)'}],{duration:D,easing:e});for(const c of[this.v0.c,this.v.c])an(c,[{opacity:1},{opacity:0,offset:.7},{opacity:0}],{duration:D});return}
+  fx('lamps');an(b,[{filter:'brightness(0) contrast(2)'},{filter:'brightness(.5) contrast(2)',offset:.16},{filter:'brightness(.55) contrast(1.8)',offset:.34},{filter:'brightness(1) contrast(1)'}],{duration:D,easing:'ease-out'});
+  an(k,[{filter:'brightness(0)'},{filter:'brightness(0)',offset:.16},{filter:'brightness(.14)',offset:.36},{filter:'brightness(1)'}],{duration:D,easing:'ease-out'});for(const c of[this.v0.c,this.v.c])an(c,[{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:D});
+  later(()=>{const z=this.w.querySelector('.svs');off(z);an(z,[{backgroundPosition:'130% 0'},{backgroundPosition:'-60% 0'}],{duration:1500,easing:'cubic-bezier(.3,.1,.4,1)'})},760)},
+ go(o){const w=this.w,k=w.querySelector('.svk');{const f=this.pre=new Image();f.src=o[2];f.decode&&f.decode().catch(()=>0)}/* новая машина загружается заранее, пока горит прежняя */this.wd=Math.min(58,fr()*94);w.style.width=this.wd+'%';this.x=0;
   const place=()=>{k.src=o[2];k.alt=o[0];this.tn.style.background=o[6];this.c=o[6];const z=w.querySelector('.svs'),u=`url("${new URL(o[2],document.baseURI)}")`;z.style.webkitMaskImage=z.style.maskImage=u;this.q=WH[/(\d\d)_/.exec(o[2])[1]];this.hl=/suv/.test(o[2])?[[-.21,.24,1],[-.435,.235,.6]]:[[-.2,.2,1],[-.42,.19,.6]]};this.gy=innerWidth<=700?.8:.86;w.style.height=this.gy*100+'%';
   if(calm.matches){place();this.L=1;this.lamps(true);this.m='on';return}
-  const lit=()=>{off(w.querySelector('.svz'));/* прежняя машина уже погасла и убрана */place();const d=k.decode?k.decode().catch(()=>0):Promise.resolve();d.then(()=>{if(k.src!==new URL(o[2],document.baseURI).href)return;w.style.opacity=1;later(()=>{this.lamps(true);this.m='on';this.t=0},260)})};
-  this.L=0;if(this.m==='on'){this.m='off';this.lamps(false);later(lit,430)}else{if(this.m!=='off'){w.style.opacity=0;{const z=w.querySelector('.svz');z.style.filter='brightness(0)';z.style.opacity=0}this.bg[1].classList.remove('on')}this.m='off';later(lit,380)}},
+  const lit=()=>{off(w.querySelector('.svz'));/* прежняя машина уже погасла и убрана */place();const d=k.decode?k.decode().catch(()=>0):Promise.resolve();d.then(()=>{if(k.src!==new URL(o[2],document.baseURI).href)return;w.style.opacity=1;later(()=>{this.lamps(true);this.m='on';this.t=0},160)})};
+  this.L=0;if(this.m==='on'){this.m='off';this.lamps(false);later(lit,460)}else{if(this.m!=='off'){w.style.opacity=0;w.querySelector('.svz').style.filter=this.bg[0].style.filter='brightness(0)'}this.m='off';later(lit,380)}},
  tick(dt){const w=this.w;if(this.m==='on'){this.t+=dt;/* фары включаются после ламп */this.L=this.t<1.15?0:this.t<1.22?.8:this.t<1.32?.15:Math.min(1,.15+(this.t-1.32)*5)}else this.L=Math.max(0,this.L-dt*8);
   this.bake();
   const[W,Hh]=this.v.fit();this.v0.fit();const g=this.v.g,b=this.v0.g,wd=this.wd/100*W,cx=(.5+this.x)*W,q=this.L*(calm.matches?1:.94+.06*Math.sin(performance.now()/90));
@@ -171,7 +178,7 @@ const MAP={
  sets:{s:sets,ac:i=>i.id==='emb'||i.id==='myth'?'#FF6B78':'#FFB43C',o:(i,c)=>[i.n,'',H(i.img),{ice:36,emb:27}[i.id]||29,[1,3,5][c.v]||1,0,{ice:'#FFB43C',first:'#CFE2FF',mat:'#FFC98A',emb:'#FF4A63',myth:'#FF5A6E'}[i.id]||'#FFC46A']},
  miravix:{s:skins,ac:i=>SK[/mira-(\w+)/.exec(i.img)[1]][1],o:i=>[i.n,'',H(i.img),86]},
  bentley:{s:cars,ac:i=>CC[num(i.id)%CC.length],o:i=>[i.full||i.n,'',H(i.img),0,0,0,CC[num(i.id)%CC.length]]},
- metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',H(i.img),0,[0,L,i.id==='kar']]}},
+ metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',P+'metro-'+i.id+'.webp',0,[0,L,i.id==='kar']]}},
  prime:{s:prime,o:i=>[i.full||i.n,'',H(i.img),42,parseInt(/(\d+)m$/.exec(i.id)[1]),0,/plus/.test(i.id)?'#F2B457':'#62DCEB']},
  home:{s:home,ac:'#FFB45C',o:i=>[i.n,'','',0,num(i.id)>=1000],i:i=>{const v=num(i.id);return v>=500?3:v>=100?2:v>=40?1:0}}};
 let cur=null,key='',last=0;
