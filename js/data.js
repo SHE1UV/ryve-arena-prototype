@@ -162,7 +162,7 @@ const CARS=[['Bentayga Azure','Magnetic',14990,'01_black_suv'],['Bentayga','Whit
 const PR=(k,a)=>[['1m','1 месяц'],['3m','3 месяца'],['6m','6 месяцев'],['12m','12 месяцев']].map((m,i)=>it(k+m[0],m[1],a[i],k+'-'+m[0],{full:(k==='prime'?'Prime, ':'Prime Plus, ')+m[1]}));
 const SHOP={
  pubg:{n:'PUBG Mobile',idl:'PUBG ID',cats:[
-  {id:'uc-id',n:'UC по ID',way:'По ID',ic:'nav-uc',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
+  {id:'uc-id',n:'UC по ID',way:'По ID',ic:'nav-uc.webp?v=75',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
   {id:'uc-code',n:'UC кодом',way:'Кодом',ic:'uc-pack-v1-03',stage:'uc',cond:'code',noid:1,build:1,items:UCCODE.map(([v,p])=>it('c'+v,nf(v)+' UC',p,uc(v),{v,sub:'Код'}))},
   {id:'pp',n:'ПП',al:'популярность',ic:'pp-10k',cond:'gift',extra:'pp',modes:[['Номиналы',PP.map(([v,p])=>it('p'+v,nf(v*1000)+' ПП',p,v===125?'pp-heli':v===1000?'pp-1m':'pp-'+v+'k',{v,full:nf(v*1000)+' популярности'})),[['Основные',i=>i.v<=60],['До 100 000',i=>i.v<100],['100 000+',i=>i.v>=100],['Все',()=>1]]],
     ['Подарки',[it('moto','Мотоцикл',303.3,'pp-moto',{sub:'20 000 ПП'}),it('plane','Обычный самолёт',520.2,'pp-plane',{sub:'25 000 ПП'}),it('air','Дирижабль',518.3,'pp-airship',{sub:'50 000 ПП'})]]]},
