@@ -55,26 +55,27 @@ const metro={init(r){this.r=r;this.v=el(r,'<canvas class="sf"></canvas>');this.K
  reset(){this.p=0;this.m='wait';this.L=null;this.ax=this.ay=0;this.dn=0;if(this.K.ok&&this.cw)this.K.draw(0,0,0,this.un(0),this.f)},
  go(o){this.v.setAttribute('aria-label',o[0]);this.r.style.setProperty('--mz',Mz(fr()));const nx=this.nx=[o[2],...o[4]];if(calm.matches){this.K.rdy.then(()=>this.K.set(...nx)).then(()=>{this.p=1;this.m='on';this.dr=1});return}
   if(this.m==='un'){this.m='re';this.t=Math.min(this.t,.58)}else if(this.m==='re'){}else if(this.p>0){if(this.m!=='in'){this.L=this.lk();this.m='in';this.v0=this.p;this.t=0}}else{this.m='wait';this.t=0;this.ld()}},
- ld(){const n=this.nx;this.K.rdy.then(()=>this.K.set(...n)).then(()=>{if(this.nx===n&&this.m==='wait')later(()=>{if(this.m!=='wait')return;fx('unlock');this.m='un';this.t=0},this.sn?60:380)}).catch(()=>0)},
+ ld(){const n=this.nx;if(this.sl>12)this.K.lo=1;this.K.rdy.then(()=>this.K.set(...n)).then(()=>{if(this.nx===n&&this.m==='wait')later(()=>{if(this.m!=='wait')return;fx('unlock');this.m='un';this.t=0},this.sn?60:380)}).catch(()=>0)},
  /* Открытие как у настоящего кейса. un: рычаги откидываются, петли соскакивают с крышки и замки оседают на борт.
-    out: уплотнитель отпускает, крышка одним движением идёт вверх, упирается и чуть пружинит. Рычаги тем временем падают на место.
+    out: крышка одним плавным движением идёт вверх и мягко останавливается. Рычаги тем временем падают на место.
     in: крышка опускается, рычаги поднимаются ей навстречу. re: петли накидываются, рычаги защёлкиваются (un задом наперёд).
     lk по защёлке: [угол рычага, наклон петли, высота петли, видимость петли, осадка замка, 1 рычаг с открытой картинки, видимость осевшего замка] */
  U:2.0,
- un(T){return[0,1].map(k=>{const t=T-k*.13,u=cl(t/.32),w=t-.32,a=this.U*u*u*(2.75-1.75*u)+(w>0?this.U*.25/.32/15*Math.exp(-w*13)*Math.sin(w*15):0),c=sm((u-.42)/.58),n=sm((c-.80)/.19);return[a,.42*c,1-.22*c,1-n,17*c,0,n]})},
+ un(T){return[0,1].map(k=>{const t=T-k*.12,u=cl(t/.46),a=this.U*sm(u**.9),c=sm((u-.34)/.60),n=sm((c-.80)/.19);return[a,.42*c,1-.22*c,1-n,17*c,0,n]})},
  lk(){const m=this.m,T=this.t,U=this.U;if(m==='on')return null;
   if(m==='un'||m==='re')return this.un(T);
   if(m==='in'){const q=sm(T/.8);return[0,1].map(k=>{const a=this.L?this.L[k][0]:0;return[a+(U-a)*q,0,1,0,0,1,1]})}
-  if(m==='out')return[0,1].map(k=>{const w=T-.62-k*.06,b=w-.36;return[w<0?U:b<0?U*(1-(w/.36)**2):b<.16?.13*Math.sin(Math.PI*b/.16):b<.25?.03*Math.sin(Math.PI*(b-.16)/.09):0,0,1,0,0,1,1]});
+  if(m==='out')return[0,1].map(k=>{const w=T-.55-k*.07,b=w-.40;return[w<0?U:b<0?U*(1-(w/.40)**2.2):b<.18?.07*Math.sin(Math.PI*b/.18):0,0,1,0,0,1,1]});
   return this.un(0)},
+ /* ход крышки: одна гладкая кривая без остановок и отскоков, скорость в начале и в конце нулевая */
  tick(dt){const K=this.K,c=this.v;if(!K.ok)return;let d=c.width!==this.cw||this.dr;this.cw=c.width;if(!calm.matches)this.f+=dt;
-  /* слабое устройство: если кадры идут медленно, рисуем чуть мельче */if(this.m==='out'&&dt>.045&&dt<.12&&(this.sl=(this.sl||0)+1)>7)K.lo=1;
-  if(this.m==='in'){this.t+=dt/.62;const u=cl(this.t);this.p=this.v0*(1-u*u*(1.6-.6*u));d=1;if(u>=1){this.p=0;fx('latch');this.m='re';this.t=.58}}
-  else if(this.m==='re'){this.t-=dt*1.6;d=1;if(this.t<=0){this.t=0;this.m='wait';this.ld()}}
-  else if(this.m==='un'){this.t+=dt*(this.sn?1.2:1);d=1;if(this.t>=.58){this.m='out';this.t=0;this.hit=0;fx('lid')}}
-  else if(this.m==='out'){this.t+=dt;d=1;const T=this.t,u=cl((T-.14)/1.4),w=T-1.54;this.p=.026*sm(T/.30)+.974*u*u*(2.6-1.6*u);
-    if(w>0){if(!this.hit){this.hit=1;fx('stop')}this.p=1+.974*.4/1.4/9*Math.exp(-w*5)*Math.sin(w*9);if(w>1.05){this.p=1;this.m='on';this.sn=1}}}
-  {const k=1-Math.exp(-dt*5),X=(this.m==='on'?this.ty*.11:0)-this.ax,Y=(this.m==='on'?this.tx*.07:0)-this.ay;if(Math.abs(X)+Math.abs(Y)>.0006){this.ax+=X*k;this.ay+=Y*k;d=1}}
+  /* слабое устройство: если кадры идут медленно, следующее открытие рисуем чуть мельче, посреди движения чёткость не меняем */if(this.m==='out'&&dt>.045&&dt<.12)this.sl=(this.sl||0)+1;
+  /* редкая заминка не должна превращаться в скачок */const D=Math.min(dt,1/30);
+  if(this.m==='in'){this.t+=D/.80;const u=cl(this.t);this.p=this.v0*(1-sm(u**1.15));d=1;if(u>=1){this.p=0;fx('latch');this.m='re';this.t=.60}}
+  else if(this.m==='re'){this.t-=D*1.35;d=1;if(this.t<=0){this.t=0;this.m='wait';this.ld()}}
+  else if(this.m==='un'){this.t+=D;d=1;if(this.t>=.60){this.m='out';this.t=0;this.hit=0;fx('lid')}}
+  else if(this.m==='out'){this.t+=D;d=1;const T=this.t,u=cl(T/1.7)**.88;this.p=u*u*u*(10-15*u+6*u*u);if(T>1.42&&!this.hit){this.hit=1;fx('stop')}if(T>=1.72){this.p=1;this.m='on';this.sn=1;this.o0=0}}
+  {this.o0=Math.min(1,(this.o0||0)+D/1.2);const k=(1-Math.exp(-D*3.4))*(this.m==='on'?sm(this.o0):1),X=(this.m==='on'?this.ty*.075:0)-this.ax,Y=(this.m==='on'?this.tx*.055:0)-this.ay;if(Math.abs(X)+Math.abs(Y)>.0006){this.ax+=X*k;this.ay+=Y*k;d=1}}
   /* кейс стоит: рисуется только дым, 30 раз в секунду */this.fd=(this.fd||0)+dt;
   if(d||!this.dn){K.draw(this.p,this.ax,this.ay,this.lk(),this.f);this.dn=1;this.dr=0;this.fd=0}else if(!calm.matches&&this.fd>.030){this.fd=0;K.fog(this.f)}}};
 
@@ -198,7 +199,7 @@ const MAP={
  sets:{s:sets,ac:i=>i.id==='emb'||i.id==='myth'?'#FF6B78':'#FFB43C',o:(i,c)=>[i.n,'',H(i.img),{ice:36,emb:27}[i.id]||29,[1,3,5][c.v]||1,0,{ice:'#FFB43C',first:'#CFE2FF',mat:'#FFC98A',emb:'#FF4A63',myth:'#FF5A6E'}[i.id]||'#FFC46A']},
  miravix:{s:skins,ac:i=>SK[/mira-(\w+)/.exec(i.img)[1]][1],o:i=>[i.n,'',H(i.img),86]},
  bentley:{s:cars,ac:i=>CC[num(i.id)%CC.length],o:i=>[i.full||i.n,'',H(i.img),0,0,0,CC[num(i.id)%CC.length]]},
- metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',P+'metro-'+i.id+'.webp',0,[{sw:0,bt:-2}[i.id]??-3,L,!/^(sw|bt)$/.test(i.id),/* части: [конец, половина толщины, ширина скоса, круглая ли, рельеф] */
+ metro:{s:metro,ac:'#6FE3A8',o:i=>{const f=fr(),z=Mz(f),k=Math.min(1,f/z*1.2/.86),L=({sw:.86,bt:.62}[i.id]||.58)*k;/* все лежат одинаково: горизонтально, клинок слева. Меч всегда крупнее ножей */return[i.n,'',P+'metro-'+i.id+'.webp',0,[{sw:0,bt:-2}[i.id]??6,L,!/^(sw|bt)$/.test(i.id),/* части: [конец, половина толщины, ширина скоса, круглая ли, рельеф] */
   {sw:[[.62,.0125,.030,0,.004],[.735,.020,.022,1,.010],[.855,.020,.020,1,.008],[1,.028,.036,1,.008]],bt:[[.46,.0115,.040,0,.003],[1,.025,.014,1,.006]]}[i.id]||[[.405,.0125,.055,0,.003],[.80,.032,.046,1,.008],[1,.020,.016,1,.004]]]]}},
  prime:{s:prime,o:i=>[i.full||i.n,'',H(i.img),42,parseInt(/(\d+)m$/.exec(i.id)[1]),0,/plus/.test(i.id)?'#F2B457':'#62DCEB']},
  home:{s:home,ac:'#FFB45C',o:i=>[i.n,'','',0,num(i.id)>=1000],i:i=>{const v=num(i.id);return v>=500?3:v>=100?2:v>=40?1:0}}};
