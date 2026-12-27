@@ -61,7 +61,7 @@ TEAMS.push(...[
 
 /* ---------- главная: чем игра продаёт себя ---------- */
 const gSum=(l,z)=>l.filter(c=>c.prize.includes(z)).reduce((s,c)=>s+money(c.prize),0);
-const gNext=g=>nextOf(g).find(c=>!joined(c.id)&&c.c<c.max&&sdFit(c));
+const gNext=g=>nextOf(g).find(c=>!joined(c.id)&&c.c<c.max&&sdFit(c)&&ownCup(c));
 function gFacts(g){const l=nextOf(g);if(!l.length)return'';const uc=gSum(l,'UC'),rb=gSum(l,'₽'),c=gNext(g)||l[0];
  return`<div class="gfx"><a href="#/cups"><b class="num">${l.length}</b><span>${plw(l.length,'турнир открыт','турнира открыто','турниров открыто')}</span></a><a href="#/cups"><b class="num">${uc?nf(uc)+' UC':nf(rb)+' ₽'}</b><span>призовой фонд</span></a><a href="#/cups/${c.id}"><b class="num">${c.off<2?c.at:dm(c.off).replace(/ (...).*/,' $1')}</b><span>${c.off===0?'старт сегодня':c.off===1?'старт завтра':'ближайший'}</span></a></div>`}
 /* на главной всегда видны три игры, выбранная среди них, остальные листаются */
@@ -78,7 +78,7 @@ const FLG={
 const flg=k=>`<span class="flg" aria-hidden="true"><svg viewBox="0 0 24 24">${FLG[k]}</svg></span>`;
 const REG={
  valorant:[{id:'ru',fl:'ru',n:'Россия и СНГ',d:'Для аккаунтов региона Россия',img:'reg/rg-ru.webp',bg:'reg/bg-ru.webp'},{id:'tr',fl:'tr',n:'Турция',d:'Только для турецкого аккаунта',img:'reg/rg-tr.webp',bg:'reg/bg-tr.webp'},{id:'us',fl:'us',n:'США',d:'Для аккаунтов региона США',img:'reg/rg-us.webp',bg:'reg/bg-us.webp',soon:1}],
- ml:[{id:'ru',fl:'ru',n:'Россия, СНГ, Беларусь',s:'Россия и СНГ',d:'Для аккаунтов этого региона',img:'reg/rg-mlru.webp',bg:'reg/bg-mlru.webp',pos:'67% 40%'},{id:'gl',fl:'gl',n:'Global, без СНГ',s:'Global',d:'Для аккаунтов других регионов',img:'reg/rg-mlgl.webp',bg:'reg/bg-mlgl.webp',pos:'60% 30%'}]};
+ ml:[{id:'ru',fl:'ru',n:'Россия, СНГ, Беларусь',s:'Россия и СНГ',d:'Для аккаунтов этого региона',img:'reg/rg-mlru.webp',bg:'reg/bg-mlru.webp',pos:'82% 50%'},{id:'gl',fl:'gl',n:'Global, без СНГ',s:'Global',d:'Для аккаунтов других регионов',img:'reg/rg-mlgl.webp',bg:'reg/bg-mlgl.webp',pos:'86% 50%'}]};
 const RGH={valorant:['Регион виден в настройках аккаунта Riot. Код другого региона не активируется.','Где посмотреть регион Riot'],ml:['Регион привязан к игровому аккаунту. Выдача идёт по User ID и Zone ID.','Как узнать свой регион']};
 SHOP.valorant.cats[0].rg='ru';
 SHOP.valorant.cats.push({id:'vp-tr',as:'vp',rg:'tr',n:'VP',cond:'code',noid:1,ic:'vp-pair',items:[[825,540,'vp-small'],[2925,1827,'vp-pile'],[4325,2645,'vp-large'],[8900,5296,'vp-stack']].map(([v,p,i])=>it('t'+v,nf(v)+' VP',p,i,{v}))});
@@ -95,10 +95,15 @@ const regFrom=(g,id)=>{const l=SHOP[g].cats.filter(c=>c.rg===id).flatMap(all);re
 /* нужен ли сначала выбор региона */
 const regAsk=r=>r[0]==='shop'&&!!REG[r[1]]&&(r[2]==='region'||!regCur(r[1])&&!SHOP[r[1]].cats.some(c=>c.id===r[2]));
 const regChip=(g,rg)=>{const x=regOf(g,rg);return x?`<a class="rgc" href="#/shop/${g}/region" aria-label="Регион аккаунта: ${x.n}. Сменить">${flg(x.fl)}<span><small>Регион аккаунта</small><b>${x.s||x.n}</b></span><em>Сменить</em>${ic('d')}</a>`:''};
-/* витрина регионов: фон меняется вместе с регионом под курсором */
+/* выбор региона: фон на весь экран меняется вместе с регионом, портрет рассечён, по разрезу проходит луч */
+const rgArt=x=>`<span class="rgb"><i class="ra1">${pic(x.img)}</i><i class="ra2">${pic(x.img)}</i><span class="rgm" aria-hidden="true"><s><u></u><b></b><em></em></s><q></q>${[0,1,2,3,4,5,6].map(i=>`<i style="--i:${i};--d:${i%2?1:-1}"></i>`).join('')}</span></span>`;
 function regPage(g){const cur=regCur(g),G=SHOP[g],l=REG[g].filter(x=>x.soon||regFrom(g,x.id)),on=cur||l[0];
  return`<div class="ph rgh"><a class="ib box" href="${cur?'#/shop/'+g:'#/shop'}" aria-label="Назад">${ic('l')}</a><h1>${G.n}</h1></div>
  <section class="rgp" data-g="${g}"><div class="rgw" data-keep data-key="rgw-${g}" aria-hidden="true">${l.map(x=>`<img src="${IMG+x.bg}" alt="" data-r="${x.id}"${x===on?' class="on"':''}${x.pos?` style="object-position:${x.pos}"`:''}>`).join('')}</div>
- <div class="rgx"><h2>Выбери свой регион</h2><p>Регион аккаунта ${g==='ml'?'Mobile Legends':'Riot'}</p><div class="rgl" role="group" aria-label="Регион аккаунта">${l.map(x=>{const f=regFrom(g,x.id),c=cur&&cur.id===x.id;return`<button class="rgo ${c?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-r="${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!c}"><span class="rga">${pic(x.img)}${g==='valorant'?`<i class="fla">${pic('reg/flag-'+x.fl+'.png','','st')}${x.soon?'':pic('reg/flag-'+x.fl+'.apng','','mv')}</i>`:flg(x.fl)}</span><span class="rgt"><b>${x.n}</b><small>${x.d}</small><em>${x.soon?'Скоро в продаже':`${pl(f[0],'номинал','номинала','номиналов')}, от ${rub(f[1])}`}</em></span>${x.soon?'':`<span class="go-a">${ic(c?'ok':'r')}</span>`}</button>`}).join('')}</div>
+ <div class="rgx"><h2>Выбери свой регион</h2><p>Регион аккаунта ${g==='ml'?'Mobile Legends':'Riot'}</p><div class="rgl" role="group" aria-label="Регион аккаунта">${l.map(x=>{const f=regFrom(g,x.id),c=cur&&cur.id===x.id;return`<button class="rgo ${c?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-r="${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!c}"><span class="rga">${rgArt(x)}${g==='valorant'?`<i class="fla">${pic('reg/flag-'+x.fl+'.png','','st')}${x.soon?'':pic('reg/flag-'+x.fl+'.apng','','mv')}</i>`:flg(x.fl)}</span><span class="rgt"><b>${x.n}</b><small>${x.d}</small><em>${x.soon?'Скоро в продаже':`${pl(f[0],'номинал','номинала','номиналов')}, от ${rub(f[1])}`}</em></span>${x.soon?'':`<span class="go-a">${ic(c?'ok':'r')}</span>`}</button>`}).join('')}</div>
  <p class="rgq">${RGH[g][0]} <a href="#/help/new/shop">Помочь с выбором</a></p></div></section>`}
-{const f=e=>{const b=e.target.closest&&e.target.closest('.rgo:not([disabled])');if(!b)return;const r=b.dataset.r;for(const i of b.closest('.rgp').querySelectorAll('.rgw img'))i.classList.toggle('on',i.dataset.r===r)};document.addEventListener('pointerover',f);document.addEventListener('focusin',f)}
+{const f=e=>{const b=e.target.closest&&e.target.closest('.rgo:not([disabled])');if(!b)return;const r=b.dataset.r,p=b.closest('.rgp');for(const i of p.querySelectorAll('.rgw img'))i.classList.toggle('on',i.dataset.r===r);for(const x of p.querySelectorAll('.rgo'))x.classList.toggle('pv',x===b)};document.addEventListener('pointerover',f);document.addEventListener('focusin',f)}
+/* выбор: сначала доигрывает луч, потом открывается магазин */
+let rgT=0;
+const regGo=(v,b)=>{const[g,id]=v.split('|'),go=()=>{rgT=0;(S.reg=S.reg||{})[g]=id;save();const h='#/shop/'+g;if(location.hash===h)render(),scrollTo(0,0);else location.hash=h};
+ if(rgT)return;if(!b||calm.matches)return go();b.classList.remove('pv');void b.offsetWidth;b.classList.add('pv','pick');rgT=setTimeout(()=>route()[0]==='shop'?go():rgT=0,620)};

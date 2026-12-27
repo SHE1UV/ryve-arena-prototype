@@ -12,8 +12,8 @@ const NPOS={};
 const FEAT={pass:true};
 const GAMES={
   pubg:{n:'PUBG Mobile',s:'PUBG',t:'PUBG MOBILE',ic:'pubg',bg:'hero/pubg.webp',ch:'hero/pubg-top.webp'},
-  cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'cs2',bg:'hero/cs2.webp'},
-  dota:{n:'Dota 2',s:'Dota 2',t:'DOTA 2',ic:'dota',bg:'hero/dota.webp'}};
+  cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'cs2',bg:'hero/cs2.webp',ch:'hero/cs2-top.webp',hc:.29006},
+  dota:{n:'Dota 2',s:'Dota 2',t:'DOTA 2',ic:'dota',bg:'hero/dota.webp',ch:'hero/dota-top.webp',hc:.29}};
 /* остальные киберспортивные игры собраны в games.js, на главной они листаются следом */
 const MORE={};
 /* off: через сколько дней, время по Москве */
@@ -71,11 +71,14 @@ const PLAYERS=[
 const NICKS=['Vik','Oris','Pike','Zed','Mara','Tomo','Lex','Yuna','Bran','Fox','Kira','Dune','Echo','Noa','Rio'];
 /* игровые услуги: тестовые объявления */
 const SERV=[
- {id:'coach',g:'pubg',n:'Разбор твоих матчей',by:'North Stars',p:900,t:'60 минут',d:'Смотрим две записи, находим ошибки в ротациях и позиции.'},
- {id:'squad',g:'pubg',n:'Тренировка сквада',by:'Vik',p:1500,t:'2 часа',d:'Высадки, круги и связь. Нужны все четверо.',up:1700},
- {id:'aimc',g:'cs2',n:'Постановка прицела',by:'Drax',p:700,t:'45 минут',d:'Упражнения под твою чувствительность и план на неделю.'},
- {id:'nade',g:'cs2',n:'Раскиды на Mirage',by:'Nova',p:600,t:'40 минут',d:'Двенадцать рабочих гранат и когда их давать.'},
- {id:'midc',g:'dota',n:'Линия мида с нуля',by:'Lumen',p:800,t:'60 минут',d:'Крипблок, руны, первые десять минут.'}];
+ {id:'coach',g:'pubg',n:'Разбор твоих матчей',by:'Kite',im:'cups/squad.webp',p:900,t:'60 минут',d:'Смотрим две записи, находим ошибки в ротациях и позиции.'},
+ {id:'squad',g:'pubg',n:'Тренировка сквада',by:'Vik',im:'cups/duo.webp',p:1500,t:'2 часа',d:'Высадки, круги и связь. Нужны все четверо.',up:1700},
+ {id:'aimc',g:'cs2',n:'Постановка прицела',by:'Drax',im:'cups/cs-gaz.webp',p:700,t:'45 минут',d:'Упражнения под твою чувствительность и план на неделю.'},
+ {id:'nade',g:'cs2',n:'Раскиды на Mirage',by:'Nova',im:'cups/cs-map.webp',p:600,t:'40 минут',d:'Двенадцать рабочих гранат и когда их давать.'},
+ {id:'midc',g:'dota',n:'Линия мида с нуля',by:'Lumen',im:'cups/dota-jug.webp',p:800,t:'60 минут',d:'Крипблок, руны, первые десять минут.'},
+ {id:'drop',g:'pubg',n:'Высадка и первый круг',by:'Moss',im:'cups/drop.webp',p:500,t:'40 минут',d:'Куда падать на Erangel и Miramar и как выйти оттуда живым.'},
+ {id:'agent',g:'valorant',n:'Выбор агента и роли',by:'Oris',im:'cups/g-valorant.webp',p:700,t:'50 минут',d:'Подберём агента под твой стиль и разберём две карты.'},
+ {id:'supd',g:'dota',n:'Игра на поддержке',by:'Rune',im:'cups/dota-drow.webp',p:650,t:'50 минут',d:'Вижн, отводы и перемещения по карте в первые пятнадцать минут.'}];
 /* помощь: темы и частые вопросы */
 const HELP=[['shop','Покупки','shop','Оплата, выдача, коды и ID'],['arena','Турниры и команды','cup','Заявки, матчи, составы и призы'],['profile','Профиль и вход','user','Вход, привязки, игровые ID'],['safe','Безопасность','shield','Мошенники, жалобы, блокировки']];
 const FAQ=[

@@ -113,7 +113,7 @@ function page(id){try{id=id&&decodeURIComponent(id)}catch(e){}
   if(id==='team'&&!inTeam())return`<div style="margin-top:26px">${empty('brand/guest-chat.webp','Чат откроется вместе с командой','Создай команду или войди по коду','<button class="b go" data-a="newteam">Создать команду</button><button class="b" data-a="code">Ввести код</button>')}</div>`;
   if(!id&&!phone.matches)id=chats()[0].id;let c=id&&chat(id);if(!c&&id&&!phone.matches)c=chats()[0];
   if(!c){V.cid=''}else if(V.cid!==c.id){const n=unr(c),l=msgs(c),x=X();Object.assign(V,{cid:c.id,re:'',ed:'',emo:'',find:null,bot:!n,fresh:1,fl:'',sep:n&&l.length>=n?l[l.length-n].id:''});x.rd[c.id]=1;delete x.nw[c.id]}
-  return`<section class="card chat cx ${c?'thr':''}">${side(c&&c.id)}${c?thread(c)+`<aside class="cnf" data-key="cnf-${esc(c.id)}">${infoH(c.id)}</aside>`:`<div class="th"></div>`}</section>`}
+  return`<section class="card chat cx ${c?'thr':''} ${c&&S.ci?'wi':''}">${side(c&&c.id)}${c?thread(c)+(S.ci?`<aside class="cnf" data-key="cnf-${esc(c.id)}"><button class="ib cnx" data-a="cinfo" data-v="${esc(c.id)}" aria-label="Закрыть">${ic('x')}</button>${infoH(c.id)}</aside>`:''):`<div class="th"></div>`}</section>`}
 
 /* после отрисовки: прокрутка и высота поля */
 const dnb=()=>{const m=$('#msgs'),d=$('#dn');if(!m||!d)return;V.bot=m.scrollHeight-m.scrollTop-m.clientHeight<70;d.classList.toggle('on',!V.bot)};
@@ -191,7 +191,7 @@ const A={
  cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
  ctop(v){shut();const x=X().top,c=chat(v),t=x[v]===undefined?!!c.team:x[v];x[v]=t?0:1;render()}, cmute(v){shut();const x=X().mute;x[v]?delete x[v]:x[v]=1;const o=sheet.open;render();if(o)A.cinfo(v);toast(x[v]?'Звук выключен':'Звук включён')},
  cread(v){shut();const x=X(),c=chat(v);if(unr(c)){x.rd[v]=1;delete x.nw[v]}else x.nw[v]=1;render()},
- cinfo(v){open_('О чате',infoH(v))},
+ cinfo(v){if(innerWidth>=1280){S.ci=S.ci?0:1;return render()}open_('О чате',infoH(v))},
  cif(){closeSheet();V.find={q:'',i:0};render();const i=$('#cf');i&&i.focus()}};
 window.A_copy=v=>{const ok=()=>toast('Скопировано');navigator.clipboard?navigator.clipboard.writeText(v).then(ok,()=>toast('Не получилось скопировать')):toast('Не получилось скопировать')};
 const F={
