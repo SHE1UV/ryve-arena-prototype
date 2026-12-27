@@ -54,7 +54,7 @@ function ldDone(X,k){const id=X.ld.id,m=ldMy(id);if(!m||!m.mt)return;const o=m.o
  to=o.indexOf(me());m.log.unshift({op:m.mt.op,a:k.a,b:k.b,w,from:i+1,to:to+1,s:m.mt.s});m.mt=null;
  for(let q=0;q<2;q++){const a=1+lgH(id+m.log.length+q)%(o.length-2);if(o[a]!==me()&&o[a-1]!==me())[o[a-1],o[a]]=[o[a],o[a-1]]}
  if(m.log.length%2===1&&!m.inc){const below=o.slice(to+1,to+4);if(below.length)m.inc={n:below[lgH(id+'in'+m.log.length)%below.length]}}}
-const ldRes=(X,m)=>{const k=ldMy(X.ld.id),l=k&&k.log.find(x=>'d-'+X.ld.id+'-'+x.s===X.c.id)||{},w=m.a>m.b;return`<h2>${w?'Победа':'Поражение'} ${m.a}:${m.b}</h2><p class="note">${l.from!==l.to?`Место ${l.from} → ${l.to}.`:`Ты остаёшься на ${l.to}-м месте.`} ${w?'Соперник выше уже ждёт.':'Реванш можно предложить сразу.'}</p><a class="b go w" href="${X.back}">К ладдеру</a>`};
+const ldRes=(X,m)=>{const k=ldMy(X.ld.id),l=k&&k.log.find(x=>'d-'+X.ld.id+'-'+x.s===X.c.id)||{},w=m.a>m.b;return`<h2>${w?'Победа':'Поражение'} ${m.a}:${m.b}</h2><p class="note">${l.from!==l.to?`Место ${l.from} → ${l.to}.`:`Ты остаёшься на ${l.to}-м месте.`} ${w?'Соперник выше уже ждёт.':'Реванш можно предложить сразу.'}</p><a class="b go w" href="${X.back}">К ладдеру</a>${rcB('duel|'+X.c.id,'Поделиться счётом','w rcw')}`};
 let ldT=0;
 const ldStart=(id,n)=>{const m=ldMy(id);if(!m)return;m.ch=null;m.sq=(m.sq||0)+1;m.mt={op:n,s:m.sq,at:hm()}};
 function ldAfter(){const w=ldAll().find(L=>ldMy(L.id).ch);if(!w)return clearTimeout(ldT),ldT=0;if(ldT)return;const id=w.id,k=ldMy(id).ch.n;ldT=setTimeout(()=>{ldT=0;const m=ldMy(id);if(!m||!m.ch||m.ch.n!==k)return;const q=m.ch.q;ldStart(id,k);render();toast(q?`Соперник найден: ${k}`:`${k} принимает вызов`,{ic:'swords',go:['К матчу',`#/match/d-${id}-${m.sq}`]})},ldMy(id).ch.q?2200:3200)}

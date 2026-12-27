@@ -3,7 +3,7 @@
    Собрать такой файл можно на странице #/admin. */
 window.RYVE_CONFIG={
  version:1,
- /* разделы: cups, league, ladder, live, clips, calendar, orgs, teams, players, chat, news, events, stories,
+ /* разделы: cups, league, ladder, live, clips, calendar, orgs, teams, clans, players, chat, news, events, stories,
     shop, bonus, services, pass, promo, help, support */
  sections:{
   services:false /* игровые услуги пока закрыты, true вернёт их */

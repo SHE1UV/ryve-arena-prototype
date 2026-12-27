@@ -2,7 +2,7 @@
    Состояние S.cx и S.sent хранится в браузере, файлы лежат в IndexedDB. Ответы собеседников в прототипе разыграны. */
 const CH=(()=>{
 const SEED={
- clan:[{by:'Лидер',t:'Клановая война в субботу в 20:00. Отметьтесь, кто играет',at:'13:10',day:-1,pin:1},{by:'Лидер',poll:{q:'Кто играет в субботу?',o:['Играю','В запас','Не могу'],n:[14,3,5]},at:'13:11',day:-1},{by:'Kite',t:'Наш сквад в деле, берём Erangel',at:'16:05',rx:{'🔥':7}},{by:'Лидер',t:'Топ клана за неделю: RYVE Wolves. Так держать!',at:'16:30',rx:{'👏':18,'❤️':6}}],
+ clan:[{by:'Лидер',t:'Решающий бой войны в 20:00. Отметьтесь, кто играет',at:'13:10',day:-1,pin:1},{by:'Лидер',poll:{q:'Кто играет в решающем бою?',o:['Играю','В запас','Не могу'],n:[14,3,5]},at:'13:11',day:-1},{by:'Kite',t:'Наш сквад в деле, берём Erangel',at:'16:05',rx:{'🔥':7}},{by:'Лидер',t:'Топ клана за неделю: RYVE Wolves. Так держать!',at:'16:30',rx:{'👏':18,'❤️':6}}],
  team:[{by:'Mirra',t:'Разобрала вчерашний матч: теряем круг на ротациях, выходим поздно',at:'22:14',day:-1,rx:{'👍':2}},{by:'Osk',t:'Согласен. Давайте дальше выходить на второй зоне',at:'22:16',day:-1},
   {by:'Vektor',t:'В 19:00 разминка, потом кастомки. Все будут?',at:'17:05'},{by:'Mirra',t:'Буду к 19:10',at:'17:22',re:2},{by:'Osk',t:'Я на месте. Кто берёт снайперку?',at:'17:40',rx:{'🔥':1}},
   {by:'Mirra',poll:{q:'Во сколько играем завтра?',o:['18:00','19:30','21:00'],n:[1,1,0]},at:'17:48'},
@@ -41,7 +41,7 @@ const isCh=c=>c.id==='news'||!!c.org, orgBy=n=>n&&Object.keys(ORGS).find(k=>ORGS
 /* первое сообщение от незнакомого игрока: сначала запрос */
 const RQS=['Tenzo'], rqW=c=>c.dm&&RQS.includes(c.n)&&!(S.rq||{})[c.n]&&!(S.sent['dm-'+c.n]||[]).length;
 const cuO=id=>{const k=id.slice(4),u=CUPS.find(x=>x.id===k),l=k.startsWith('l-');return u||l?{id,cu:k,n:u?u.n:'Чат матча',un:0,c:'#8A4B0F'}:null}, cuN=c=>{const u=CUPS.find(x=>x.id===c.cu);return u?u.c*perTeam(u.f):2};
-const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!inTeam())&&!(c.dm&&guest())),ids=new Set(l.map(c=>c.id)),add=id=>{if(!id||ids.has(id))return;const o=/^dm-./.test(id)&&!guest()?dmO(id):/^cup-./.test(id)?cuO(id):/^org-./.test(id)&&ORGS[id.slice(4)]?{id,org:id.slice(4),n:ORGS[id.slice(4)].n,un:0}:null;if(o){ids.add(id);l.push(o)}};
+const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!(c.clan?myClan():inTeam()))&&!(c.dm&&guest())),ids=new Set(l.map(c=>c.id)),add=id=>{if(!id||ids.has(id))return;const o=/^dm-./.test(id)&&!guest()?dmO(id):/^cup-./.test(id)?cuO(id):/^org-./.test(id)&&ORGS[id.slice(4)]?{id,org:id.slice(4),n:ORGS[id.slice(4)].n,un:0}:null;if(o){ids.add(id);l.push(o)}};
   add('dm-Nova');add('dm-Genesis');if((S.rq||{}).Tenzo!=='n')add('dm-Tenzo');if(!guest()&&secOn('orgs'))Object.keys(S.of||{}).forEach(k=>add('org-'+k));Object.keys(S.join).forEach(k=>['joined','ready'].includes(S.join[k])&&k!=='open'&&add('cup-'+k));Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));add(cur);return l};
 const chat=id=>chats(id).find(c=>c.id===id);
 const msgs=c=>{const x=X(),seed=(SEED[c.id]||(c.org?[...orgPosts(c.org)].reverse().map(p=>({by:c.n,t:p.t+'\n'+p.d,go:p.go,at:p.at,day:p.off,rx:{'🔥':Math.round((p.l||0)/9)||1}})):c.cu?[{by:'Судья',t:'Добро пожаловать! Комнату откроем за 15 минут до старта, вопросы пишите сюда',at:'12:00',pin:1},{by:'Nova',t:'Всем удачи',at:'12:40',rx:{'❤️':3}}]:[])).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
