@@ -34,8 +34,9 @@ function lidMesh(){const S=[[225,712],[190,709],[165,702],[154,693],[151,672],[1
   for(let i=0;i<T.length;i++){const j=(i+1)%T.length,a=R[Math.min(i,R.length-1)],b=R[Math.min(j,R.length-1)];if(R.length!==T.length)break;tri(a,T[i],T[j],0);tri(a,T[j],b,0)}         /* бока */
   const m=[0,.3,0];for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];for(let k=0;k<6;k++){const f=k/6,q=(k+1)/6,l=(p,s)=>[m[0]+(p[0]-m[0])*s,m[1]+(p[1]-m[1])*s,-.0005];tri(l(a,f),l(b,f),l(b,q),1);tri(l(a,f),l(b,q),l(a,q),1)}}
   return v}
-/* защёлки на картинке: петля, рычаг и скоба, левая и правая. Ось рычага на высоте LY, передняя стенка кейса в плоскости UF */
-const UF=un(836,712,0)[1],LY=732,LT=[{c:[348,463],p:[372,438],b:[358,458],d:128},{c:[1213,1327],p:[1236,1301],b:[1217,1317],d:-128}];
+/* защёлки на картинке: петля c, рычаг p и скоба b на закрытом кейсе, P и B на открытом (там замок осел на борт). Ось рычага на высоте LY,
+   у осевшего на LD ниже. Передняя стенка кейса в плоскости UF */
+const UF=un(836,712,0)[1],LY=732,LD=17,LT=[{c:[348,463],p:[372,438],b:[358,458],P:[371,440],B:[356,458],d:128,e:134},{c:[1213,1327],p:[1236,1301],b:[1217,1317],P:[1234,1303],B:[1217,1320],d:-128,e:-134}];
 const CAM=`const float F=${F}.,SN=${SN},CS=${CS},Z0=${Z0},YF=${YF};vec3 pr(vec3 p){float z=Z0+p.y*CS-p.z*SN;return vec3(${W/2}.+F*p.x/z,${CY}+F*(YF-p.y*SN-p.z*CS)/z,z);}`;
 function kejs(c){let T={},pr,lid,q,fr=[],item=null,src=null;const S={p:0};
   const o=base(c,g=>{pr={b:o.prog('layout(location=0)in vec2 a;out vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}',`in vec2 v;out vec4 o;uniform sampler2D uA,uB,uI,uD;uniform float uP,uT,uL,uK,uM,uF,uH;uniform mat3 uR;uniform vec3 uC;uniform vec2 uPx;uniform vec4 uS;uniform float uJ;${CAM}
@@ -86,10 +87,13 @@ vec3 cut(vec2 s,vec3 foam){float a=(s.x-${W/2}.)/F,b=(s.y-${CY})/F;vec3 ro=vec3(
     float l=.62+.38*dot(n,normalize(vec2(.25,-.95)));float ly=.86+.14*smoothstep(.35,.5,abs(fract(dp*2.5)-.5));return vec3(.098,.106,.093)*l*ly*mix(1.12,.16,smoothstep(0.,1.,dp))*gr(vec2(w.x+w.y*.7,w.z*1.6))*mix(.45,1.,shade(w));}
   float kk=rc(w.xy),ex=rc(w.xy+LK.xy*(uH/LK.z)),ao=mix(.38,1.,smoothstep(0.,.024,-kk));
   return vec3(.045,.050,.044)*gr(w.xy)*ao*mix(1.,.55,smoothstep(-.012,.012,ex))*mix(.16,1.,shade(w));}
-/* пока детали защёлки движутся, под ними виден гладкий борт и тёмный паз. uS: видимость и откинутость слева и справа */
-vec3 la(sampler2D t,vec2 s,vec3 c){${LT.map((l,i)=>`{float x=s.x,k=uS.${'xy'[i]};if(k>0.){float a=smoothstep(${l.c[0]-5}.,${l.c[0]}.,x)*smoothstep(${l.c[1]+5}.,${l.c[1]}.,x)*smoothstep(664.,669.,s.y)*smoothstep(738.,732.,s.y);vec3 q=texture(t,(s+vec2(${l.d}.,0.))/vec2(${W}.,${H}.)).rgb;c=mix(c,q*q,a*k);
-  a=max(smoothstep(${l.p[0]-8}.,${l.p[0]-2}.,x)*smoothstep(${l.p[1]+8}.,${l.p[1]+2}.,x)*smoothstep(722.,730.,s.y)*smoothstep(797.,791.,s.y),smoothstep(${l.b[0]-5}.,${l.b[0]}.,x)*smoothstep(${l.b[1]+5}.,${l.b[1]}.,x)*smoothstep(768.,774.,s.y)*smoothstep(836.,831.,s.y));q=texture(t,(s+vec2(${l.d}.,0.))/vec2(${W}.,${H}.)).rgb;c=mix(c,q*q*mix(.16,.5,smoothstep(790.,825.,s.y)),a*uS.${'zw'[i]});}}`).join('\n  ')}return c;}
-void main(){vec2 s=v*vec2(${W}.,${H}.);vec2 vb=v;if(s.y<206.)vb.y=(206.-(206.-s.y)*(1.+uJ))/${H}.;vec3 A=texture(uA,v).rgb,B=texture(uB,vb).rgb;A*=A;B*=B;if(s.y>660.){A=la(uA,s,A);B=la(uB,s,B);}
+/* пока детали защёлки движутся, под ними виден гладкий борт в тени рычага. uS: видимость и откинутость слева и справа. A закрытый кейс, B открытый */
+float bx(vec2 s,vec4 b,float f){return smoothstep(b.x-f,b.x,s.x)*smoothstep(b.z+f,b.z,s.x)*smoothstep(b.y-f,b.y,s.y)*smoothstep(b.w+f,b.w,s.y);}
+vec3 wl(sampler2D t,vec2 s,float d){vec3 q=texture(t,(s+vec2(d,0.))/vec2(${W}.,${H}.)).rgb;return q*q;}
+vec3 laA(vec2 s,vec3 c){${LT.map((l,i)=>`{float k=uS.${'xy'[i]},m=uS.${'zw'[i]};if(k>0.)c=mix(c,wl(uA,s,${l.e}.),bx(s,vec4(${l.c[0]-2}.,667.,${l.c[1]+2}.,733.),12.)*k);
+  if(m>0.){c=mix(c,wl(uA,s,${l.d}.),max(bx(s,vec4(${l.p[0]-2}.,728.,${l.p[1]+2}.,794.),4.),bx(s,vec4(${l.b[0]-1}.,771.,${l.b[1]+1}.,833.),4.))*m);c*=1.-.55*m*bx(s,vec4(${l.p[0]+10}.,740.,${l.p[1]-10}.,776.),44.);}}`).join('\n  ')}return c;}
+vec3 laB(vec2 s,vec3 c){${LT.map((l,i)=>`{float m=uS.${'zw'[i]};if(m>0.){c=mix(c,wl(uB,s,${l.d}.),max(bx(s,vec4(${l.P[0]}.,751.,${l.P[1]}.,800.),3.),bx(s,vec4(${l.B[0]-1}.,779.,${l.B[1]+1}.,838.),4.))*m);c*=1.-.55*m*bx(s,vec4(${l.P[0]+10}.,760.,${l.P[1]-10}.,790.),40.);}}`).join('\n  ')}return c;}
+void main(){vec2 s=v*vec2(${W}.,${H}.);vec2 vb=v;if(s.y<206.)vb.y=(206.-(206.-s.y)*(1.+uJ))/${H}.;vec3 A=texture(uA,v).rgb,B=texture(uB,vb).rgb;A*=A;B*=B;if(s.y>650.){A=laA(s,A);B=laB(s,B);}
   /* пока крышка движется, выше петель остаётся ночь из закрытой картинки */
   vec3 bk=mix(A,B,smoothstep(203.,207.,s.y)*step(260.,s.x)*step(s.x,1412.)+smoothstep(290.,330.,s.y)*(1.-step(260.,s.x)*step(s.x,1412.)));bk=mix(bk,vec3(.0008,.0012,.001),smoothstep(207.,203.,s.y)*smoothstep(0.,14.,min(s.x-268.,1404.-s.x))*step(185.,s.y));
   vec3 c=mix(bk,B,uT);vec2 e=s-vec2(836.,475.);if(uP>0.&&abs(e.y)<250.&&abs(e.x)<640.){vec3 r=vec3(0);for(int i=0;i<4;i++){vec2 j=i==0?vec2(-.13,-.38):i==1?vec2(.38,-.13):i==2?vec2(.13,.38):vec2(-.38,.13);r+=sqrt(clamp(cut(s+j*uPx,c),0.,1.));}r*=.25;c=r*r;}
@@ -98,16 +102,16 @@ void main(){vec2 s=v*vec2(${W}.,${H}.);vec2 vb=v;if(s.y<206.)vb.y=(206.-(206.-s.
     pr.l=o.prog(`layout(location=0)in vec4 a;uniform float uA;out vec3 w0,w1;flat out float k;${CAM}
 vec3 rt(vec3 p,float a){float y=${DP}-p.y,c=cos(a),s=sin(a);return vec3(p.x,${DP}-y*c+p.z*s,y*s+p.z*c);}
 void main(){k=a.w;w0=a.xyz;w1=a.xyz;vec3 p=rt(a.xyz,uA),q=pr(p);gl_Position=vec4((q.x/${W/2}.-1.)*q.z,(1.-q.y/${H/2})*q.z,(q.z-1.)/2.*2.*q.z-q.z*.5,q.z);}`,`in vec3 w0;flat in float k;out vec4 o;uniform sampler2D tA,tB;uniform float uAn,uP,uH;${CAM}
-void main(){vec3 c;float sy=(1.-gl_FragCoord.y/uH)*${H}.;if(uAn>1.2&&sy>mix(260.,206.,smoothstep(1.42,1.66,uAn)))discard;/* у петель крышка не заходит на борт. Только когда она уже поднялась: лежащую резать нельзя */if(k<.5){vec3 q=pr(w0);if(q.y>660.){${LT.map(l=>`if(q.x>${l.c[0]-5}.&&q.x<${l.c[1]+5}.)q.x+=${l.d}.;`).join('')}}c=texture(tA,q.xy/vec2(${W}.,${H}.)).rgb;c*=c;c*=mix(1.,.34,smoothstep(0.,.8,uAn));}
+void main(){vec3 c;float sy=(1.-gl_FragCoord.y/uH)*${H}.;if(uAn>1.2&&sy>mix(260.,206.,smoothstep(1.42,1.66,uAn)))discard;/* у петель крышка не заходит на борт. Только когда она уже поднялась: лежащую резать нельзя */if(k<.5){vec3 q=pr(w0);vec2 z=vec2(${W}.,${H}.);c=texture(tA,q.xy/z).rgb;c*=c;if(q.y>650.){${LT.map(l=>`{float k=smoothstep(${l.c[0]-14}.,${l.c[0]-3}.,q.x)*smoothstep(${l.c[1]+14}.,${l.c[1]+3}.,q.x)*smoothstep(654.,666.,q.y);if(k>0.){vec3 e=texture(tA,(q.xy+vec2(${l.e}.,0.))/z).rgb;c=mix(c,e*e,k);}}`).join('')}}c*=mix(1.,.34,smoothstep(0.,.8,uAn));}
   else{float u=${DP}-w0.y,t=u;if(u>.43)t=${DP}-u;else if(u>.17){float m=mod(u-.17,.13);t=.17-(m<.065?m:.13-m);}t=max(t,.004);float a=${A1.toFixed(5)};vec3 p=vec3(w0.x*mix(1.,.985,smoothstep(.43,.6,u)),${DP}-t*cos(a),t*sin(a));vec2 s=pr(p).xy;s.y=max(s.y,2.);c=texture(tB,s/vec2(${W}.,${H}.)).rgb;c*=c;c*=mix(.25,1.,smoothstep(.75,${A1.toFixed(3)},uAn));c+=c*vec3(.3,1.4,.8)*.8*exp(-u/.12)*sin(3.14*clamp(uP,0.,1.));}
   o=vec4(sqrt(c),1.);}`);
     /* деталь защёлки: прямоугольник картинки на передней стенке, поворачивается вокруг своей оси к зрителю */
-    pr.k=o.prog(`layout(location=0)in vec2 a;uniform vec4 uQ;uniform float uA,uZ,uO;out vec2 s;${CAM}
+    pr.k=o.prog(`layout(location=0)in vec2 a;uniform vec4 uQ;uniform float uA,uZ,uO,uL,uY;out vec2 s;${CAM}
 float hh(float y){float b=(y-${CY})/F;return (YF-${UF.toFixed(5)}*SN-b*(Z0+${UF.toFixed(5)}*CS))/(CS-b*SN);}
-void main(){s=mix(uQ.xy,uQ.zw,a);float h=hh(s.y),h0=hh(${LY}.),z=Z0+${UF.toFixed(5)}*CS-h*SN,r=(h0-h)*uZ,c=cos(uA),e=sin(uA);vec3 p=vec3((s.x-${W/2}.)*z/F,${UF.toFixed(5)}-r*e-uO*c,h0-r*c+uO*e),q=pr(p);gl_Position=vec4((q.x/${W/2}.-1.)*q.z,(1.-q.y/${H/2})*q.z,0.,q.z);}`,
-`in vec2 s;out vec4 o;uniform sampler2D tA;uniform vec4 uM,uB;uniform float uA,uV,uD;
+void main(){s=mix(uQ.xy,uQ.zw,a);float h=hh(s.y+uY),h0=hh(uL+uY),z=Z0+${UF.toFixed(5)}*CS-h*SN,r=(h0-h)*uZ,c=cos(uA),e=sin(uA);vec3 p=vec3((s.x-${W/2}.)*z/F,${UF.toFixed(5)}-r*e-uO*c,h0-r*c+uO*e),q=pr(p);gl_Position=vec4((q.x/${W/2}.-1.)*q.z,(1.-q.y/${H/2})*q.z,0.,q.z);}`,
+`in vec2 s;out vec4 o;uniform sampler2D tA;uniform vec4 uM,uB;uniform float uA,uV,uD,uE;
 float rr(vec4 b,float r){vec2 c=(b.xy+b.zw)*.5,h=(b.zw-b.xy)*.5-r,d=abs(s-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
-void main(){float d=rr(uM,4.);if(uB.z>0.)d=min(d,max(max(rr(uB,9.),-rr(uB+vec4(9.,-20.,-9.,-9.),6.)),772.-s.y));float a=smoothstep(.7,-.7,d)*uV;if(a<=0.)discard;vec3 c=texture(tA,s/vec2(${W}.,${H}.)).rgb;c*=c;c.g=min(c.g,max(c.r,c.b)*1.22);c*=mix(1.,1.7,max(0.,sin(uA)))*uD;o=vec4(sqrt(c),a);}`);
+void main(){float d=rr(uM,4.);if(uB.z>0.)d=min(d,max(max(rr(uB,9.),-rr(uB+vec4(9.,-20.,-9.,-9.),6.)),uE-s.y));float a=smoothstep(.7,-.7,d)*uV;if(a<=0.)discard;vec3 c=texture(tA,s/vec2(${W}.,${H}.)).rgb;c*=c;if(uE<774.)c.g=min(c.g,max(c.r,c.b)*1.22);c*=mix(1.,1.7,max(0.,sin(uA)))*uD;o=vec4(sqrt(c),a);}`);
     lid=o.buf(lidMesh(),[4],4);q=o.buf([0,0,1,0,0,1,1,1],[2],2);T={};fr.forEach((i,n)=>T['ab'[n]]=o.tex(i,true));if(item)put()});
   /* рисунок предмета лёг в плоскость поролона, по нему считаются расстояния до края */
   function put(){T.i=o.tex(item.c,true,true);const g=o.g,D=item.d;T.d=g.createTexture();g.bindTexture(g.TEXTURE_2D,T.d);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,D.w,D.h,0,g.RGBA,g.FLOAT,D.f);for(const k of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)}
@@ -141,18 +145,20 @@ void main(){float d=rr(uM,4.);if(uB.z>0.)d=min(d,max(max(rr(uB,9.),-rr(uB+vec4(9
   o.back=()=>{S.dirty=1};
   Object.assign(o,{S,rdy,set(s,ang,len,fl,sh){const k=s+ang+len.toFixed(3);if(src===k)return Promise.resolve();src=k;return img(s).then(i=>{if(src!==k)return;item=prep(i,ang,len,fl,sh);const g=o.g;if(o.ok){if(T.i){g.deleteTexture(T.i);g.deleteTexture(T.d)}put()}})},
     /* p: 0 закрыт, 1 открыт. t: готовая картинка поверх крышки. ax, ay: наклон предмета.
-       lk: по защёлке [угол рычага, наклон петли, высота петли, видимость], j: отдача открытой крышки */
+       lk: положение защёлок (metro.lk в sceny.js), j: отдача открытой крышки */
     draw(p,t,ax=0,ay=0,lk=null,j=0){if(!o.ok||!T.b||!T.i)return;const g=o.g,[w,h]=o.fit(o.lo?1.2:2);o.aa(w,h);g.bindFramebuffer(g.FRAMEBUFFER,o.F.a);g.viewport(0,0,w,h);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.depthMask(true);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       const tx=(P,l)=>l.forEach(([n,x],i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(P.u[n],i)});
-      let P=pr.b;g.useProgram(P.p);tx(P,[['uA',T.a],['uB',T.b],['uI',T.i],['uD',T.d]]);g.uniform1f(P.u.uP,p);g.uniform1f(P.u.uT,t);g.uniform1f(P.u.uJ,j);{const e=k=>lk?lk[k][3]:0,f=k=>lk?lk[k][3]*sm(.01,.06,lk[k][0]):0;g.uniform4f(P.u.uS,e(0)*(lk&&(lk[0][1]||lk[0][2]!==1)?1:0),e(1)*(lk&&(lk[1][1]||lk[1][2]!==1)?1:0),f(0),f(1))}g.uniform2f(P.u.uPx,W/w,H/h);
+      let P=pr.b;g.useProgram(P.p);tx(P,[['uA',T.a],['uB',T.b],['uI',T.i],['uD',T.d]]);g.uniform1f(P.u.uP,p);g.uniform1f(P.u.uT,t);g.uniform1f(P.u.uJ,j);{const e=k=>lk?1:0,f=k=>lk?sm(.005,.05,Math.abs(lk[k][0])):0;g.uniform4f(P.u.uS,e(0),e(1),f(0),f(1))}g.uniform2f(P.u.uPx,W/w,H/h);
       {/* поза: лежит плашмя, дальний край чуть приподнят поролоном. ax, ay: лёгкий наклон за курсором */const A0=.10,A=A0+ax,B=ay,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),K=.965/(SN*Math.cos(A0)+CS*Math.sin(A0)),dh=item.zm*1.15+.010;
-      g.uniformMatrix3fv(P.u.uR,false,[cb,sb*sa,-sb*ca,0,ca,sa,sb,-cb*sa,cb*ca]);g.uniform3f(P.u.uC,0,ZC+.010,FO-dh+item.zm+.004+Math.abs(sb)*.13+Math.abs(ax)*.06);g.uniform1f(P.u.uF,K*Math.cos(A0));g.uniform1f(P.u.uH,dh);g.uniform1f(P.u.uK,K);g.uniform1f(P.u.uM,item.zm);g.uniform1f(P.u.uL,Math.max(0,Math.log2(item.c.width/TX/(F/2.02*w/W))-.35))}
+      g.uniformMatrix3fv(P.u.uR,false,[cb,sb*sa,-sb*ca,0,ca,sa,sb,-cb*sa,cb*ca]);g.uniform3f(P.u.uC,0,ZC+.004,FO-dh+item.zm+.004+Math.abs(sb)*.13+Math.abs(ax)*.06);g.uniform1f(P.u.uF,K*Math.cos(A0));g.uniform1f(P.u.uH,dh);g.uniform1f(P.u.uK,K);g.uniform1f(P.u.uM,item.zm);g.uniform1f(P.u.uL,Math.max(0,Math.log2(item.c.width/TX/(F/2.02*w/W))-.35))}
       g.bindVertexArray(q.v);g.drawArrays(g.TRIANGLE_STRIP,0,4);
       if(t<1){g.enable(g.DEPTH_TEST);P=pr.l;g.useProgram(P.p);tx(P,[['tA',T.a],['tB',T.b]]);g.uniform1f(P.u.uA,p*A1);g.uniform1f(P.u.uAn,p*A1);g.uniform1f(P.u.uH,h);g.uniform1f(P.u.uP,p);g.bindVertexArray(lid.v);g.drawArrays(g.TRIANGLES,0,lid.n)}
-      if(lk&&(lk[0][3]>0||lk[1][3]>0)){P=pr.k;g.useProgram(P.p);tx(P,[['tA',T.a]]);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.bindVertexArray(q.v);const u=P.u;
-        LT.forEach((l,i)=>{const[a,b,z,v]=lk[i];if(v<=0)return;const part=(Q,M,B,A,Z,n)=>{g.uniform4f(u.uQ,...Q);g.uniform4f(u.uM,...M);g.uniform4f(u.uB,...B);g.uniform1f(u.uA,A);g.uniform1f(u.uZ,Z);g.uniform1f(u.uV,v);const m=Math.abs(A)>.02?n:0;for(let k=m;k>=0;k--){g.uniform1f(u.uO,k?-.0007*k:0);g.uniform1f(u.uD,k?.30:1);g.drawArrays(g.TRIANGLE_STRIP,0,4)}};
-          part([l.c[0]-2,666,l.c[1]+2,738],[l.c[0],669,l.c[1],736],[0,0,0,0],b,z,7);
-          part([l.b[0]-2,722,l.b[1]+2,834],[l.p[0],726,l.p[1],791],[l.b[0],760,l.b[1],831],a,1,7)});g.disable(g.BLEND)}
+      /* защёлки. [угол рычага, наклон петли, высота петли, видимость петли, осадка замка, 1 рычаг с открытой картинки] */
+      if(lk){P=pr.k;g.useProgram(P.p);g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.bindVertexArray(q.v);const u=P.u;
+        LT.forEach((l,i)=>{const[a,b,z,v,y,n]=lk[i];const part=(t,Q,M,B,A,Z,V,L,Y,E)=>{if(V<=0)return;tx(P,[['tA',t]]);g.uniform4f(u.uQ,...Q);g.uniform4f(u.uM,...M);g.uniform4f(u.uB,...B);g.uniform1f(u.uA,A);g.uniform1f(u.uZ,Z);g.uniform1f(u.uV,V);g.uniform1f(u.uL,L);g.uniform1f(u.uY,Y);g.uniform1f(u.uE,E);for(let k=Math.abs(A)>.02?7:0;k>=0;k--){g.uniform1f(u.uO,k?-.0007*k:0);g.uniform1f(u.uD,k?.30:1);g.drawArrays(g.TRIANGLE_STRIP,0,4)}};
+          if(!n||v<1)part(T.a,[l.c[0]-2,666,l.c[1]+2,738],[l.c[0],669,l.c[1],736],[0,0,0,0],b,z,v,LY,y,772);
+          if(a){if(n)part(T.b,[l.B[0]-2,744,l.B[1]+2,839],[l.P[0],748,l.P[1],799],[l.B[0],765,l.B[1],836],a,1,1,LY+LD,0,777);
+            else part(T.a,[l.b[0]-2,722,l.b[1]+2,834],[l.p[0],726,l.p[1],791],[l.b[0],760,l.b[1],831],a,1,1,LY,y,772)}});g.disable(g.BLEND)}
       o.out(w,h)}});
   return o}
 /* ---------- Подписки: карта ----------
