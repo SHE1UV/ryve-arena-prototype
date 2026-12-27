@@ -12,7 +12,7 @@ float up(float a,float d){return sst(a,a+d,uG);}
 float flick(float a,float h){float x=uG-a;return x<0.?0.:max(sst(.42,.55,x),max(ga((x-.05)/.035)*.8,ga((x-.19-.09*h)/.045)*.6));}
 float fls(){float x=uG-3.25;return x<0.||uG>9.?0.:exp(-x/.26);}                  /* вспышка удара луча */
 float dip(){return uG>9.?0.:sst(2.90,3.16,uG)*(1.-up(3.25,.04));}                 /* вдох перед ударом: свет на миг проседает */
-float amb(){return .035+(.215*up(.7,1.7)+.15*up(1.9,.9))*(1.-.6*dip())+.60*up(3.25,1.15);}
+float amb(){return .25+(.08*up(.7,1.7)+.07*up(1.9,.9))*(1.-.6*dip())+.60*up(3.25,1.15);}
 float sweep(vec2 p){float x=mix(-1500.,6900.,fract(t/12.+.30))+(p.y-1400.)*.42;return ga((p.x-x)/430.);}   /* свет снаружи проходит по ангару */
 `;
 const HEAD='#version 300 es\nprecision highp float;precision highp sampler2D;\n#define TAU 6.2831853\nuniform float t;uniform float uE[13];uniform float uG;uniform vec4 uV;uniform vec2 uR;\nfloat ph(float k){return t*k*TAU/24.;}\nfloat sst(float a,float b,float x){return smoothstep(a,b,x);}\nfloat ga(float x){return exp(-x*x);}\nfloat led(float k,float o){float f=fract(t*k/24.+o)*24./k;return sst(0.,.05,f)*(1.-sst(.30,.80,f));}\n'+DEPTH;
@@ -553,7 +553,7 @@ function mount(el,opt){
     if(want&&want!==id&&q<1){q=1;prev=0;fixed=false;want='';return fit()}
     if(want===id){if(scene)draw(now(),age(now()));return}want=id;const first=!scene;
     const a=V.pc?'pc':'ph',L=await Promise.all([once(plate),once(a+'-smoke.webp'),once(a+'-cover.webp'),once('mask.webp'),V.pc?once('flag.webp',true):null,V.pc?once('hook.webp'):null]);
-    if(want!==id||!live)return;scene={pc:V.pc,L,box:V.pc?[0,0,PW,PH]:[FX,0,FX+FW,PH],sb:V.pc?[1230,900,3860,2060]:[1210,900,3690,2060]};if(first&&!seen){seen=true;if(intro&&!opt.record)try{sessionStorage.setItem(KEY,'1')}catch(e){}if(!calm){tp=0;t0=performance.now()/1000}}draw(now(),age(now()));cv.style.opacity=1;if(run)snd.run();if(opt.onready)opt.onready()}
+    if(want!==id||!live)return;scene={pc:V.pc,L,box:V.pc?[0,0,PW,PH]:[FX,0,FX+FW,PH],sb:V.pc?[1230,900,3860,2060]:[1210,900,3690,2060]};if(first&&!seen){seen=true;if(intro&&!opt.record)try{sessionStorage.setItem(KEY,'1')}catch(e){}if(!calm){tp=intro?LEAD:0;t0=performance.now()/1000-tp}}draw(now(),age(now()));cv.style.opacity=1;if(run)snd.run();if(opt.onready)opt.onready()}
   const bind=(P,list)=>list.forEach(([n,x],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(P.u[n],i)});
   const LT=lights(),SP=sparks(),EV=new Float32Array(NE),KB=new Float32Array(7*4000);
   const energy=t=>{const x=t*RATE,i=Math.floor(x)%NT,j=(i+1)%NT,f=x-Math.floor(x);for(let c=0;c<NE;c++)EV[c]=LT[i*NE+c]*(1-f)+LT[j*NE+c]*f;return EV};
@@ -580,6 +580,7 @@ function mount(el,opt){
     X.E=E;for(const l of LY){if(l.gl!==gl||l.lost){l.init(gl);l.gl=gl;l.lost=false}l.draw(gl,X)}
     gl.bindVertexArray(null)}
   const LY=[];
+  const LEAD=.95;                                   /* запуск начинается сразу с бегущего света на подиуме, без тёмной паузы */
   const KEY='ryve-arena-start',was=()=>{try{return sessionStorage.getItem(KEY)==='1'}catch(e){return false}};
   let intro=!calm&&opt.intro!==false&&(opt.intro===true||!was());       /* запуск света один раз за визит */
   const age=t=>!intro||t>=T?99:t;
@@ -602,7 +603,7 @@ function mount(el,opt){
   cv.addEventListener('webglcontextrestored',()=>{sets={};want='';for(const l of LY)l.lost=true;build();fit();gate()});
   return{canvas:cv,gl,T,draw:(t,g)=>{tp=t;draw(t,g)},
     sound:v=>{if(v!==undefined)snd.set(v);return snd.on},vol:v=>snd.vol(v),hit:p=>snd.hit(p),sfx:(...a)=>snd.sfx(...a),layer(l){LY.push(l);return()=>{const i=LY.indexOf(l);if(i>=0)LY.splice(i,1)}},get age(){return scene?age(now()):0},
-    restart(){if(calm){held=false;return}held=false;gate();intro=true;tp=0;t0=performance.now()/1000;snd.stop();if(run)snd.run()},play,pause,get ready(){return!!scene},get quality(){return q},
+    restart(){if(calm){held=false;return}held=false;gate();intro=true;tp=LEAD;t0=performance.now()/1000-tp;snd.stop();if(run)snd.run()},play,pause,get ready(){return!!scene},get quality(){return q},
     destroy(){live=false;pause();snd.end();ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',gate);cv.remove()}}}
 window.Arena={mount,T,synth:sr=>synth(sr,lights())};
 })();

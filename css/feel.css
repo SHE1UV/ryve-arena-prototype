@@ -177,11 +177,13 @@ html{--pd:1}html[data-dir=b]{--pd:-1}
 /* ---- стрелка у края строки: справа есть ещё ---- */
 .rwn{display:none}
 .shop .rwx.mr>.rwn{position:sticky;z-index:3;right:var(--rp,0px);flex:none;align-self:stretch;display:grid;place-items:center end;width:52px;min-width:0;margin-left:-52px;padding-right:4px;border-radius:0 14px 14px 0;background:linear-gradient(90deg,#0000,#0B0A0C 62%);color:var(--ac);cursor:pointer;animation:none;scroll-snap-align:none}
+.shop .rwx>.rwn.l{position:sticky;z-index:3;left:var(--rp,0px);flex:none;align-self:stretch;display:grid;place-items:center start;width:52px;min-width:0;margin:0 -52px 0 0;padding:0 0 0 4px;border-radius:14px 0 0 14px;background:linear-gradient(270deg,#0000,#0B0A0C 62%);color:var(--ac);scroll-snap-align:none;opacity:0;pointer-events:none;transition:opacity .2s}
+.shop .rwx.ml>.rwn.l{opacity:1;pointer-events:auto;cursor:pointer}.shop .rwx:not(.ml)>.rwn.l svg{animation:none}.rwn.l svg{animation-name:rwl}@keyframes rwl{0%,100%{transform:translateX(5px);opacity:.55}50%{transform:translateX(-1px);opacity:1}}
 .shop .cats,.shop .bld .fx{--rp:-3px}@media(max-width:860px){.shop .tl,.shop .own-c{--rp:calc(var(--pad)*-1)}}
 .rwn svg{width:22px;height:22px;stroke-width:2.6;animation:rwn 1.4s ease-in-out infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 60%,#0000))}
 @keyframes rwn{0%,100%{transform:translateX(-5px);opacity:.55}50%{transform:translateX(1px);opacity:1}}
-.shop .rwx:has(>.rwn){-webkit-mask:linear-gradient(90deg,#0000,#000 var(--fl));mask:linear-gradient(90deg,#0000,#000 var(--fl));animation:none}
-.shop .cats.more:has(>.rwn)[class]:not(.less){-webkit-mask:none;mask:none}.shop .cats.more.less:has(>.rwn){-webkit-mask:linear-gradient(90deg,#0004,#000 26px);mask:linear-gradient(90deg,#0004,#000 26px)}
+.shop .rwx:has(>.rwn){-webkit-mask:none;mask:none;animation:none}
+.shop .cats[class]:has(>.rwn){-webkit-mask:none;mask:none}
 /* ---- своё количество UC ---- */
 .own{flex:1;min-width:0;min-height:0;display:flex;gap:8px;align-items:stretch}
 .own-f{flex:none;display:grid;grid-template-columns:40px minmax(0,1fr) auto 40px;width:270px;border-radius:14px;background:#141315E8;border:1px solid color-mix(in srgb,var(--ac) 55%,#0000)}
@@ -221,3 +223,5 @@ html{--pd:1}html[data-dir=b]{--pd:-1}
 @media(min-width:861px){.shead .cats,.shop .sx .dh{width:92px}.shop .sx .dh button{font-size:12px}.shead .cats{padding:4px;background:linear-gradient(180deg,#0d0d10b8,#0a0a0d80)}.shead .cats a{font-size:11.5px}.shead .cats a img{width:44px;height:26px;max-width:44px}.shead .cats a[aria-current] img{scale:1.08;translate:0 0}}
 /* телефон: подобранный вариант сразу рядом с полем, состав набора в две строки, а не обрывком */
 @media(max-width:600px){.own-c .near.on{order:-1}.shop .buy .nm .cnd{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}}
+@media(max-width:860px){.shop .own-c.rwx>.rwn.l{left:0;width:26px;padding:0;border-radius:0}.shop .own-c.rwx.mr>.rwn{width:40px;margin-left:-40px}.shop .own-c.rwx.mr>.rwn.l{width:26px;margin-left:0}}
+.shop .tl:has(>.ownc)>.rwn.l{border-radius:0;width:44px}

@@ -17,9 +17,8 @@
 .svx .svf{left:50%;top:-70%;height:156.3%;transform:translate(-50%,0);transform-origin:50% 0}.svn{inset:0}.svn .o{filter:drop-shadow(0 1.4vh 1.2vh #000a)}
 /* машины: отражение под колёсами, кузов поверх */
 .svc{left:50%;translate:-50% 0;top:0;transition:opacity .2s;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
-.svc .svw{position:absolute;left:5%;right:1%;bottom:.2vh;height:5vh;background:radial-gradient(closest-side,#000 30%,#000a 62%,#0000);transform:rotate(-2.6deg);opacity:.8}
 .svz{position:relative;width:100%}
-.svc .svm{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.9;filter:url(#svrip) blur(.16vh) brightness(.78) contrast(1.08);-webkit-mask:linear-gradient(#0000 34%,#0007 62%,#000 92%);mask:linear-gradient(#0000 34%,#0007 62%,#000 92%)}
+.svc .svm{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
 .svs{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;background:linear-gradient(104deg,#0000 38%,#ffffff24 44%,#ffffffb0 50%,#ffffff24 56%,#0000 62%) 130% 0/260% 100% no-repeat;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat;opacity:.55}
 .svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
 /* миравикс */
@@ -43,3 +42,6 @@
 @media(max-width:360px){.svv.lg b{font-size:14.5px}}
 @media(max-width:860px) and (orientation:landscape){.svv.lg b{font-size:14.5px}}
 .svv small{white-space:nowrap}
+/* Metro на узком экране: ящик отъезжает, края картинки уходят в темноту */
+.svx[data-s=metro]{scale:var(--mz,1);translate:0 calc((1 - var(--mz,1))*14%);transform-origin:50% 52%}
+@media(max-width:860px){.svx[data-s=metro]{-webkit-mask:linear-gradient(#0000,#000 14% 86%,#0000),linear-gradient(90deg,#0000 2%,#000 12% 88%,#0000 98%);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 14% 86%,#0000),linear-gradient(90deg,#0000 2%,#000 12% 88%,#0000 98%);mask-composite:intersect}}

@@ -75,13 +75,15 @@ function idle(ms){clearTimeout(idT);if(ms===undefined)RT.classList.remove('idle'
   idT=setTimeout(()=>{RT.classList.remove('idle');idle(9000)},4600)},ms===undefined?4500:ms)}
 for(const n of['pointerdown','keydown','wheel','touchmove'])document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('.swh')))idle()},{passive:true,capture:true});
 addEventListener('hashchange',()=>idle());idle(2500);
-/* кнопка-стрелка у края строки: видна, пока справа есть что показать */
+/* кнопки-стрелки у краёв строки: видны, пока с этой стороны есть что показать */
+const rwPrev=()=>`<i class="rwn l" data-a="rwn" data-v="-1" data-key="rwp" aria-hidden="true">${ic('l')}</i>`;
 const rwNext=()=>`<i class="rwn" data-a="rwn" data-key="rwn" aria-hidden="true">${ic('r')}</i>`;
 
 /* ---------- строки, которые листаются вбок ---------- */
 const A5={};
 const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt';
-const rowMark=t=>{const m=t.scrollWidth-t.clientWidth;t.classList.toggle('rwx',m>4);t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
+/* столбик (разделы и фильтры на компьютере) вбок не листается, стрелка ему не нужна */
+const rowMark=t=>{const c=getComputedStyle(t),m=c.flexDirection==='column'?0:t.scrollWidth-t.clientWidth,p=t.firstElementChild;t.classList.toggle('rwx',m>4);if(m>4&&p&&p.matches('.rwn.l')){const o=t.querySelector(':scope>.ownc');p.style.marginRight=-p.offsetWidth-(parseFloat(c.columnGap)||0)+'px';if(o)p.style.left=o.offsetWidth+2+'px'};t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
 /* свет пробегает по строке слева направо и гаснет у стрелки: видно, что дальше есть ещё, при этом ничего не сдвигается */
 function wave(t){if(!t.isConnected||document.hidden||$('dialog[open]')||$('#intro'))return;const b=t.getBoundingClientRect();if(b.bottom<60||b.top>innerHeight-20)return;[...t.children].filter(c=>!c.classList.contains('rwn')).slice(0,14).forEach((c,i)=>c.animate&&c.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)',offset:.4},{filter:'brightness(1)'}],{duration:760,delay:i*85,easing:'ease-in-out'}))}
@@ -90,7 +92,7 @@ document.addEventListener('scroll',e=>{const t=e.target;if(t.nodeType===1&&t.mat
 /* пока строку ни разу не листали, во время бездействия по ней проходит свет */
 const rowUsed=(t,v)=>{const k='row-'+t.classList[0];if(v)mark(k);else return seen(k)};
 function rowsGlow(){if(calm.matches)return;for(const t of $$('.shop .rwx.mr'))if(t.querySelector(':scope>.rwn')&&t.scrollLeft<=4&&!rowUsed(t))wave(t)}
-A5.rwn=(v,b)=>{const t=b.parentNode;rowUsed(t,1);t.scrollBy({left:t.clientWidth*.7,behavior:calm.matches?'auto':'smooth'})};
+A5.rwn=(v,b)=>{const t=b.parentNode;rowUsed(t,1);t.scrollBy({left:t.clientWidth*(v<0?-.7:.7),behavior:calm.matches?'auto':'smooth'})};
 for(const n of['touchmove','wheel'])document.addEventListener(n,e=>{const t=e.target.closest&&e.target.closest('.rwx');if(t)setTimeout(()=>{if(t.scrollLeft>12)rowUsed(t,1)},300)},{passive:true});
 /* мышкой строку тянут так же, как пальцем */
 let RD=null;document.addEventListener('pointerdown',e=>{RD=null;if(e.pointerType!=='mouse'||e.button||e.target.closest('.cats,input'))return;const t=e.target.closest('.rwx');if(t)RD={t,x:e.clientX,s:t.scrollLeft,m:0}});

@@ -24,7 +24,7 @@
     root.classList.remove('intro-on');
     up($1('#scb'),0,0);
     document.querySelectorAll('#top>div>:not(.logo)').forEach(n=>up(n,1,0));
-    [...document.querySelectorAll('#main>*')].filter(n=>n.getBoundingClientRect().top<innerHeight).forEach((n,i)=>up(n,1+i,34));
+    [...document.querySelectorAll('#main>*')].filter(n=>n.getBoundingClientRect().top<innerHeight).forEach((n,i)=>up(n,1+i,document.body.classList.contains('shop')?0:34)); // в магазине в это время включается ангар, поэтому там ничего не ездит
     up($1('#foot'),4,0);const tabs=$1('#tabs');tabs&&tabs.animate([{opacity:0},{opacity:1}],{duration:600,delay:d+260,easing:'ease-out',fill:'backwards'});
   }
 
