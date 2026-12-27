@@ -1,0 +1,107 @@
+/* Игры: выбор в турнирах, главная, регионы магазина, стрелки у строк */
+/* ---------- знаки ---------- */
+.gmt[data-g=ml]{--b:linear-gradient(145deg,#3C7BE8,#16348C)}.gmt[data-g=so2]{--b:linear-gradient(145deg,#F2A01E,#9A4B05)}.gmt[data-g=fortnite]{--b:linear-gradient(145deg,#8A5BFF,#2F6BFF)}.gmt[data-g=fc]{--b:linear-gradient(145deg,#1FCB6B,#04603A)}
+.gmt[data-g=ff]{--b:linear-gradient(145deg,#FF8A1E,#C4270B)}.gmt[data-g=brawl]{--b:linear-gradient(145deg,#FFD02E,#E88A00);--k:#1B1200}.gmt[data-g=clash]{--b:linear-gradient(145deg,#3A8BFF,#123A9E);--k:#FFD766}.gmt[data-g=codm]{--b:linear-gradient(145deg,#3E4631,#14170E);--k:#F3C64A}.gmt[data-g=ow2]{--b:linear-gradient(145deg,#F6F7F9,#C9CDD6);--k:#F2701C}
+.gmt[data-g=all]{--b:#1D2026;--k:var(--tx)}.gmt[data-g=all] svg{width:58%;height:58%}
+.gmi path{fill-rule:evenodd}
+
+/* ---------- выбор игры ---------- */
+.gp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;flex:1;min-width:0;width:100%}
+.gpb{position:relative;display:grid;justify-items:center;align-content:center;gap:8px;min-width:0;height:92px;padding:10px 4px 9px;border-radius:16px;background:var(--p1);border:1px solid var(--line);color:var(--t2);transition:border-color .2s,background .2s,color .2s}
+.gpb .gmt{width:38px;height:38px;border-radius:12px}.gpb b{max-width:100%;font-size:12.500px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpb>small{position:absolute;right:7px;top:7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ffffff14;color:var(--tx);font-size:11.500px;font-weight:600;line-height:19px;text-align:center}.gpb>small:empty{display:none}
+.gpb[aria-pressed=true]{background:#1A2312;border-color:var(--lime);color:var(--tx)}.gpb[aria-pressed=true]>small{background:var(--lime);color:var(--limeink)}
+@media(hover:hover){.gpb:hover{border-color:#4A4E57;color:var(--tx)}.gpb[aria-pressed=true]:hover{border-color:var(--lime)}}
+.fl2:has(>.gp){flex-direction:column;align-items:stretch;gap:14px;margin-bottom:14px}.fl2:has(>.gp)>.seg{align-self:flex-start}
+.gp.all{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:860px){.gp{gap:7px}.gpb{height:78px;gap:6px;padding:8px 3px 7px;border-radius:14px}.gpb .gmt{width:34px;height:34px;border-radius:11px}.gpb b{font-size:11.500px;letter-spacing:-.02em}.gpb>small{right:4px;top:4px;min-width:17px;height:17px;line-height:17px;font-size:10.500px;padding:0 4px}.fl2:has(>.gp)>.seg{align-self:stretch}}
+@media(max-width:600px){.gp.all{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.gpb:is([data-g=valorant],[data-g=brawl],[data-g=codm]) b{font-size:10.500px}}
+@media(max-width:380px){.gp{gap:6px}.gpb{padding-inline:1px}.gpb b{font-size:10.400px}.gpb:is([data-g=valorant],[data-g=brawl],[data-g=codm]) b{font-size:9.600px}.hero h1{font-size:26px!important}}@media(max-width:345px){.gpb b{font-size:9px}.gpb:is([data-g=valorant],[data-g=brawl],[data-g=codm]) b{font-size:8.400px}.hero h1{font-size:23px!important}}
+@media(min-width:861px) and (max-width:1100px){.gpb b{font-size:11.500px;letter-spacing:-.02em}.gpb:is([data-g=valorant],[data-g=brawl],[data-g=codm]) b{font-size:10.800px}}
+.ldl u i{font-style:normal}@media(max-width:345px),(min-width:861px) and (max-width:1000px){.ldl u i{display:none}}
+
+/* ---------- карточки: картинка без надписей, всё важное под ней ---------- */
+.tcx{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;color:var(--t2);font-size:14px}.tcx span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcx i{font-style:normal;color:var(--t3);margin-left:8px}
+.tcx b{flex:none;display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:15px}.tcx b svg{width:16px;height:16px}
+.tc-i::after{background:none!important}.tc-i{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.gc-t p b{color:#fff;font-weight:600;margin-left:10px;white-space:nowrap}
+.fgc .row{z-index:2}
+
+/* призовой фонд по местам */
+.prz h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.prz h2 b{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:-.02em}
+.prz ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}
+.prz li{--m:#B8C0CC;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:12px;padding:14px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--m) 16%,#0000),#0000 70%),var(--p2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--m) 26%,#0000)}
+.prz .p1{--m:#FFC94A}.prz .p3{--m:#D08B55}
+.prz i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#14100A;background:linear-gradient(150deg,color-mix(in srgb,var(--m) 55%,#fff),var(--m) 55%,color-mix(in srgb,var(--m) 70%,#000))}
+.prz li span{color:var(--t2);font-size:14px}.prz li>b{grid-column:1/-1;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+@media(max-width:480px){.prz ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.prz li{padding:12px 10px;column-gap:7px}.prz i{width:26px;height:26px;font-size:13px}.prz li span{font-size:12.500px}.prz li>b{font-size:14.500px}}
+
+/* страница турнира и новости на телефоне: сверху картинка, под ней текст */
+@media(max-width:860px){
+ .cupage,.cupage.evpg{height:auto;padding:0 var(--pad) 4px;background:none;overflow:visible;gap:0}.cupage::before{content:none}
+ .cupage>img,.cupage>picture{position:relative!important;inset:auto;order:-1;width:calc(100% + var(--pad)*2);max-width:none;margin:0 calc(var(--pad)*-1) 14px;height:clamp(180px,50vw,300px)}
+ .cupage picture img{height:100%}
+}
+
+/* ---------- главная ---------- */
+.many .games button span{white-space:nowrap}
+.hero .st{margin:8px 0 14px;font-size:17px;font-weight:500}
+.gfx{display:flex;gap:0;margin-bottom:18px}.gfx a{display:grid;gap:1px;padding:0 18px;border-left:1px solid #ffffff2e}.gfx a:first-child{padding-left:0;border:0}.gfx b{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}.gfx span{font-size:12.500px;color:#ffffffc2;white-space:nowrap}
+.hero .gfx{text-shadow:0 1px 10px #000a}.hw>.gfx{display:none}
+.tmb .stack span{width:24px;height:24px;font-size:11px;box-shadow:0 0 0 2px #15171c}.tmb{gap:9px}
+.gsl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;margin-top:18px}
+.gsc{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:14px 14px 14px 20px;overflow:hidden;transition:border-color .2s}.gsc .g{flex:1;min-width:0;display:grid;gap:4px}.gsc b{font-size:16px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.gsc small{color:var(--t2);font-size:13.500px;line-height:1.3}
+.gsi{flex:none;width:72px;height:64px;display:grid;place-items:center}.gsi img{max-width:100%;max-height:100%;object-fit:contain}.gsi.ph{width:96px;border-radius:12px;overflow:hidden}.gsi.ph img{width:100%;height:100%;object-fit:cover}
+.gsi.ico{width:52px;height:52px;border-radius:16px;background:#1A2312;color:var(--lime)}.gsi.ico svg{width:26px;height:26px}
+@media(hover:hover){.gsc:hover{border-color:#4A4E57}}
+@media(max-width:1000px){.gsl{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}.gsc{min-height:76px;padding:10px 12px 10px 16px}.gsi{width:60px;height:54px}.gsi.ph{width:84px}}
+@media(min-width:601px) and (max-width:1000px){.gsl{grid-template-columns:repeat(2,minmax(0,1fr))}.gsc:first-child:nth-last-child(3){grid-column:1/-1}}
+@media(max-width:600px){
+ .hero .gfx{display:none}.hw>.gfx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:12px 0;border-radius:18px;background:var(--p1);border:1px solid var(--line)}
+ .hw>.gfx a{padding:0 6px!important;text-align:center;border-left:1px solid var(--line)}.hw>.gfx a:first-child{border:0}.hw>.gfx b{font-size:16px}.hw>.gfx span{font-size:11.500px;color:var(--t2);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+ .hero .st{max-width:44%!important;font-size:15px;line-height:1.3;margin-bottom:14px}.games button span{font-size:14px}.games button:not([aria-pressed=true]) span{display:none}
+}
+
+/* ---------- регионы ---------- */
+.rgh{align-items:center}
+.rgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.rgs.n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}
+.rgk{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:24px;transition:border-color .2s,translate .3s var(--ease)}
+.rgi{display:block;aspect-ratio:1.7;overflow:hidden}.rgi img{width:100%;height:100%;object-fit:cover;transition:scale .7s var(--ease)}
+.rgb{display:flex;align-items:center;gap:13px;padding:18px 20px 0}.rgb b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}.rgb small{display:block;margin-top:3px;color:var(--t2);font-size:14px}
+.flg{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #ffffff33}.flg svg{display:block;width:100%;height:100%}
+.rgf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:auto 0 0;padding:14px 20px 18px;color:var(--t2);font-size:14.500px}.rgf b{color:var(--tx);font-weight:600}.rgf .go-a{width:42px;height:42px;font-style:normal;background:#ffffff14}.rgf .go-a svg{width:19px}
+.rgk.on{border-color:var(--lime)}.rgk.on .go-a{background:var(--lime);color:var(--limeink)}
+.rgk[disabled]{cursor:default;color:var(--t2);opacity:1}.rgk[disabled] .rgi img{filter:saturate(.25) brightness(.6)}.rgk[disabled] .flg{filter:saturate(.4)}
+@media(hover:hover){.rgk:not([disabled]):hover{border-color:var(--lime);translate:0 -3px}.rgk:not([disabled]):hover .rgi img{scale:1.04}.rgk:not([disabled]):hover .go-a{background:var(--lime);color:var(--limeink)}}
+.rgn{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px 14px 20px}.rgn>svg{flex:none;color:var(--lime)}.rgn p{flex:1;color:var(--t2);font-size:14.500px;line-height:1.45}.rgn p b{color:var(--tx);font-weight:600}.rgn .b{flex:none}
+@media(max-width:860px){.rgs,.rgs.n2{grid-template-columns:minmax(0,1fr);gap:10px}.rgk{display:grid;grid-template-columns:minmax(104px,31%) minmax(0,1fr);border-radius:20px}.rgi{grid-row:1/3;aspect-ratio:auto;height:100%;min-height:124px}.rgi img{position:absolute;width:31%;min-width:104px;height:100%}.rgb{padding:14px 14px 0;gap:11px;align-items:flex-start}.rgb b{font-size:16px}.rgb small{font-size:13px}.flg{width:32px;height:32px}.rgf{padding:8px 12px 12px 14px;font-size:13.500px;min-height:40px}.rgf .go-a{width:36px;height:36px}.rgn{flex-wrap:wrap}.rgn .b{width:100%}.rgn p{font-size:13.500px;flex:1 1 200px}}
+/* регион в шапке магазина */
+.rgc{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 9px;border-radius:16px;background:var(--gl);border:1px solid var(--gb);backdrop-filter:blur(14px);white-space:nowrap;transition:border-color .2s}.rgc .flg{width:28px;height:28px}.rgc span{display:grid}.rgc small{font-size:11.500px;line-height:1.2;color:var(--t2)}.rgc b{font-size:14.500px;font-weight:600;line-height:1.2}.rgc em{font-style:normal;color:var(--lime);font-weight:600;font-size:14px;margin-left:6px}.rgc>svg{display:none}
+@media(hover:hover){.rgc:hover{border-color:var(--lime)}}
+
+@media(max-width:860px){
+ .shop main .shead:has(.rgc){flex-wrap:nowrap;gap:8px}.shop main .shead:has(.rgc)>.gt{display:none}
+ .shop main .shead .rgc{flex:1 1 0;min-width:0;height:44px;border-radius:16px;padding:0 13px 0 8px}.shop main .shead .rgc span{flex:1;min-width:0}.shop main .shead .rgc b{overflow:hidden;text-overflow:ellipsis}.shop main .shead .rgc .flg{flex:none}
+ .shop main .shead:has(.rgc)>.srch:not(:focus-within):not(:has(.inp:not(:placeholder-shown))){flex:none;width:44px;min-width:0;margin:0}.shop main .shead:has(.rgc)>.srch:not(:focus-within) .inp::placeholder{color:#0000}
+ .shop main:has(.rgc) .sndb{top:66px;left:var(--pad)}.shop main:has(.rgc) .infb{top:66px}
+ .shop main .shead:has(.srch:focus-within)>.rgc{display:none}
+ .shop main .shead:has(.cats)>.rgc{flex:none;height:50px;gap:3px;padding:0 5px 0 8px}.shop main .shead:has(.cats)>.rgc :is(span:not(.flg),em){display:none}.shop main .shead:has(.rgc) .cats a{flex:1 1 0;min-width:0;padding:0 4px}.shop main .shead:has(.cats)>.rgc>svg{display:block;width:15px;height:15px;color:var(--t2)}
+}
+
+/* ---------- стрелка у края любой строки, которую можно листать ---------- */
+.rwx:not(:has(>.rwn)){--rb:var(--bg);-webkit-mask:none;mask:none;animation:none}.card .rwx:not(:has(>.rwn)),.cx .rwx{--rb:var(--p1)}
+.gw .rwx::before,.gw .rwx::after{content:none!important}.gm svg{color:var(--lime);stroke-width:2.6}
+.rwx:not(:has(>.rwn)).mr::after,.rwx:not(:has(>.rwn)).ml::before{content:"";position:sticky;z-index:4;flex:none;align-self:stretch;width:52px;min-height:36px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CEFF43' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") no-repeat calc(100% - 4px) 50%/20px,linear-gradient(90deg,#0000,var(--rb) 68%)}
+.rwx:not(:has(>.rwn)).mr::after{right:calc(var(--rp,0px)*-1 - 3px);margin:0 0 0 calc(-52px - var(--rg,0px))}
+.rwx:not(:has(>.rwn)).ml::before{left:calc(var(--rp,0px)*-1 - 3px);margin:0 calc(-52px - var(--rg,0px)) 0 0;transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){.rwx:not(:has(>.rwn)).mr::after{animation:rwa 1.6s ease-in-out infinite}@keyframes rwa{50%{background-position:calc(100% - 9px) 50%,0 0}}}
+
+/* знак RYVE рядом с именем */
+.logo{display:flex;align-items:center;gap:11px}.logo .lgi{flex:none;width:34px;height:34px}.logo .lgi img{display:block;width:100%;height:100%;max-width:none;margin:0}
+@media(max-width:600px){.logo{gap:8px}.logo .lgi{width:30px;height:30px}.logo>img{height:10px}}@media(max-width:379px){.logo>img{height:8.500px}.logo{gap:7px}}@media(max-width:345px){.logo>img{display:none}}
+
+@media(min-width:861px){main .chips{margin-inline:0;padding-inline:0}}
+.cupage>img[src*='cups/g-']{object-position:50% 24%}.cupage picture:has(img[src*='cups/g-']) img{object-position:50% 24%}
+@media(min-width:520px) and (max-width:1000px) and (max-height:500px){.shop .logo>img{height:9px}}
+.gp.all{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:480px){.gp.all{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}

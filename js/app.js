@@ -41,7 +41,7 @@ const guest=()=>S.role==='guest', me=()=>S.role==='member'?'Osk':'Vektor';
 const inTeam=()=>S.role==='member'||S.role==='captain';
 const roster=()=>(S.full?MINE.m.concat([['Kite','Штурмовик','#B45309']]):MINE.m).filter(m=>!S.kick[m[0]]).map(m=>S.gave?[m[0],m[0]===S.gave?'Капитан':m[1]==='Капитан'?'Штурмовик':m[1],m[2]]:m);
 const hRole=()=>inTeam()&&S.game!=='pubg'?'solo':S.role;
-const games=()=>S.x==='more'?Object.assign({},GAMES,MORE):GAMES;
+const games=()=>AG;
 const cupsOf=g=>S.cups?CUPS.filter(c=>c.g===g):[];
 const nextOf=g=>cupsOf(g).filter(c=>c.off>=0).sort((a,b)=>a.off-b.off);
 const recs=g=>S.rec?TEAMS.filter(t=>t.g===g):[];
@@ -52,7 +52,7 @@ const all=c=>c.items||c.modes.flatMap(m=>m[1]);
 const itemOf=k=>{const[a,v]=k.split('@'),[g,c,i]=a.split('/'),C=catOf(g,c);if(!C)return null;
   if(i==='battle'){const b=BATTLE[v];return b&&{g,C,k,name:'ПП к окончанию битвы',sub:b[0]+' до конца, к '+(S.bt||'21:00')+' МСК, '+dm(0),p:b[1],img:'shop/pp-50k.webp'}}
   const it=all(C).find(x=>x.id===i);if(!it)return null;const q=it.qv&&it.qv[v||0];
-  return{g,C,k,name:it.full||it.n,sub:(q?q[0]:C.n)+(SHOP[g].region?', '+SHOP[g].region:''),p:q?q[1]:it.p,img:it.img}};
+  return{g,C,k,name:it.full||it.n,sub:(q?q[0]:C.n)+(regNm(g,C)?', '+regNm(g,C):''),p:q?q[1]:it.p,img:it.img}};
 const cart=()=>Object.keys(S.cart).map(itemOf).filter(Boolean).map(i=>Object.assign(i,{q:S.cart[i.k]}));
 const total=()=>cart().reduce((s,i)=>s+i.p*i.q,0), count=()=>cart().reduce((s,i)=>s+i.q,0);
 const setQ=(k,q)=>{q=Math.max(0,Math.min(99,q));if(q)S.cart[k]=q;else delete S.cart[k]};
@@ -63,7 +63,7 @@ const NAV=[['home','Главная','home'],['cups','Турниры','cup'],['te
 const route=()=>{const r=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);return r.length?r:['home']};
 const chN=()=>{const n=CH.un();return n?`<i class="nbd num" aria-label="Непрочитанных: ${n}">${n>99?'99+':n}</i>`:''};
 const avr=()=>S.bo&&S.bo.on?'fr-'+S.bo.on:'';
-const top_=r=>{const n=count(),cur=PAR[r[0]]||r[0];return`<div><a class="logo" href="#/home" aria-label="RYVE ARENA, главная">${pic('brand/logo-3.svg','RYVE ARENA')}</a>
+const top_=r=>{const n=count(),cur=PAR[r[0]]||r[0];return`<div><a class="logo" href="#/home" aria-label="RYVE ARENA, главная"><i class="lgi">${pic('brand/icon.svg')}</i>${pic('brand/logo-3.svg','RYVE ARENA')}</a>
 <nav class="nav" aria-label="Разделы" data-fx>${NAV.map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span>${k==='chat'?chN():''}</a>`).join('')}</nav>
 <div class="acts"><a class="ib" href="#/help" aria-label="Помощь${unTk()?', есть ответ':''}"${r[0]==='help'?' aria-current="page"':''}>${ic('help')}${unTk()?'<i class="dot"></i>':''}</a><a class="ib" href="#/checkout" aria-label="Корзина${n?', товаров: '+n:''}">${ic('cart')}${n?`<b class="num">${n}</b>`:''}</a>${guest()?'<button class="b go s" data-a="login">Войти</button>':`<button class="ib" data-a="bell" aria-label="Уведомления">${ic('bell')}${unN()?`<b class="num">${unN()}</b>`:''}</button><a class="ava ${avr()}" href="#/profile" aria-label="Профиль">${pic('brand/player.webp')}</a>`}</div></div>`};
 const tabs_=r=>{const cur=PAR[r[0]]||r[0];return NAV.map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span>${k==='chat'?chN():''}</a>`).join('')};
@@ -84,20 +84,23 @@ function strip(){const open=CUPS[0],w=CUPS[2],j=Object.entries(S.join).filter(([
   if(S.x==='pending')return[s('','team','Заявка в North Stars отправлена','Капитан ответит в чате или уведомлением','К командам','#/teams'),0];
   if(j){const c=CUPS.find(c=>c.id===j[0]);if(c)return[s('','ok',`${j[1]==='ready'?'Участие подтверждено':'Ты записан'}: ${c.n}`,`${dl(c.off)} в ${c.at} МСК`,'Открыть','#/cups/'+c.id),0]}
   return['',0]}
-function hero(){if(!games()[S.game])S.game='pubg';const g=games()[S.game],many=Object.keys(games()).length>3,r=hRole(),q=recs(S.game).length>0;let st,b,t=roster();
+function hero(){if(!games()[S.game])S.game='pubg';const g=games()[S.game],r=hRole(),q=recs(S.game).length>0,c=S.games&&S.cups?gNext(S.game):null;let st='',b,t=roster();
+  const tm=r==='member'||r==='captain'?`<a class="b tmb" href="#/teams/my"><span class="stack">${t.slice(0,3).map(m=>ini(m[0],m[2])).join('')}</span>Моя команда</a>`:'<button class="b" data-a="newteam">Создать команду</button>';
   if(!S.games){st='Добавь игру, и мы подберём турниры и команды';b=`<button class="b go" data-a="addgame">Выбрать игру</button>`}
-  else if(r==='member'){st=`<span class="stack">${t.map(m=>ini(m[0],m[2])).join('')}</span>${MINE.n}`;b=`<a class="b go" href="#/teams/my">Моя команда</a><a class="b" href="#/chat/team">Чат команды</a>`}
-  else if(r==='captain'){st=`<span class="stack">${t.map(m=>ini(m[0],m[2])).join('')}</span>${MINE.n}, ${t.length} из 4`;b=`<a class="b go" href="#/teams/my">Моя команда</a>`+(S.full?`<a class="b" href="#/chat/team">Чат команды</a>`:S.open?`<button class="b on" data-a="recruit">Набор открыт</button>`:`<button class="b" data-a="recruit">Открыть набор</button>`)}
-  else if(q){st=`Игроков ищут ${pl(recs(S.game).length,'команда','команды','команд')}`;b=`<a class="b go" href="#/teams">Найти команду</a><button class="b" data-a="newteam">Создать команду</button>`}
-  else{st='Собери состав или войди по коду от капитана';b=`<button class="b go" data-a="newteam">Создать команду</button><button class="b" data-a="code">Ввести код</button>`}
-  return`<section class="hw${many?" many":""}" aria-label="Команда"><div class="gw"><div class="games" role="group" aria-label="Игра">${Object.entries(games()).map(([k,x])=>`<button data-a="game" data-v="${k}" aria-pressed="${k===S.game}">${ic(x.ic)}${x.s}</button>`).join('')}</div>${many?`<button class="gm" data-a="gs" aria-label="Другие игры">${ic('r')}</button>`:''}</div><div class="hero anim ${g.ch?'out':''}" data-key="${S.game+S.games}"><div class="hero-bg">${pic(g.bg)}</div>${g.ch?`<div class="hero-ch">${pic(g.ch)}</div>`:""}<div class="hero-in"><h1>${g.t}</h1><div class="st">${st}</div><div class="row">${b}</div></div></div></section>`}
+  else if(c)b=`<a class="b go" href="#/cups/${c.id}">${c.off===0?'Играть сегодня':c.off===1?'Играть завтра':'Участвовать'}</a>`+tm;
+  else if(r==='member')b=tm.replace('"b tmb"','"b go tmb"')+`<a class="b" href="#/chat/team">Чат команды</a>`;
+  else if(r==='captain')b=tm.replace('"b tmb"','"b go tmb"')+(S.full?`<a class="b" href="#/chat/team">Чат команды</a>`:S.open?`<button class="b on" data-a="recruit">Набор открыт</button>`:`<button class="b" data-a="recruit">Открыть набор</button>`);
+  else if(q)b=`<a class="b go" href="#/teams">Найти команду</a><button class="b" data-a="newteam">Создать команду</button>`;
+  else b=`<button class="b go" data-a="newteam">Создать команду</button><button class="b" data-a="code">Ввести код</button>`;
+  const fx=S.games?gFacts(S.game):'';
+  return`<section class="hw many" aria-label="${g.n}"><div class="gw"><div class="games" role="group" aria-label="Игра">${Object.entries(games()).map(([k,x])=>`<button data-a="game" data-v="${k}" aria-pressed="${k===S.game}" aria-label="${x.n}">${ic(x.ic)}<span>${x.s}</span></button>`).join('')}</div><button class="gm" data-a="gs" aria-label="Другие игры">${ic('r')}</button></div><div class="hero anim ${g.ch?'out':''}" data-key="${S.game+S.games}"><div class="hero-bg">${pic(g.bg)}</div>${g.ch?`<div class="hero-ch">${pic(g.ch)}</div>`:""}<div class="hero-in"><h1>${g.t}</h1><div class="st">${st||GH[S.game]}</div>${fx}<div class="row">${b}</div></div></div>${fx}</section>`}
 const when=c=>`${dl(c.off)}, ${c.at} МСК`;
 function home(){
   if(S.x==='loading')return`<div class="sk" style="height:164px;margin-top:20px"></div><div class="duo"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div><div class="g3" style="margin-top:28px">${'<div class="sk" style="height:200px"></div>'.repeat(3)}</div>`;
   if(S.x==='error')return`<div style="margin-top:38px">${empty('','Не получилось загрузить главную','Проверь интернет и попробуй ещё раз','<button class="b go" data-a="retry">Повторить</button><a class="b" href="#/shop">В магазин</a>')}</div>`;
   const[s0,hot]=strip(),s=hot?s0:'',l=nextOf(S.game),r=hRole()==='solo'||guest()?recs(S.game):[];
   const cx=fyShown('cp')&&fyCup(),tx_=fyShown('tm')&&fyTeam(),l3=l.filter(c=>c!==cx),r3=r.filter(t=>t!==tx_);
-  return promoUI()+(hot?s:'')+`<div class="duo">${hero()}${calendar()}</div>`+feed()
+  return promoUI()+(hot?s:'')+`<div class="duo">${hero()}${calendar()}</div>`+(S.games?gSell(S.game):'')+feed()
   +(l3.length&&S.games?`<div class="sec"><h2>Ближайшие турниры</h2>${S.x==='org'?`<button class="b s" data-a="newcup">Создать турнир</button>`:`<a class="lnk" href="#/cups">Все${ic('r')}</a>`}</div><div class="g3">${l3.slice(0,3).map(cupC).join('')}</div>`:'')
   +newsHome()+(r3.length&&S.games?`<div class="sec"><h2>Команды ищут игроков</h2><a class="lnk" href="#/teams">Все${ic('r')}</a></div><div class="g3">${r3.slice(0,3).map(teamCard).join('')}</div>`:'')}
 
@@ -131,7 +134,7 @@ function syncTile(){if(!tile)return;if(arena&&!arena.ready){clearTimeout(rdyT);r
 /* выбран другой номинал: прежняя плитка уходит в туннель, новая выходит из него. Последний номинал запоминаем */
 const pickUC=(c,id)=>{if(c.it.id!==id&&!boxOn())swapN=1;U.sel[c.k+c.m]=id};
 const tileSize=()=>arenaWide?470:620; /* ширина плитки в точках сцены: компьютер, телефон */
-const ctx=()=>{const r=route(),g=SHOP[r[1]]?r[1]:'pubg',G=SHOP[g],C=G.cats.find(c=>c.id===r[2])||G.cats[0],k=g+'/'+C.id,m=U.mode[k]||0;
+const ctx=()=>{const r=route(),g=SHOP[r[1]]?r[1]:'pubg',G=shopG(g,r[2]),C=G.cats.find(c=>c.id===r[2])||G.cats[0],k=g+'/'+C.id,m=U.mode[k]||0;
   const base=C.modes?C.modes[m][1]:C.items,fl=C.modes?C.modes[m][2]:C.flt,fi=U.flt[k+m]??0,l=fl?base.filter(fl[fi][1]):base;
   let s=U.sel[k+m];if(!l.some(i=>i.id===s))s=l[0].id;const n=l.findIndex(i=>i.id===s),it=l[n],v=it.qv?(U.qv[it.id]||0):0;
   return{g,G,C,k,m,fl,fi,l,n,it,v,build:!!C.build,key:`${k}/${it.id}${it.qv?'@'+v:''}`,price:it.qv?it.qv[v][1]:it.p}};
@@ -146,14 +149,14 @@ function shopPage(){const c=ctx(),{G,C,l,it,k}=c,q=S.cart[c.key]||0,many=G.cats.
   const way=C.way?`<nav class="og sw" aria-label="Как получить UC">${G.cats.filter(x=>x.way).map(x=>`<a href="#/shop/${c.g}/${x.id}"${x===C?' aria-current="page"':''}>${x.way}</a>`).join('')}</nav>`:modes?opt('mode',modes,c.m,'Вид','sw'):'';
   const flt=(it.qv?opt('qv',it.qv.map(x=>x[0]),c.v,'Количество в наборе','sw'):'')+(c.fl?opt('flt',c.fl.map(f=>f[0]),c.build&&U.own?-1:c.fi,'Фильтр','fx').replace(/<\/div>$/,rwNext()+'</div>').replace(/^(<div[^>]*>)/,(m,x)=>x+rwPrev()):'')
     +(C.extra?`<div class="og tools"><button data-a="battle" aria-label="К окончанию битвы: 50 000 ПП точно ко времени">${ic('clock')}<span>К битве</span></button><button data-a="calc" aria-label="Рассчитать очки за победу в битве">${ic('calc')}<span>Расчёт</span></button></div>`:'');
-  const steps=flt?'':`<div class="gx stp">${GUIDE[C.id][2].map(x=>`<button data-a="cond" data-v="${C.id}">${ic(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
+  const steps=flt?'':`<div class="gx stp">${GUIDE[C.as||C.id][2].map(x=>`<button data-a="cond" data-v="${C.as||C.id}">${ic(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
   const side=`<div class="dh ${flt||way?'':'solo'}" data-key="dh-${C.way?'uc':C.id}">${way?`<div class="dw">${way}</div>`:''}${flt?`<div class="gx">${flt}</div>`:steps}</div>`;
-  const head=side+(!c.build||!calm.matches?sndUI():'')+`<button class="infb" data-a="cond" data-v="${C.id}" aria-label="Сводка о товаре" data-tip="Как получить">${ic('info')}</button><div class="dock ${way?'hasw':''}">${way?`<div class="dsw">${way}</div>`:''}`;
-  const main=c.build?builder(c,head):`<section class="sx"><div class="stg ${C.stage||(Sceny.has(C.id)?'sv':'')}" id="stage" tabindex="0" role="group" aria-label="${esc(it.full||it.n)}. Листай стрелками">${Sceny.has(C.id)?'<div class="svb" data-key="svb" data-keep></div>':scene(C.stage,c.key.split('@')[0],it.img,it.full||it.n)}
+  const head=side+(!c.build||!calm.matches?sndUI():'')+`<button class="infb" data-a="cond" data-v="${C.as||C.id}" aria-label="Сводка о товаре" data-tip="Как получить">${ic('info')}</button><div class="dock ${way?'hasw':''}">${way?`<div class="dsw">${way}</div>`:''}`;
+  const main=c.build?builder(c,head):`<section class="sx"><div class="stg ${C.stage||(Sceny.has(C.as||C.id)?'sv':'')}" id="stage" tabindex="0" role="group" aria-label="${esc(it.full||it.n)}. Листай стрелками">${Sceny.has(C.as||C.id)?'<div class="svb" data-key="svb" data-keep></div>':scene(C.stage,c.key.split('@')[0],it.img,it.full||it.n)}
   ${swHint(c)}</div>
   ${head}<div class="mid"><div class="tl">${rwPrev()}${l.map(i=>{const iq=i.qv?i.qv.reduce((s,_,x)=>s+(S.cart[`${k}/${i.id}@${x}`]||0),0):S.cart[`${k}/${i.id}`];return`<button class="ti" data-a="sel" data-v="${i.id}" aria-pressed="${i.id===it.id}"${/ ПП$/.test(i.n)?` aria-label="${i.n}, ${rub(i.p)}"`:''}><b>${i.n.replace(/ ПП$/,'')}</b><small class="num">${i.sub?i.sub+', ':''}${rub(i.p)}</small>${iq?`<u>${iq}</u>`:''}</button>`}).join('')}${rwNext()}</div></div>
   <div class="buy"><div class="nm"><b>${it.full||it.n}</b><span class="cnd">${it.qv?it.qv[c.v][0]+' в наборе':C.cond==='hand'?'Передаёт оператор':C.cond==='code'?'Код придёт в заказ':'На игровой ID'}</span><div class="pc num">${rub(c.price)}</div></div><div class="act">${q?qtyUI(q,c.key)+`<a class="b go" href="#/checkout">В корзину</a>`:`<button class="b go" data-a="add" data-v="${c.key}"><span>Добавить</span><b class="num">${rub(c.price)}</b></button>`}</div></div></div></section>`;
-  return`<div class="shead ${many?'many':''}"><a class="ib" href="#/shop" aria-label="Все игры">${ic('l')}</a><div class="gt"><h1>${G.n}</h1>${G.region?`<p>${G.region}</p>`:''}</div>
+  return`<div class="shead ${many?'many':''}"><a class="ib" href="#/shop" aria-label="Все игры">${ic('l')}</a><div class="gt"><h1>${G.n}</h1></div>${G.rg?regChip(c.g,G.rg):''}
   ${G.cats.length>1?`<nav class="cats" aria-label="Категории">${rwPrev()}${G.cats.filter(x=>!x.way||x===G.cats[0]).map(x=>`<a href="#/shop/${c.g}/${x.id}"${x===C||x.way&&C.way?' aria-current="page"':''}>${pic('shop/'+x.ic+(x.ic.includes('.')?'':'.webp'))}<span>${x.way?'UC':x.n}</span></a>`).join('')}${rwNext()}</nav>`:''}
   <div class="srch"><input class="inp" id="q" type="search" placeholder="Найти товар" value="${esc(U.q)}" aria-label="Найти товар" autocomplete="off">${ic('find')}${found?`<div class="card res">${found.length?found.map(({i,x})=>`<button data-a="found" data-v="${x.id}|${i.id}">${pic(i.img)}<span>${i.full||i.n}<br><small class="note">${x.n}</small></span><b class="num">${rub(i.p)}</b></button>`).join(''):'<p class="note" style="padding:14px">Ничего не нашли. Попробуй число или название</p>'}</div>`:''}</div></div>${main}`}
 /* UC: набираешь паки прямо в плитках, UC и цена складываются, по ID и кодом вместе */
@@ -226,20 +229,20 @@ function kids(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((y,i)
   if(x.nodeName==='INPUT'){if(x.type==='radio'||x.type==='checkbox')x.checked=y.hasAttribute('checked');else if(was!==y.getAttribute('value')&&document.activeElement!==x)x.value=y.getAttribute('value')||'';return}
   if(!('keep'in x.dataset))kids(x,y)});A.slice(B.length).forEach(n=>n.remove())}
 const paint=(el,h)=>{const t=document.createElement('template');t.innerHTML=h;kids(el,t.content)};
-const PAGES={home,cups:r=>r[1]?cupPage(r[1]):cupsPage(),teams:r=>r[1]?myTeam():teamsPage(),match:r=>matchPage(r[1]),league:r=>leaguePage(r[1]),ladder:r=>ladderPage(r[1]),org:r=>orgPage(r[1]),join:r=>joinPage(r[1]),calendar:calPage,services:servPage,help:helpPage,chat:r=>CH.page(r[1]),events:r=>r[1]?eventPage(r[1]):eventsPage(),news:r=>r[1]==='live'?newsLive():r[1]?newsOne(r[1]):newsPage(),bonus:bonusPage,fair:fairPage,control:controlPage,shop:r=>r[1]?shopPage():shopRoot(),checkout,order:r=>orderPage(r[1]),profile,links:linksPage,player:playerPage,pass:r=>FEAT.pass?passPage():PAGES.nf404(),live:livePage,clips:clipsPage,widget:widgetPage,doc:r=>docPage(r[1]),
+const PAGES={home,cups:r=>r[1]?cupPage(r[1]):cupsPage(),teams:r=>r[1]?myTeam():teamsPage(),match:r=>matchPage(r[1]),league:r=>leaguePage(r[1]),ladder:r=>ladderPage(r[1]),org:r=>orgPage(r[1]),join:r=>joinPage(r[1]),calendar:calPage,services:servPage,help:helpPage,chat:r=>CH.page(r[1]),events:r=>r[1]?eventPage(r[1]):eventsPage(),news:r=>r[1]==='live'?newsLive():r[1]?newsOne(r[1]):newsPage(),bonus:bonusPage,fair:fairPage,control:controlPage,shop:r=>regAsk(r)?regPage(r[1]):r[1]?shopPage():shopRoot(),checkout,order:r=>orderPage(r[1]),profile,links:linksPage,player:playerPage,pass:r=>FEAT.pass?passPage():PAGES.nf404(),live:livePage,clips:clipsPage,widget:widgetPage,doc:r=>docPage(r[1]),
  nf404:()=>`<div style="margin-top:26px">${empty('brand/store-search-empty.webp','Такой страницы нет','Ссылка устарела или в адресе опечатка','<a class="b go" href="#/home">На главную</a><a class="b" href="#/help">Помощь</a>')}</div>`};
 const PAR={checkout:'shop',order:'shop',services:'shop',match:'cups',league:'cups',ladder:'cups',org:'cups',calendar:'cups',events:'news',join:'teams',bonus:'shop',fair:'cups',control:'cups',player:'teams',pass:'home',live:'cups',clips:'cups',widget:'cups'};
 const TITLE={home:'Главная',cups:'Турниры',teams:'Команды',chat:'Общение',events:'События',news:'Новости',shop:'Магазин',checkout:'Корзина',order:'Заказ',profile:'Профиль',links:'Привязки',match:'Матч',league:'Лиги',ladder:'Ладдеры',org:'Пульт организатора',join:'Приглашение',calendar:'Календарь',services:'Игровые услуги',help:'Помощь',nf404:'Страница не найдена',bonus:'Бонусы',fair:'Честная игра',control:'Проверка',player:'Игрок',pass:'Сезонный пропуск',live:'Прямой эфир',clips:'Клипы',widget:'Виджет'};
 const ttl=r=>{const c=r[1]&&CUPS.find(c=>c.id===r[1]);return r[0]==='doc'?(LEGAL[r[1]]||['Документы'])[0]:c?c.n:r[0]==='league'&&LG.some(l=>l.id===r[1])?LG.find(l=>l.id===r[1]).n:r[0]==='ladder'&&LD.some(l=>l.id===r[1])?LD.find(l=>l.id===r[1]).n:r[0]==='events'&&EVENTS.some(e=>e.id===r[1])?EVENTS.find(e=>e.id===r[1]).n:r[0]==='news'&&r[1]?(r[1]==='live'?'Трансляции':(NEWS.find(n=>n.id===r[1])||{n:'Новость'}).n):r[0]==='player'&&r[1]?decodeURIComponent(r[1]):r[0]==='live'&&LV.some(x=>x.id===r[1])?LV.find(x=>x.id===r[1]).n:r[0]==='clips'&&r[1]?(clGet(r[1])||{t:'Клип'}).t:r[0]==='bonus'&&r[1]?'Розыгрыши':r[0]==='shop'&&SHOP[r[1]]?SHOP[r[1]].n:TITLE[r[0]]};
 let pageKey='';
-const pkey=r=>r[0]==='shop'&&r[1]?'shop/'+r[1]:r[0]==='help'&&(!r[1]||HELP.some(h=>h[0]===r[1]))?'help':r.join('/');
-function render(){const r=route();if(!PAGES[r[0]])r[0]='nf404';const sk=r[0]==='shop'&&r[1],bar=sk;document.body.classList.toggle('shop',!!bar);Amb.set(sk&&S.snd&&!ctx().build?ctx().C.id:'');if(sk){const c=ctx(),f=FIT[c.it.img];document.body.style.setProperty('--ac',c.build||!f?'#FFB648':f[3])}document.body.classList.toggle('inchat',r[0]==='chat');
+const pkey=r=>regAsk(r)?'shop/'+r[1]+'/region':r[0]==='shop'&&r[1]?'shop/'+r[1]:r[0]==='help'&&(!r[1]||HELP.some(h=>h[0]===r[1]))?'help':r.join('/');
+function render(){const r=route();if(!PAGES[r[0]])r[0]='nf404';const sk=r[0]==='shop'&&r[1]&&!regAsk(r),bar=sk;document.body.classList.toggle('shop',!!bar);Amb.set(sk&&S.snd&&!ctx().build?ctx().C.as||ctx().C.id:'');if(sk){const c=ctx(),f=FIT[c.it.img];document.body.style.setProperty('--ac',c.build||!f?'#FFB648':f[3])}document.body.classList.toggle('inchat',r[0]==='chat');
   const k=pkey(r);if(k!==pageKey){$('#main').replaceChildren();pageKey=k}
   paint($('#scb'),scBar());paint($('#top'),top_(r));paint($('#tabs'),tabs_(r));paint($('#foot'),foot_());paint($('#main'),PAGES[r[0]](r));document.title=ttl(r)+' | RYVE ARENA';
   const th=$('.tl .foc,.tl [aria-pressed=true]');if(th){const c=ctx(),rk=c.k+c.m+'|'+c.fi;toMid(th,rk+'/'+c.it.id,rk===midR);midR=rk}else midR='';
   for(const ca of[$('.cats [aria-current]'),$('.fx [aria-pressed=true]')])if(ca){const b=ca.parentNode,x=ca.getBoundingClientRect(),y=b.getBoundingClientRect();if(x.left<y.left||x.right>y.right-20)b.scrollLeft+=x.left-y.left-(y.width-x.width)/2}
   navDrop();rowsFx();window.NavFx&&NavFx();
-  mountArena();lightUp();Sceny.sync(sk?ctx():null);const gg=$('.many .games');if(gg){const c=gg.children;gg.style.setProperty('--three',c[2].offsetLeft+c[2].offsetWidth-c[0].offsetLeft+'px')}const m=$('#msgs');if(m&&!m.closest('.cx'))m.scrollTop=m.scrollHeight;CH.after();lgAfter();ldAfter();plAfter();momAfter();save()}
+  mountArena();lightUp();Sceny.sync(sk?ctx():null);gmRow();const m=$('#msgs');if(m&&!m.closest('.cx'))m.scrollTop=m.scrollHeight;CH.after();lgAfter();ldAfter();plAfter();momAfter();save()}
 /* откуда пришли: стрелка «назад» возвращает туда же, а не всегда в один раздел */
 function came(r){const h=location.hash||'#/home',w=U.last||'',[,p,s]=w.split('/');U.last=h;if(!w||h===w)return;
   if(r[0]==='calendar'&&['home','cups','events','news'].includes(p)&&(!s||s==='live'))U.cFrom=w;if(r[0]==='events'&&r[1]&&!(p==='events'&&s))U.eFrom=w;if(r[0]==='news'&&r[1]&&r[1]!=='live'){(S.nr=S.nr||{})[r[1]]=1;if(!(p==='news'&&s&&s!=='live'))U.nFrom=w}if(r[0]==='bonus'&&['home','shop','profile','checkout'].includes(p))U.bFrom=w;if(r[0]==='player'&&p!=='player')U.pBack=w;if(r[0]==='clips'&&r[1]&&!(p==='clips'&&s))U.clB=w;if(r[0]!=='player'&&r[0]!=='profile'||r[0]!==p)U.pg='';if(r[0]==='fair'&&p!=='fair'&&p!=='control')U.fFrom=w}

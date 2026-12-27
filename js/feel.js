@@ -81,15 +81,17 @@ const rwNext=()=>`<i class="rwn" data-a="rwn" data-key="rwn" aria-hidden="true">
 
 /* ---------- строки, которые листаются вбок ---------- */
 const A5={};
-const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt';
+const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt,.srow,.brs,.ctb,.gsl';
 /* столбик (разделы и фильтры на компьютере) вбок не листается, стрелка ему не нужна */
-const rowMark=t=>{const c=getComputedStyle(t),m=c.flexDirection==='column'?0:t.scrollWidth-t.clientWidth,p=t.firstElementChild;t.classList.toggle('rwx',m>4);if(m>4&&p&&p.matches('.rwn.l')){const o=t.querySelector(':scope>.ownc');p.style.marginRight=-p.offsetWidth-(parseFloat(c.columnGap)||0)+'px';if(o)p.style.left=o.offsetWidth+2+'px'};t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
+const rowMark=t=>{const c=getComputedStyle(t),p=t.firstElementChild,z=[...t.children].filter(x=>!x.matches('.rwn')).pop();let m=c.flexDirection==='column'?0:t.scrollWidth-t.clientWidth;if(m>4&&z&&t.querySelector(':scope>.rwn'))m=Math.min(m,z.offsetLeft+z.offsetWidth-t.querySelector(':scope>:not(.rwn)').offsetLeft+(parseFloat(c.paddingLeft)||0)+(parseFloat(c.paddingRight)||0)-t.clientWidth);t.classList.toggle('rwx',m>4);if(m>4){t.style.setProperty('--rg',(parseFloat(c.columnGap)||0)+'px');if(!t.querySelector(':scope>.rwn'))t.style.setProperty('--rp',(parseFloat(c.paddingRight)||0)+'px')}if(m>4&&p&&p.matches('.rwn.l')){const o=t.querySelector(':scope>.ownc');p.style.marginRight=-p.offsetWidth-(parseFloat(c.columnGap)||0)+'px';if(o)p.style.left=o.offsetWidth+2+'px'};t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
 /* свет пробегает по строке слева направо и гаснет у стрелки: видно, что дальше есть ещё, при этом ничего не сдвигается */
 function wave(t){if(!t.isConnected||document.hidden||$('dialog[open]')||$('#intro'))return;const b=t.getBoundingClientRect();if(b.bottom<60||b.top>innerHeight-20)return;[...t.children].filter(c=>!c.classList.contains('rwn')).slice(0,14).forEach((c,i)=>c.animate&&c.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)',offset:.4},{filter:'brightness(1)'}],{duration:760,delay:i*85,easing:'ease-in-out'}))}
 function rowsFx(){for(const t of $$(ROWS)){if(!rowMark(t)||calm.matches)continue;const k=t.classList[0];if(WV[k]||t.querySelector(':scope>.rwn'))continue;WV[k]=1;let n=0;try{n=+localStorage.getItem('ryve-wave-'+k)||0}catch(e){}if(n>2)continue;setTimeout(()=>{const x=t.isConnected?t:$('.'+k);if(x){wave(x);try{localStorage.setItem('ryve-wave-'+k,n+1)}catch(e){}}},1300)}}
 document.addEventListener('scroll',e=>{const t=e.target;if(t.nodeType===1&&t.matches(ROWS))rowMark(t)},true);
 /* пока строку ни разу не листали, во время бездействия по ней проходит свет */
+/* стрелка у края любой строки: нажатие листает дальше */
+document.addEventListener('click',e=>{const t=e.target;if(!t.matches||!t.matches('.rwx')||t.querySelector(':scope>.rwn'))return;const b=t.getBoundingClientRect(),d=t.classList.contains('mr')&&e.clientX>b.right-48?1:t.classList.contains('ml')&&e.clientX<b.left+48?-1:0;if(d){rowUsed(t,1);t.scrollBy({left:d*t.clientWidth*.7,behavior:calm.matches?'auto':'smooth'})}});
 const rowUsed=(t,v)=>{const k='row-'+t.classList[0];if(v)mark(k);else return seen(k)};
 function rowsGlow(){if(calm.matches)return;for(const t of $$('.shop .rwx.mr'))if(t.querySelector(':scope>.rwn')&&t.scrollLeft<=4&&!rowUsed(t))wave(t)}
 A5.rwn=(v,b)=>{const t=b.parentNode;rowUsed(t,1);t.scrollBy({left:t.clientWidth*(v<0?-.7:.7),behavior:calm.matches?'auto':'smooth'})};

@@ -63,7 +63,7 @@ const ntTo=()=>{const l=['tg','mail'].filter(k=>S.ln[k]&&S.nt[k]).map(k=>k==='tg
 const lkCard=()=>{const l=Object.keys(LK).filter(k=>S.ln[k]);return`<section class="card pane"><h2>Привязки</h2><a class="lkc" href="#/links"><span class="lkcs">${l.slice(0,6).map(lki).join('')}</span><span class="g">${l.length>1?'Подключено: '+l.length:'Steam, FACEIT, Twitch'}</span>${ic('r')}</a></section>`};
 
 /* ---------- страница турнира ---------- */
-const lkCup=c=>c.g==='pubg'||c.off<0||guest()?'':`<div class="lkq">${lki('steam')}<span class="g">${S.ln.steam?`<b>${esc(S.ln.steam.n)}</b><small>Steam привязан</small>`:'<b>Привяжи Steam</b><small>Судья сверит аккаунт перед матчем</small>'}</span>${S.ln.steam?ic('ok'):'<button class="b s" data-a="lkadd" data-v="steam">Привязать</button>'}</div>`;
+const lkCup=c=>!['cs2','dota'].includes(c.g)||c.off<0||guest()?'':`<div class="lkq">${lki('steam')}<span class="g">${S.ln.steam?`<b>${esc(S.ln.steam.n)}</b><small>Steam привязан</small>`:'<b>Привяжи Steam</b><small>Судья сверит аккаунт перед матчем</small>'}</span>${S.ln.steam?ic('ok'):'<button class="b s" data-a="lkadd" data-v="steam">Привязать</button>'}</div>`;
 const LKS=[['Mirra','twitch','#7C3AED'],['Drax','vkl','#0E7490']];
 /* наш канал: настоящий плеер Twitch. До нажатия с Twitch ничего не грузится */
 const TWC='ryve_arena';
