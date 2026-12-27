@@ -91,16 +91,17 @@ const newsHome=()=>{if(!secOn('news'))return'';const a=nwAll().filter(n=>n.id!==
 addEventListener('hashchange',()=>stEnd());
 const STO={l:[],i:0,p:0,el:null,back:null};
 const stSl=n=>[{h:n.n,p:n.s},{h:n.f_[0][1],k:n.f_[0][0],f:n.f_.slice(1)}];
-function stDraw(){const n=nwI(STO.l[STO.i]),s=stSl(n),c=s[STO.p],e=STO.el;(S.sts=S.sts||{})[n.id]=1;
+function stDraw(){if(STO.l[STO.i].draw)return STO.l[STO.i].draw();const n=nwI(STO.l[STO.i]),s=stSl(n),c=s[STO.p],e=STO.el;(S.sts=S.sts||{})[n.id]=1;
  e.innerHTML=`<div class="sbox" data-g="${n.g}">${pic(n.img)}<div class="sbar">${s.map((_,i)=>`<i class="${i<STO.p?'d':i===STO.p?'on':''}"><u></u></i>`).join('')}</div><header>${gt(n.g,1)}<span><b>${ESP[n.g].n}</b><small>${n.w}</small></span><button class="ib" data-st="x" aria-label="Закрыть">${ic('x')}</button></header>
  <button class="szone l" data-st="-1" aria-label="Назад" tabindex="-1"></button><button class="szone r" data-st="1" aria-label="Дальше" tabindex="-1"></button>
  <div class="stxt ${STO.p?'two2':''}">${c.k?`<small>${c.k}</small>`:''}<h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}${c.f?`<dl>${c.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}<a class="b go w" href="${n.go?n.go[1]:'#/news/'+n.id}" data-st="go">${n.go?n.go[0]:'Читать'}</a></div></div>
  <button class="ib box sarr" data-st="g-1" aria-label="Предыдущая история"${STO.i?'':' disabled'}>${ic('l')}</button><button class="ib box sarr r" data-st="g1" aria-label="Следующая история">${ic('r')}</button>`;
  e.setAttribute('aria-label',n.n);const nx=STO.l[STO.i+1];if(nx)new Image().src=IMG+nx.img}
-function stGo(d,whole){const n=stSl(STO.l[STO.i]).length;if(whole){STO.i+=d;STO.p=0}else{STO.p+=d;if(STO.p>=n){STO.i++;STO.p=0}else if(STO.p<0){STO.i--;STO.p=0}}
+function stGo(d,whole){const q=STO.l[STO.i];if(q.sl&&whole)whole=0;const n=(q.sl||stSl(q)).length;if(q.sl&&(STO.p+d<0||STO.p+d>=n))return;if(whole){STO.i+=d;STO.p=0}else{STO.p+=d;if(STO.p>=n){STO.i++;STO.p=0}else if(STO.p<0){STO.i--;STO.p=0}}
  if(STO.i<0){STO.i=0;STO.p=0}if(STO.i>=STO.l.length)return stEnd();stDraw()}
 function stEnd(){if(!STO.el)return;const e=STO.el;STO.el=null;e.close();e.remove();render();const b=document.querySelector(`[data-a=story][data-v="${STO.back}"]`);b&&b.focus({preventScroll:true})}
-function stOpen(id){const l=$$('.srow [data-v]').map(b=>NEWS.find(n=>n.id===b.dataset.v));if(!l.length)return;STO.l=l;STO.i=Math.max(0,l.findIndex(n=>n.id===id));STO.p=0;STO.back=id;
+function stOpen(id){const l=$$('.srow [data-v]').map(b=>NEWS.find(n=>n.id===b.dataset.v));if(!l.length)return;STO.l=l;STO.i=Math.max(0,l.findIndex(n=>n.id===id));STO.back=id;stShow(0)}
+function stShow(p){STO.p=p;
  const e=STO.el=document.createElement('dialog');e.className='sview'+(calm.matches?' calm':'');document.body.append(e);stDraw();e.showModal();let x=0,y=0,t=0;
  e.addEventListener('cancel',v=>{v.preventDefault();stEnd()});
  e.addEventListener('animationend',v=>{if(v.target.matches('.sbar .on u'))stGo(1)});

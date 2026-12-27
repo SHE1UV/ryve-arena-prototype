@@ -37,8 +37,8 @@ const frOn=n=>!guest()&&(S.fr||{})[n];
 const frL=()=>[...new Set([...Object.keys(S.fr||{}),'Kite','Nova','Mirra','Osk','Moss','Tenzo','Drax'])].filter(n=>n!==me()&&!S.block[n]);
 
 const ACT={
- crcl(){const o=S.cart;S.cart={};render();toast('Корзина пуста',{act:'Вернуть',go(){S.cart=o;render()}})},
- crdel(v){const q=S.cart[v];delete S.cart[v];render();toast('Товар убран',{act:'Вернуть',go(){S.cart[v]=q;render()}})},
+ crcl(){const o=S.cart;S.cart={};render();toast('Корзина пуста',{act:['Вернуть',()=>{S.cart=o;render()}]})},
+ crdel(v){const q=S.cart[v];delete S.cart[v];render();toast('Товар убран',{act:['Вернуть',()=>{S.cart[v]=q;render()}]})},
  cradd(v){setQ(v,(S.cart[v]||0)+1);render()},
  prap(){const i=$('#prc'),c=i.value.trim().toUpperCase();U.prv=c;U.pre='';if(!c)U.pre='Введи код';else if(!PRC[c])U.pre='Такого кода нет или он закончился';else{S.pr=c;U.prv=''}render();if(S.pr)toast('Промокод применён')},
  prdel(){S.pr='';render()},

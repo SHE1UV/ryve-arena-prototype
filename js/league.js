@@ -97,7 +97,7 @@ const vDone=v=>!!v&&vEnd(v)&&(v.bo===3||!!v.side);
 const vMaps=(v,c)=>[...v.st.filter(s=>s.a==='pick').map(s=>[s.m,s.w]),[vLeft(v,c)[0][0],2]];
 const SIDE=['Защита','Атака'];
 /* матч турнира или матч лиги в одном виде */
-function matchCtx(id){if(/^d-/.test(id||''))return ldCtx(id);if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);const so=j&&sdOp(c);return j?{c,j,op:so||'Kite',opc:so?ldCol(so):'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
+function matchCtx(id){if(/^d-/.test(id||''))return ldCtx(id);if(/^t-/.test(id||''))return tbCtx(id);if(!/^l-/.test(id||'')){const c=CUPS.find(c=>c.id===id),j=c&&joined(id);const so=j&&sdOp(c);return j?{c,j,op:so||'Kite',opc:so?ldCol(so):'#B45309',bo:/^BO3/.test(c.len)?3:1,back:'#/cups/'+id}:null}
  const[,lid,r]=id.split('-'),L=LG.find(l=>l.id===lid&&l.solo);if(!L||!lgMy())return null;const x=lgRun(L),n=+r||x.cur,m=x.mm[n];if(!m)return null;return{lg:L,x,n,c:{id:`l-${lid}-${n}`,g:L.g,n:L.n+', '+lgRn(n).toLowerCase(),f:L.f,at:L.at,off:0,len:m.bo===3?'BO3':'BO1',map:'Выбирают игроки',c:16,max:16},j:'ready',op:m.op,opc:lgT(m.op).c[1],bo:m.bo,back:'#/league/'+lid}}
 const cupBy=id=>CUPS.find(c=>c.id===id)||(matchCtx(id)||{}).c;
 
@@ -111,9 +111,9 @@ const vPicked=(M,v)=>{const mp=vMaps(v,M.c);return`<section class="card pane"><h
 
 /* ---------- ход времени: ответ соперника, таймер, подтверждение счёта ---------- */
 const VT={iv:0,k:'',t:0};
-function lgAfter(){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return clearInterval(VT.iv),VT.iv=0,VT.k='';const need_=()=>{const m=S.mt[M.c.id]||{},v=S.vt&&S.vt[M.c.id];return m.s===1&&v&&!vDone(v)||(M.lg||M.ld)&&m.s===4};if(need_()){if(!VT.iv)VT.iv=setInterval(lgTick,200);lgTick(1)}else{clearInterval(VT.iv);VT.iv=0;VT.k=''}}
+function lgAfter(){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return clearInterval(VT.iv),VT.iv=0,VT.k='';const need_=()=>{const m=S.mt[M.c.id]||{},v=S.vt&&S.vt[M.c.id];return m.s===1&&v&&!vDone(v)||(M.lg||M.ld||M.tb)&&m.s===4};if(need_()){if(!VT.iv)VT.iv=setInterval(lgTick,200);lgTick(1)}else{clearInterval(VT.iv);VT.iv=0;VT.k=''}}
 function lgTick(quiet){const r=route(),M=r[0]==='match'&&matchCtx(r[1]);if(!M)return lgAfter();const id=M.c.id,m=S.mt[id]||{},v=S.vt&&S.vt[id],k=id+'|'+m.s+'|'+(v?v.st.length+'|'+(v.side||''):'');if(k!==VT.k){VT.k=k;VT.t=Date.now()}const el=Date.now()-VT.t;
- if((M.lg||M.ld)&&m.s===4){if(!quiet&&el>1800){if(M.ld)ldDone(M,m);else S.lg.r[M.n]=[m.a,m.b];S.mt[id]=Object.assign({},m,{s:6});VT.k='';render();toast(M.op+' подтвердил счёт')}return}
+ if((M.lg||M.ld||M.tb)&&m.s===4){if(!quiet&&el>1800){if(M.tb)tbDoneNow(M,m);else if(M.ld)ldDone(M,m);else S.lg.r[M.n]=[m.a,m.b];S.mt[id]=Object.assign({},m,{s:6});VT.k='';render();toast(M.op+(M.tb?' подтвердили счёт':' подтвердил счёт'))}return}
  if(!v||m.s!==1||vDone(v))return;const e=$('#vtm');
  if(vEnd(v)){if(v.f===1&&!quiet&&el>1300){v.side=SIDE[lgH(id)%2];render()}else if(v.f===0&&!quiet&&el>30000){v.side=SIDE[0];render();toast('Время вышло, сторона: защита')}return}
  const w=vWho(v);if(e)e.textContent=w?'':Math.max(0,Math.ceil((3e4-el)/1000));if(quiet)return;

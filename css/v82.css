@@ -1,0 +1,57 @@
+/* RYVE ARENA v82: карточка игрока, страница команды, бой, прогнозы, итоги месяца, Telegram */
+/* плитки в профиле */
+.pfx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.pfx+.two{margin-top:18px}
+.pxt{display:flex;align-items:center;gap:18px;padding:12px 20px 12px 14px;text-align:left;min-height:116px;overflow:hidden;color:inherit;font:inherit;cursor:pointer}.pxt .g{flex:1;min-width:0}.pxt b{display:block;font-size:18px;line-height:1.2}.pxt small{display:block;color:var(--t2);font-size:14px;margin-top:4px}.pxt>svg{color:var(--t2);flex:none}
+.pxt-i{width:66px;height:92px;flex:none;display:grid;place-items:center}.pxt-i img{width:100%;height:100%;object-fit:contain;transition:scale .3s var(--ease)}.pxt-i .sk{width:62px;height:88px;border-radius:9px}
+.pxt-i.pmo{border-radius:14px;background:linear-gradient(160deg,#2F8F6B,#173B6B);align-content:center;text-align:center;color:#fff}.pxt-i.pmo b{font-size:28px;font-weight:800;line-height:1}.pxt-i.pmo i{font-style:normal;font-size:12px;margin-top:4px}
+@media(hover:hover){.pxt:hover{border-color:var(--line2)}.pxt:hover .pxt-i img{scale:1.06}}
+@media(max-width:860px){.pfx{gap:10px;margin-top:14px}.pxt{gap:12px;padding:10px 12px;min-height:88px}.pxt-i{width:50px;height:70px}.pxt-i .sk{width:46px;height:66px}.pxt-i.pmo b{font-size:21px}.pxt-i.pmo i{font-size:11px;margin-top:2px}.pxt b{font-size:15px}.pxt small{display:none}.pxt>svg{display:none}}
+.rcg{margin:0 0 12px;padding:0;flex-wrap:wrap}
+/* страница команды */
+.tph{position:relative;display:flex;align-items:center;gap:22px;margin-top:26px;padding:26px 28px;overflow:hidden;isolation:isolate;background:linear-gradient(100deg,color-mix(in srgb,var(--z) 62%,#07080A),#0B0D10 62%)}
+.tph .crest{width:108px;height:108px;flex:none;filter:drop-shadow(0 10px 22px #0009)}.tph-n{flex:1;min-width:0}.tph h1{font-size:clamp(25px,3vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere}.tph-n p{color:#ffffffd1;margin-top:8px;display:flex;align-items:center;gap:8px}.tph .row{margin:0;flex:none}.tph>.ib{background:#0006;color:#fff;align-self:flex-start}
+@media(max-width:860px){.tph{margin:0 calc(var(--pad)*-1);border-radius:0;border-inline:0;padding:16px var(--pad) 18px;flex-wrap:wrap;gap:14px}.tph .crest{width:72px;height:72px}.tph-n{flex:1 1 150px}.tph .row{width:100%;display:flex}.tph .row .b{flex:1}}
+.tro{list-style:none;margin:0;padding:0;display:grid;gap:14px}.tro li{display:flex;align-items:center;gap:14px}.tro .mdl{width:46px;height:50px;flex:none}.tro b{display:block}.tro small{color:var(--t2);font-size:13px}
+.tmz .note{margin-top:4px}.pfw>aside .kv.okv{margin:0}
+.pcm-h .crest{width:46px;height:46px}
+/* бой команд */
+.tbv{display:flex;align-items:center;gap:16px}.tbv .crest{width:62px;height:62px;flex:none}.tbv>div{flex:1;min-width:0}.tbv>div:not(:first-child):not(:last-child){text-align:center}.tbv small{color:var(--lime);font-size:13px;font-weight:600}.tbv b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}.tbv p{color:var(--t2);margin-top:3px}
+.tbp{background:radial-gradient(70% 160% at 0 0,#22300f,#0000),var(--p1);border-color:var(--limeline)}.tbp.no{background:var(--p1);border-color:var(--line)}.tbp .row{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}.tbp .row .b{flex:1 1 auto}
+.tbi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--limebg);color:var(--lime);flex:none}.tbi svg{width:28px;height:28px}
+.sheet .tbv{padding:4px 0 8px}.sheet .tbv+h3,.sheet .tbo+h3{font-size:14px;color:var(--t2);font-weight:500;margin:16px 0 8px}
+.tbo{display:flex;flex-wrap:wrap;gap:8px}.tbo button{flex:1 1 84px;min-height:46px;padding:0 12px;border-radius:14px;background:var(--p2);border:1px solid var(--line);color:var(--tx);font:inherit;font-weight:500;white-space:nowrap}.tbo button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--limeink);font-weight:600}
+.tbc .crest{width:100%;height:100%}.cav.tbc{background:none}
+.vs .crest{width:72px;height:72px}
+.tgl{margin:14px auto 0;display:flex}
+/* прогнозы */
+.cpi{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;margin:18px 0 14px}.cpi p{font-size:17px}.cpi .note b{color:var(--tx)}
+.cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cpg .cpc{padding:18px 20px}
+.cpc-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.cpc-h h2{margin:0;font-size:20px}.cpc-h h2 b{font-size:24px;font-weight:800;letter-spacing:-.01em}.cpc-h small{color:var(--t2)}
+.cpo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cpo button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 14px;border-radius:16px;background:var(--p2);border:1px solid var(--line);color:var(--tx);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}.cpo button>i{position:absolute;inset:0 auto 0 0;z-index:-1;background:#ffffff12;transition:width .5s var(--ease)}.cpo .crest{width:44px;height:44px;flex:none}.cpo b{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}.cpo span{font-weight:700}
+.cpo button[aria-pressed=true]{border-color:var(--lime);background:var(--limebg)}.cpo button[aria-pressed=true]>i{background:#ceff4326}.cpo button[aria-pressed=true] span{color:var(--lime)}.cpo button:disabled{opacity:.5;cursor:default}
+@media(hover:hover){.cpo button:not(:disabled):not([aria-pressed=true]):hover{border-color:var(--line2);background:var(--p3)}}
+.cpm{margin-top:14px}.cpm small{display:block;color:var(--t2);font-size:14px;margin-bottom:8px}.cpm .seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.cpm .seg button{padding:0 6px;white-space:nowrap}.cpc>.note{margin-top:12px}.cpn{margin-top:16px;max-width:760px}
+.cpr{display:flex;align-items:center;gap:16px;padding:16px 20px;margin-top:18px;background:radial-gradient(60% 200% at 0 50%,#2c4010,#0000),var(--p1);border-color:var(--limeline)}.cpr>svg{width:30px;height:30px;color:var(--lime);flex:none}.cpr .g{flex:1;min-width:0}.cpr b{display:block;font-size:18px}.cpr small{color:var(--t2)}
+@media(max-width:860px){.cpg{grid-template-columns:minmax(0,1fr);gap:12px}.cpg .cpc{padding:16px}.cw2 .cpc.pane{order:-3}.cpi{margin:14px 0}.cpi p{font-size:15px}}
+.cpc{container-type:inline-size}@container(max-width:560px){.cpo button{flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:118px;padding:12px 8px}.cpo b{flex:none;font-size:15px}}
+@media(max-width:480px){.cpr{flex-wrap:wrap;gap:12px}.cpr .b{width:100%}.cpm .seg button{font-size:13px}}
+@media(max-width:600px){.clt2 .seg{width:100%;display:grid;grid-template-columns:auto auto auto auto}.clt2 .seg a{padding:0 4px;font-size:14px}}
+/* итоги месяца */
+.mox .stxt h2.moh{font-size:clamp(40px,11dvh,68px);color:var(--lime);overflow-wrap:anywhere}.mox .stxt h2.mbg{font-size:clamp(56px,16dvh,112px);line-height:.95;color:var(--lime);letter-spacing:-.04em}.mox h2.mbg i{font-style:normal;font-size:.5em;color:#ffffffa6}.mox .stxt small{display:block;margin-bottom:8px;font-size:17px;color:#fff}.mox::before{background:linear-gradient(#000000A6,#0000 26%,#04050759 40%,#040507F2 78%,#040507FA)}
+.mox .stxt>*{animation:moi .5s var(--ease) both}.mox .stxt>:nth-child(2){animation-delay:.08s}.mox .stxt>:nth-child(3){animation-delay:.16s}.mox .stxt>:nth-child(n+4){animation-delay:.24s}@keyframes moi{from{opacity:0;translate:0 18px}}
+.mol{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}.mol li{display:flex;align-items:center;gap:12px}.mol span:not(.gmt){flex:1;min-width:0}.mol span b{display:block;font-size:15px;font-weight:500}.mol span i{display:block;height:8px;border-radius:4px;background:var(--lime);margin-top:6px}.mol>li>b{font-size:20px}
+.mog{display:block;width:100%;height:clamp(70px,15dvh,130px);margin:16px 0 4px;overflow:visible}.mog polyline{fill:none;stroke:var(--lime);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.mog polygon{fill:#ceff4324}
+.mom{display:flex;margin-bottom:18px}.mom .in{width:92px;height:92px;font-size:34px;border-radius:50%;box-shadow:0 0 0 4px #07080A}.mom .in+.in{margin-left:-18px}
+.sview.calm .stxt>*{animation:none}
+@media(max-height:480px){.mox .stxt h2.mbg,.mox .stxt h2.moh{font-size:40px}.mox .stxt small{margin-bottom:2px;font-size:14px}.mol{margin-top:6px;gap:4px}.mom .in{width:48px;height:48px;font-size:20px}.mom{margin-bottom:6px}.mog{height:60px;margin:6px 0}}
+/* чат с ботом */
+.tgw{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0E1621}.tgw header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#17212B}.tgw header b{display:block;line-height:1.2}.tgw header small{color:#8FA3B5;font-size:13px}
+.tgc{padding:18px 14px;display:grid;justify-items:start;gap:6px}.tgbx{position:relative;background:#1B2A38;border-radius:16px 16px 6px 16px;padding:12px 16px 24px;width:min(100%,360px);line-height:1.45}.tgbx p+p{margin-top:10px}.tgbx i{font-style:normal;display:inline-block;width:18px;color:#8FA3B5}.tgbx i.y{color:var(--lime)}.tgbx i.n{color:#FF8A8A}.tgbx time{position:absolute;right:14px;bottom:6px;font-size:12px;color:#8FA3B5}
+.tgk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:min(100%,360px)}.tgk button{display:grid;place-items:center;text-align:center;padding:0 8px;min-height:46px;border:0;border-radius:12px;background:#2B3B4B;color:#fff;font:inherit;font-weight:600;cursor:pointer}.tgk button:last-child:nth-child(odd){grid-column:1/-1}@media(hover:hover){.tgk button:hover{background:#38506A}}
+.tgr{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tgr .b{flex:1}
+.pkp{margin-top:18px}.phd+.pkp{margin-top:4px}
+.mox .stxt h2.mbg.lng{font-size:clamp(44px,11dvh,72px)}
+@media(max-width:860px){.pxt b{font-size:14px;hyphens:auto}.pxt .g{overflow:hidden}}@media(max-width:350px){.pxt{gap:9px;padding:10px 8px}.pxt-i{width:42px;height:60px}.pxt b{font-size:13px}}
+.tbo button{text-align:center;justify-content:center}.tph-n p{text-wrap:balance}
+@media(max-width:860px){.pfw .phd:has(.pfm){flex-wrap:wrap;gap:12px}.pfw .phd:has(.pfm) h2{width:100%}.pfw .phd .pfm{width:100%}.pfw .phd .pfm i{height:30px}.pfw .phd+.pkp{margin-top:14px}}
+.pfw .phd:has(.pfm) h2{margin:0}
