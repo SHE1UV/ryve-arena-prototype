@@ -1,0 +1,46 @@
+/* Выключатели разделов, игр и товаров. Основа приходит в config.js с сервера.
+   Правки со страницы #/admin лежат в браузере и видны только тому, кто их сделал. */
+'use strict';
+const CFG=window.RYVE_CONFIG||{};
+let CFL=(()=>{try{return JSON.parse(localStorage.getItem('ryve-cfg')||'{}')||{}}catch(e){return{}}})();
+/* путь: 's.shop', 'g.cs2', 'g.cs2.cups', 'i.pubg/uc-id' */
+const cfBase=p=>{const[k,a,b]=p.split('.');if(k==='s')return(CFG.sections||{})[a]!==false;if(k==='i')return(CFG.shop||{})[a]!==false;const g=(CFG.games||{})[a];return g===false?false:!g?true:b?g[b]!==false:g.on!==false};
+const cfOn=p=>p in CFL?!!CFL[p]:cfBase(p);
+const secOn=k=>!k||cfOn('s.'+k), gmOn=(g,b)=>!g||g==='ryve'||cfOn('g.'+g)&&(!b||cfOn('g.'+g+'.'+b));
+const catOn=(g,c)=>gmOn(g,'shop')&&cfOn('i.'+g+'/'+c);
+const CFS=[['cups','Турниры','cup'],['league','Лиги','crown'],['ladder','Ладдеры','lad'],['live','Прямой эфир','eye'],['clips','Клипы','play'],['calendar','Календарь','cal'],['orgs','Организаторы','ok'],['teams','Команды','team'],['players','Профили игроков','user'],['chat','Общение','chat'],['news','Новости','news'],['stories','Важное в сторис','spark'],['events','События','fire'],['promo','Баннеры на главной','img'],['shop','Магазин','shop'],['bonus','Бонусы и розыгрыши','gift'],['services','Игровые услуги','wrench'],['pass','Сезонный пропуск','crown'],['help','Помощь','help'],['support','Кнопка поддержки справа внизу','chat']];
+const CFG_G=[['cups','Турниры'],['teams','Команды'],['news','Новости'],['ladder','Ладдеры'],['live','Эфир'],['shop','Магазин']];
+/* какой раздел отвечает за страницу */
+const SEC={cups:'cups',match:'cups',org:'cups',league:'league',ladder:'ladder',live:'live',widget:'live',clips:'clips',calendar:'calendar',orgs:'orgs',o:'orgs',invite:'orgs',teams:'teams',join:'teams',player:'players',chat:'chat',news:'news',events:'events',shop:'shop',checkout:'shop',order:'shop',bonus:'bonus',services:'services',pass:'pass',help:'help'};
+const rtOn=h=>{const r=h.replace(/^#\/?/,'').split('/');if(!secOn(SEC[r[0]]))return false;if(r[0]==='shop'&&r[1]&&SHOP[r[1]]){if(!gmOn(r[1],'shop')||!shOn(r[1]))return false;if(r[2]&&CFR.sh[r[1]].some(c=>c.id===r[2])&&!catOn(r[1],r[2]))return false}return true};
+/* списки сайта без выключенного. Полные копии остаются здесь, поэтому всё можно включить обратно */
+const CFR={sh:{}};
+const shOn=g=>CFR.sh[g].some(c=>catOn(g,c.id));
+const cfSet=(l,k,f)=>{CFR[k]=CFR[k]||[...l];l.splice(0,l.length,...CFR[k].filter(f))};
+function cfApply(){
+ for(const g in SHOP){CFR.sh[g]=CFR.sh[g]||[...SHOP[g].cats];const l=CFR.sh[g].filter(c=>catOn(g,c.id));if(l.length)SHOP[g].cats.splice(0,SHOP[g].cats.length,...l)}
+ cfSet(CUPS,'cups',c=>gmOn(c.g,'cups')&&(!c.org||secOn('orgs')));cfSet(TEAMS,'teams',t=>gmOn(t.g,'teams'));cfSet(PLAYERS,'pl',p=>gmOn(p.g,'teams'));
+ cfSet(EVENTS,'ev',e=>gmOn(e.g||'pubg','news')&&(!e.org||secOn('orgs')));cfSet(NEWS,'news',n=>gmOn(n.rg||n.g,'news'));cfSet(SERV,'serv',s=>gmOn(s.g));cfSet(LV,'lv',x=>gmOn(x.g,'live'));cfSet(LD,'ld',x=>gmOn(x.g,'ladder'));cfSet(PROMO,'pr',p=>!p.to||rtOn(p.to))}
+/* после отрисовки прячем ссылки, которые ведут в выключенные места */
+function cfHide(){for(const a of document.querySelectorAll('#main a[href^="#/"],#foot a[href^="#/"],#top a[href^="#/"]'))if(!rtOn(a.getAttribute('href'))){const c=a.classList.contains('open')&&a.closest('article,.card,li')||a;c.hidden=true}}
+const cfOff=()=>`<div style="margin-top:26px">${empty('brand/store-search-empty.webp','Раздел временно закрыт','Мы скоро его откроем. Остальное работает как обычно','<a class="b go" href="#/home">На главную</a>')}</div>`;
+
+/* ---------- страница «Управление» ---------- */
+const cfKeep=()=>{try{Object.keys(CFL).length?localStorage.setItem('ryve-cfg',JSON.stringify(CFL)):localStorage.removeItem('ryve-cfg')}catch(e){}cfApply();S.mg&&(S.game=myG().includes(S.game)?S.game:myG()[0])};
+/* готовый файл для сервера: только то, что отличается от «всё включено» */
+function cfOut(){const o={version:1,sections:{},games:{},shop:{}};CFS.forEach(([k])=>{if(!cfOn('s.'+k))o.sections[k]=false});
+ Object.keys(AG).forEach(g=>{const x={};if(!cfOn('g.'+g))x.on=false;CFG_G.forEach(([b])=>{if(!cfOn('g.'+g+'.'+b))x[b]=false});if(Object.keys(x).length)o.games[g]=x});
+ for(const g in CFR.sh)CFR.sh[g].forEach(c=>{if(!cfOn('i.'+g+'/'+c.id))o.shop[g+'/'+c.id]=false});return o}
+function adminPage(){const n=CFS.filter(x=>cfOn('s.'+x[0])).length,G=Object.keys(AG),gn=G.filter(g=>cfOn('g.'+g)).length,ch=Object.keys(CFL).length,rows=(l,f)=>`<ul class="list cfl">${l.map(f).join('')}</ul>`,cn=(g,c)=>c.n+(regNm(g,c)?', '+regNm(g,c):'')+(c.way==='code'||/code/.test(c.id)?', кодом':c.way?', по ID':'');
+ return`<div class="ph"><div><h1>Управление</h1><p class="note">Что видят игроки на сайте. Включение и выключение действует сразу</p></div><span class="sp"></span>${ch?`<button class="b" data-a="cfres">${ic('reply')}Вернуть как было</button>`:''}<button class="b go" data-a="cfdl">${ic('code')}Скачать config.js</button></div>
+ <section class="card cfn">${ic('info')}<p>Здесь правки видишь только ты. Чтобы они появились у всех, сервер отдаёт такой же config.js, а эта страница работает через вход администратора.</p></section>
+ <div class="cfg3"><section class="card pane"><h2>Разделы<small class="num">${n} из ${CFS.length}</small></h2>${rows(CFS,([k,nm,i])=>`<li>${ic(i)}<span class="g">${nm}</span>${sw('cft','s.'+k,cfOn('s.'+k),nm)}</li>`)}</section>
+ <section class="card pane"><h2>Игры<small class="num">${gn} из ${G.length}</small></h2><div class="cfg">${G.map(g=>{const on=cfOn('g.'+g);return`<details data-key="cg-${g}"><summary>${gt(g)}<span class="g"><b>${AG[g].n}</b><small>${on?CFG_G.filter(([b])=>cfHas(g,b)&&cfOn('g.'+g+'.'+b)).map(x=>x[1]).join(', ')||'Всё выключено':'Скрыта на всём сайте'}</small></span>${ic('d')}</summary><ul class="list cfl"><li><span class="g">Показывать игру</span>${sw('cft','g.'+g,on,AG[g].n)}</li>${CFG_G.filter(([b])=>cfHas(g,b)).map(([b,nm])=>`<li class="${on?'':'dim'}"><span class="g">${nm}</span>${sw('cft','g.'+g+'.'+b,cfOn('g.'+g+'.'+b),AG[g].n+': '+nm)}</li>`).join('')}</ul></details>`}).join('')}</div></section>
+ <section class="card pane"><h2>Магазин</h2>${Object.keys(CFR.sh).map(g=>`<div class="grp">${gi(g)}${SHOP[g].n}</div>${rows(CFR.sh[g],c=>`<li class="${gmOn(g,'shop')?'':'dim'}"><span class="g">${cn(g,c)}<small>${pl(all(c).length,'товар','товара','товаров')}</small></span>${sw('cft','i.'+g+'/'+c.id,cfOn('i.'+g+'/'+c.id),c.n)}</li>`)}`).join('')}</section></div>`}
+/* есть ли у игры такая часть, чтобы не показывать пустые выключатели */
+const cfHas=(g,b)=>b==='shop'?!!SHOP[g]:b==='ladder'?(CFR.ld||LD).some(x=>x.g===g):b==='live'?(CFR.lv||LV).some(x=>x.g===g):true;
+const ACF={
+ cft(v){const on=!cfOn(v);if(on===cfBase(v))delete CFL[v];else CFL[v]=on?1:0;cfKeep();render()},
+ cfres(){CFL={};cfKeep();render();toast('Всё как было')},
+ cfdl(){const t='/* RYVE ARENA: что включено на сайте. Чего здесь нет, то включено. */\nwindow.RYVE_CONFIG='+JSON.stringify(cfOut(),null,1)+';\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download='config.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+};

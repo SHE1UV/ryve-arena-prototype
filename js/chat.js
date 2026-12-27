@@ -12,7 +12,9 @@ const SEED={
  news:[{by:'RYVE',t:'В магазине появились костюмы «Миравикс» и машины Bentley',at:'12:00',day:-1,rx:{'🔥':48,'❤️':21}},{by:'RYVE',t:'Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК',cup:'winter',at:'17:45',rx:{'🔥':112,'👍':64,'❤️':30}}],
  pubg:[{by:'Drax',t:'Кто пробовал новый режим?',at:'15:20'},{by:'Moss',t:'Вчера играли, весело',at:'15:22',rx:{'👍':3}},{by:'Moss',stk:'again',at:'15:23'}],
  dm:[{by:'Kite',t:'Привет! Видел, ты ищешь сквад. Сыграем вечером?',at:'16:40'}],
- 'dm-Nova':[{by:'Nova',t:'Скинула раскиды на Mirage, посмотри до завтра',at:'14:05',day:-1},{own:1,t:'Спасибо, вечером разберу',at:'14:20',day:-1,rx:{'👍':1}}]};
+ 'dm-Nova':[{by:'Nova',t:'Скинула раскиды на Mirage, посмотри до завтра',at:'14:05',day:-1},{own:1,t:'Спасибо, вечером разберу',at:'14:20',day:-1,rx:{'👍':1}},{by:'Nova',t:'Проверим на деле?',iv:['duel','cs2'],at:'17:30'}],
+ 'dm-Genesis':[{by:'Genesis',t:'Привет! Осталось два места на завтрашний сквад, приходи с командой',iv:['cup','gn1'],at:'15:10'}],
+ 'dm-Tenzo':[{by:'Tenzo',t:'Привет! Нужен четвёртый в лобби, играем спокойно',iv:['lobby','pubg'],at:'18:20'}]};
 const REPLY={clan:['Принято, записал','Ждём в субботу','Отлично!'],team:['Принято','Я за','Ок, буду в лобби','Поддерживаю. Микрофон проверю заранее'],cup:['Удачи!','Судья сейчас ответит','Увидимся в комнате'],lfg:['Напиши в личку','А какая роль нужна?','Могу сегодня'],pubg:['Согласен','Попробую вечером'],dm:['Отлично, тогда в 20:00?','Кину приглашение в лобби','Договорились','А какая у тебя роль?']};
 const QUICK=['👍','❤️','🔥','😂','😮','😢','👏'];
 const EMO='😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 😘 😎 🤩 🥳 😏 😒 😔 😢 😭 😤 😡 🤯 😳 🥶 😱 🤔 🤫 🙄 😴 🤝 👍 👎 👏 🙏 💪 👌 ✌️ 🤞 👊 👋 🔥 ⭐ ⚡ 💥 💯 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🎮 🕹️ 🎯 🏆 🥇 🥈 🥉 🎁 🎉 🚀 🚗 ✈️ 🪂 🔫 💣 🛡️ ⚔️ 🗺️ ⏰ ✅ ❌ ❓ ❗ 🍗 ☕ 🍕'.split(' ');
@@ -35,24 +37,28 @@ const src=k=>{if(!URLS[k])load(k);return URLS[k]||''};
 const PAL=['#7C3AED','#0E7490','#B45309','#9F1239','#1D4ED8','#4D7C0F'];
 const col=n=>{const m=MINE.m.find(m=>m[0]===n)||[],p=PLAYERS.find(p=>p.n===n);return m[2]||p&&p.c||(n==='RYVE'||n==='Судья'?'#4D7C0F':PAL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length])};
 const dmO=id=>({id,n:id.slice(3),dm:1,un:0,c:col(id.slice(3))});
-const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!inTeam())&&!(c.dm&&guest())),ids=new Set(l.map(c=>c.id)),add=id=>{if(id&&/^dm-./.test(id)&&!ids.has(id)&&!guest()){ids.add(id);l.push(dmO(id))}};
-  add('dm-Nova');Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));add(cur);return l};
+const isCh=c=>c.id==='news'||!!c.org, orgBy=n=>n&&Object.keys(ORGS).find(k=>ORGS[k].n===n);
+/* первое сообщение от незнакомого игрока: сначала запрос */
+const RQS=['Tenzo'], rqW=c=>c.dm&&RQS.includes(c.n)&&!(S.rq||{})[c.n]&&!(S.sent['dm-'+c.n]||[]).length;
+const cuO=id=>{const k=id.slice(4),u=CUPS.find(x=>x.id===k),l=k.startsWith('l-');return u||l?{id,cu:k,n:u?u.n:'Чат матча',un:0,c:'#8A4B0F'}:null}, cuN=c=>{const u=CUPS.find(x=>x.id===c.cu);return u?u.c*perTeam(u.f):2};
+const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!inTeam())&&!(c.dm&&guest())),ids=new Set(l.map(c=>c.id)),add=id=>{if(!id||ids.has(id))return;const o=/^dm-./.test(id)&&!guest()?dmO(id):/^cup-./.test(id)?cuO(id):/^org-./.test(id)&&ORGS[id.slice(4)]?{id,org:id.slice(4),n:ORGS[id.slice(4)].n,un:0}:null;if(o){ids.add(id);l.push(o)}};
+  add('dm-Nova');add('dm-Genesis');if((S.rq||{}).Tenzo!=='n')add('dm-Tenzo');if(!guest()&&secOn('orgs'))Object.keys(S.of||{}).forEach(k=>add('org-'+k));Object.keys(S.join).forEach(k=>['joined','ready'].includes(S.join[k])&&k!=='open'&&add('cup-'+k));Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));add(cur);return l};
 const chat=id=>chats(id).find(c=>c.id===id);
-const msgs=c=>{const x=X(),seed=(SEED[c.id]||[]).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
+const msgs=c=>{const x=X(),seed=(SEED[c.id]||(c.org?[...orgPosts(c.org)].reverse().map(p=>({by:c.n,t:p.t+'\n'+p.d,go:p.go,at:p.at,day:p.off,rx:{'🔥':Math.round((p.l||0)/9)||1}})):c.cu?[{by:'Судья',t:'Добро пожаловать! Комнату откроем за 15 минут до старта, вопросы пишите сюда',at:'12:00',pin:1},{by:'Nova',t:'Всем удачи',at:'12:40',rx:{'❤️':3}}]:[])).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
   return seed.concat((S.sent[c.id]||[]).map((m,i)=>Array.isArray(m)?{id:'l'+c.id+i,by:m[0],t:m[1],at:m[2],stk:m[3],own:1}:m)).filter(m=>!x.del[m.id]).map(m=>x.ed[m.id]?Object.assign({},m,{t:x.ed[m.id],e:1}):m)};
 const isMe=(m,c)=>!guest()&&(m.own&&(!c.team||!m.by||m.by===me())||c.team&&m.by===me());
-const unr=c=>{const x=X();return(x.rd[c.id]?0:c.un||0)+(x.nw[c.id]||0)};
+const unr=c=>{const x=X();if(rqW(c)&&!x.rd[c.id])return 1;return(x.rd[c.id]?0:c.un||0)+(x.nw[c.id]||0)};
 const total_=()=>guest()?0:chats().filter(c=>!X().mute[c.id]).reduce((s,c)=>s+unr(c),0);
 const kind=c=>c.dm?'dm':c.team?'team':c.clan?'clan':'';
 const FE={dm:['Личных сообщений пока нет','<button class="b s" data-a="cnew">Написать игроку</button>'],team:['Ты пока не в команде','<a class="b s" href="#/teams">Найти команду</a>'],clan:['Ты пока не в клане','']};
-const brief=m=>m.stk?'Стикер «'+STK.name(m.stk)+'»':m.voc?'Голосовое сообщение':m.img?(m.t||'Фото'):m.poll?'Опрос: '+m.poll.q:m.t||'';
-const canW=c=>!guest()&&c.id!=='news'&&!(c.dm&&S.block[c.n]);
+const brief=m=>m.iv?'Приглашение: '+(ivI(m.iv[0],m.iv[1])||{t:'турнир'}).t:m.stk?'Стикер «'+STK.name(m.stk)+'»':m.voc?'Голосовое сообщение':m.img?(m.t||'Фото'):m.poll?'Опрос: '+m.poll.q:m.t||'';
+const canW=c=>!guest()&&!isCh(c)&&!rqW(c)&&!(c.dm&&S.block[c.n]);
 const read_=m=>!m.ts||Date.now()-m.ts>1500;
 const lbl=d=>{const o=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(new Date().setHours(0,0,0,0)))/864e5);return o===0?'Сегодня':o===-1?'Вчера':d.getDate()+' '+MG[d.getMonth()]};
-const seen=c=>{if(V.ty[c.id])return`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`;if(c.dm)return S.block[c.n]?'Заблокирован':ON.includes(c.n)?'<span class="onl">в сети</span>':'недавно в сети';if(c.team){const r=roster();return pl(r.length,'участник','участника','участников')+', '+r.filter(m=>ON.includes(m[0])).length+' в сети'}return c.clan?'38 участников, 12 в сети':c.id==='news'?'Канал, 12 480 подписчиков':c.id==='cup'?'56 участников, 31 в сети':c.id==='lfg'?'1 204 участника, 86 в сети':'3 910 участников, 214 в сети'};
+const seen=c=>{if(V.ty[c.id])return`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`;if(c.dm)return S.block[c.n]?'Заблокирован':ON.includes(c.n)?'<span class="onl">в сети</span>':'недавно в сети';if(c.team){const r=roster();return pl(r.length,'участник','участника','участников')+', '+r.filter(m=>ON.includes(m[0])).length+' в сети'}return c.clan?'38 участников, 12 в сети':c.org?nf(orgFo(c.org))+' следят':c.cu?'Чат участников, '+pl(cuN(c),'игрок','игрока','игроков'):c.id==='news'?'Канал, 12 480 подписчиков':c.id==='cup'?'56 участников, 31 в сети':c.id==='lfg'?'1 204 участника, 86 в сети':'3 910 участников, 214 в сети'};
 
 /* ---- кусочки ---- */
-const ava=c=>`<span class="cav">${c.team?crest(MINE):c.clan?crest({c:['#F2B45A','#6B3E0A'],k:1}):c.id==='news'?`<span class="in nws">${ic('horn')}</span>`:c.id==='cup'?`<span class="in" style="background:#8A4B0F">${ic('cup')}</span>`:c.id==='lfg'?`<span class="in" style="background:#5B2BB5">${ic('team')}</span>`:c.id==='pubg'?`<span class="in" style="background:#0E6577">${ic('pad')}</span>`:ini(c.n,c.c)}${c.dm&&ON.includes(c.n)?'<i class="ond"></i>':''}</span>`;
+const ava=c=>`<span class="cav">${c.team?crest(MINE):c.clan?crest({c:['#F2B45A','#6B3E0A'],k:1}):c.org?orgAv(c.org):c.dm&&orgBy(c.n)?orgAv(orgBy(c.n)):c.id==='news'?`<span class="in nws">${ic('horn')}</span>`:c.id==='cup'||c.cu?`<span class="in" style="background:#8A4B0F">${ic('cup')}</span>`:c.id==='lfg'?`<span class="in" style="background:#5B2BB5">${ic('team')}</span>`:c.id==='pubg'?`<span class="in" style="background:#0E6577">${ic('pad')}</span>`:ini(c.n,c.c)}${c.dm&&ON.includes(c.n)?'<i class="ond"></i>':''}</span>`;
 const mk=(s,q)=>{s=esc(s);if(!q)return s;const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.replace(new RegExp('('+e+')','gi'),'<mark>$1</mark>')};
 const fmt=(t,q)=>t.split(/(https?:\/\/[^\s]+|@[\p{L}\d_]+)/u).map((s,i)=>i%2?s[0]==='@'?`<b class="mn">${esc(s)}</b>`:`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:mk(s,q)).join('');
 const big=t=>t&&/^(\p{Extended_Pictographic}|\uFE0F|\u200d|\s){1,8}$/u.test(t);
@@ -60,8 +66,8 @@ const tick=m=>`<svg class="tk ${read_(m)?'rd':''}" viewBox="0 0 20 12" aria-labe
 const mmss=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 function row(c,cur){const x=X(),l=msgs(c),m=l.at(-1),n=unr(c),d=x.dr[c.id],on=c.id===cur,mu=x.mute[c.id];
-  const p=V.ty[c.id]?`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`:d&&!on?`<em>Черновик:</em> ${esc(d)}`:m?(isMe(m,c)?'Ты: ':c.dm||c.id==='news'?'':m.by+': ')+esc(brief(m)):'Начни разговор';
-  return`<a class="ci" data-key="r-${esc(c.id)}" data-chat="${esc(c.id)}" href="#/chat/${esc(c.id)}"${on?' aria-current="page"':''}>${ava(c)}<div><b>${esc(c.n)}${mu?ic('mute'):''}</b><p>${p}</p></div><div class="ci-e"><time>${m&&isMe(m,c)?tick(m):''}${m?(m.day===-1?'вчера':m.at):''}</time>${n&&!on?`<u class="${mu?'mu':''}">${n}</u>`:x.top[c.id]||c.team&&x.top[c.id]===undefined?`<i class="pn">${ic('pin')}</i>`:''}</div></a>`}
+  const p=V.ty[c.id]?`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`:d&&!on?`<em>Черновик:</em> ${esc(d)}`:m?(isMe(m,c)?'Ты: ':c.dm||isCh(c)?'':m.by+': ')+esc(brief(m)):'Начни разговор';
+  return`<a class="ci" data-key="r-${esc(c.id)}" data-chat="${esc(c.id)}" href="#/chat/${esc(c.id)}"${on?' aria-current="page"':''}>${ava(c)}<div><b><span>${esc(c.n)}</span>${rqW(c)?'<i class="rqt">Запрос</i>':''}${mu?ic('mute'):''}</b><p>${p}</p></div><div class="ci-e"><time>${m&&isMe(m,c)?tick(m):''}${m?(m.day===-1?'вчера':m.day<-1?dm(m.day):m.at):''}</time>${n&&!on?`<u class="${mu?'mu':''}">${n}</u>`:x.top[c.id]||c.team&&x.top[c.id]===undefined?`<i class="pn">${ic('pin')}</i>`:''}</div></a>`}
 function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const F_=[['all','Все'],['dm','Личные'],['team','Команда'],['clan','Кланы']];
   const isTop=c=>x.top[c.id]===undefined?!!c.team:x.top[c.id],ord=c=>Math.max(0,...(S.sent[c.id]||[]).map(m=>m.ts||0));
   l=l.map((c,i)=>[c,i]).sort((a,b)=>isTop(b[0])-isTop(a[0])||ord(b[0])-ord(a[0])||a[1]-b[1]).map(a=>a[0]);
@@ -79,9 +85,10 @@ function body(m,c,q){let h='';
   if(m.poll){const p=m.poll,my=X().vt[m.id],n=p.n.map((a,i)=>a+(my===i?1:0)),s=n.reduce((a,b)=>a+b,0),d=my!==undefined;h+=`<div class="pol"><b>${mk(p.q,q)}</b><small>Опрос, ${pl(s,'голос','голоса','голосов')}</small>${p.o.map((o,i)=>`<button data-a="cvote" data-v="${m.id}|${i}" aria-pressed="${my===i}"><span>${esc(o)}</span>${d?`<em class="num">${s?Math.round(n[i]/s*100):0}%</em>`:''}<i style="width:${d&&s?n[i]/s*100:0}%"></i></button>`).join('')}</div>`}
   if(m.t)h+=`<div class="tx${big(m.t)&&!m.img?' bg':''}">${fmt(m.t,q)}</div>`;
   if(m.cup){const u=CUPS.find(u=>u.id===m.cup);if(u)h+=`<a class="ccup" href="#/cups/${u.id}">${pic(u.img)}<div><b>${u.n}</b><span>${when(u)}</span></div>${ic('r')}</a>`}
+  if(m.iv)h+=ivCard(m,isMe(m,c));if(m.go)h+=`<a class="b s cgo" href="${m.go[1]}">${m.go[0]}</a>`;
   return h}
 const reacts=m=>{const my=X().rx[m.id],r=Object.assign({},m.rx);if(my)r[my]=(r[my]||0)+1;const e=Object.entries(r);return e.length?`<div class="rxs">${e.map(([k,n])=>`<button data-a="crx" data-v="${m.id}|${k}" aria-pressed="${my===k}" aria-label="${k}, ${n}">${k}<span class="num">${n}</span></button>`).join('')}</div>`:''};
-function thread(c){const l=msgs(c),x=X(),q=V.find?V.find.q.trim():'',grp=!c.dm&&c.id!=='news',first=(S.sent[c.id]||[]).find(m=>m.ts),base=new Date(first?first.ts:Date.now());let day='';
+function thread(c){const l=msgs(c),x=X(),q=V.find?V.find.q.trim():'',grp=!c.dm&&!isCh(c),first=(S.sent[c.id]||[]).find(m=>m.ts),base=new Date(first?first.ts:Date.now());let day='';
   const hit=q?l.filter(m=>brief(m).toLowerCase().includes(q.toLowerCase())):[];if(V.find){V.find.n=hit.length;V.find.i=Math.min(V.find.i,Math.max(0,hit.length-1));V.find.id=hit.length?hit[hit.length-1-V.find.i].id:''}
   const pid=x.pin[c.id]===undefined?(l.find(m=>m.pin)||{}).id:x.pin[c.id],pm=pid&&l.find(m=>m.id===pid);
   const list=l.map((m,i)=>{const mi=isMe(m,c),p=l[i-1],n=l[i+1],who=m=>isMe(m,c)?'*':m.by,dd=lbl(m.ts?new Date(m.ts):new Date(base.getFullYear(),base.getMonth(),base.getDate()+(m.day||0))),nd=dd!==day;day=dd;const sep=V.sep===m.id;
@@ -91,7 +98,7 @@ function thread(c){const l=msgs(c),x=X(),q=V.find?V.find.q.trim():'',grp=!c.dm&&
   const ty=V.ty[c.id]?`<div class="m gr lst fst" data-key="ty">${grp?`<span class="mav">${ini(V.ty[c.id],col(V.ty[c.id]))}</span>`:''}<div class="bub tyb"><i></i><i></i><i></i></div></div>`:'';
   const em=`<div class="c0">${ava(c)}<h2>${esc(c.n)}</h2><p>Здесь пока пусто. Поздоровайся первым</p>${canW(c)?`<button class="b" data-a="chi" data-v="${esc(c.id)}">👋 Отправить привет</button>`:''}</div>`;
   const rec=V.re&&l.find(m=>m.id===V.re),edm=V.ed&&l.find(m=>m.id===V.ed),d=x.dr[c.id]||'',id=esc(c.id);
-  const comp=c.dm&&S.block[c.n]?`<div class="send"><button class="b w" data-a="block" data-v="${esc(c.n)}">Разблокировать, чтобы написать</button></div>`:c.id==='news'?`<div class="send"><button class="b w ${S.notif?'on':''}" data-a="notif">${ic('bell')}${S.notif?'Уведомления включены':'Включить уведомления'}</button></div>`:guest()?`<div class="send"><button class="b go w" data-a="login">Войти, чтобы написать</button></div>`
+  const comp=c.dm&&S.block[c.n]?`<div class="send"><button class="b w" data-a="block" data-v="${esc(c.n)}">Разблокировать, чтобы написать</button></div>`:rqW(c)?`<div class="rqb"><p><b>${esc(c.n)}</b> пишет впервые. Прими запрос, чтобы ответить</p><div class="row"><button class="b go" data-a="rqy" data-v="${esc(c.n)}">Принять</button><button class="b" data-a="rqn" data-v="${esc(c.n)}">Удалить</button><button class="b bad" data-a="block" data-v="${esc(c.n)}">Заблокировать</button></div></div>`:c.org?`<div class="send"><a class="b w" href="#/o/${c.org}">Открыть страницу ${esc(c.n)}</a></div>`:c.id==='news'?`<div class="send"><button class="b w ${S.notif?'on':''}" data-a="notif">${ic('bell')}${S.notif?'Уведомления включены':'Включить уведомления'}</button></div>`:guest()?`<div class="send"><button class="b go w" data-a="login">Войти, чтобы написать</button></div>`
    :`<div data-key="bars">${rec||edm?`<div class="cbar" data-key="bar">${ic(edm?'pen':'reply')}<div><b>${edm?'Изменить сообщение':'Ответ '+(isMe(rec,c)?'себе':'для '+esc(rec.by||c.n))}</b><span>${esc(brief(rec||edm))}</span></div><button class="ib" data-a="cx" aria-label="Отменить">${ic('x')}</button></div>`:''}
    ${V.emo?`<div class="epn" data-key="epn"><div class="eps" role="group" aria-label="Панель">${[['e','Эмодзи'],['s','Стикеры']].map(([k,n])=>`<button data-a="cemo" data-v="${k}" aria-pressed="${V.emo===k}">${n}</button>`).join('')}</div>${V.emo==='s'?stkT():''}<div class="${V.emo==='e'?'emj':'stks'}" data-key="${V.emo+(V.emo==='s'?stkK():'')}">${V.emo==='e'?EMO.map(e=>`<button data-a="cem" data-v="${e}">${e}</button>`).join(''):stkP()}</div></div>`:''}</div>
    ${R&&R.c===c.id?`<div class="send rec" data-key="rec"><button class="ib" data-a="crec" data-v="0" aria-label="Отменить запись">${ic('trash')}</button><i class="rdot"></i><b class="num" id="rt">0:00</b><div class="rw" id="rw" data-keep></div><button class="b go cs" data-a="crec" data-v="1" aria-label="Отправить голосовое">${ic('send')}</button></div>`
@@ -104,9 +111,9 @@ function thread(c){const l=msgs(c),x=X(),q=V.find?V.find.q.trim():'',grp=!c.dm&&
 
 function page(id){try{id=id&&decodeURIComponent(id)}catch(e){}
   if(id==='team'&&!inTeam())return`<div style="margin-top:26px">${empty('brand/guest-chat.webp','Чат откроется вместе с командой','Создай команду или войди по коду','<button class="b go" data-a="newteam">Создать команду</button><button class="b" data-a="code">Ввести код</button>')}</div>`;
-  if(!id&&!phone.matches)id=chats()[0].id;const c=id&&chat(id);
+  if(!id&&!phone.matches)id=chats()[0].id;let c=id&&chat(id);if(!c&&id&&!phone.matches)c=chats()[0];
   if(!c){V.cid=''}else if(V.cid!==c.id){const n=unr(c),l=msgs(c),x=X();Object.assign(V,{cid:c.id,re:'',ed:'',emo:'',find:null,bot:!n,fresh:1,fl:'',sep:n&&l.length>=n?l[l.length-n].id:''});x.rd[c.id]=1;delete x.nw[c.id]}
-  return`<section class="card chat cx ${c?'thr':''}">${side(c&&c.id)}${c?thread(c):`<div class="th"></div>`}</section>`}
+  return`<section class="card chat cx ${c?'thr':''}">${side(c&&c.id)}${c?thread(c)+`<aside class="cnf" data-key="cnf-${esc(c.id)}">${infoH(c.id)}</aside>`:`<div class="th"></div>`}</section>`}
 
 /* после отрисовки: прокрутка и высота поля */
 const dnb=()=>{const m=$('#msgs'),d=$('#dn');if(!m||!d)return;V.bot=m.scrollHeight-m.scrollTop-m.clientHeight<70;d.classList.toggle('on',!V.bot)};
@@ -120,7 +127,7 @@ const find_=id=>{const c=chat(V.cid);return c&&msgs(c).find(m=>m.id===id)};
 
 /* ---- отправка и ответ собеседника ---- */
 function push(cid,o){const m=Object.assign({id:'s'+Date.now().toString(36)+uid++,by:me(),own:1,at:hm(),ts:Date.now()},o);(S.sent[cid]=S.sent[cid]||[]).push(m);X().top;V.sep='';if(cid===V.cid)V.bot=1;render();setTimeout(()=>{if(V.cid===cid)render()},1600);answer(cid);return m}
-function answer(cid){const c=chat(cid);if(!c||V.wt[cid]||cid==='news')return;const L=REPLY[cid]||REPLY.dm,by=c.dm?c.n:c.team?roster().map(m=>m[0]).filter(n=>n!==me())[0]:cid==='clan'?'Лидер':cid==='cup'?'Nova':cid==='lfg'?'Tenzo':'Moss';if(!by)return;
+function answer(cid){const c=chat(cid);if(!c||V.wt[cid]||isCh(c)||rqW(c))return;const L=REPLY[c.cu?'cup':cid]||REPLY.dm,by=c.dm?c.n:c.team?roster().map(m=>m[0]).filter(n=>n!==me())[0]:cid==='clan'?'Лидер':cid==='cup'||c.cu?'Nova':cid==='lfg'?'Tenzo':'Moss';if(!by)return;
   const n=(S.sent[cid]||[]).filter(m=>!m.own).length;if(!c.dm&&n>=L.length)return;
   V.wt[cid]=1;setTimeout(()=>{if(guest()||S.block[c.n]){delete V.wt[cid];return}V.ty[cid]=by;if(route()[0]==='chat')render();
     setTimeout(()=>{delete V.ty[cid];delete V.wt[cid];if(guest()||S.block[c.n]||!chat(cid)||!S.sent[cid])return;const t=L[n%L.length];S.sent[cid].push({id:'r'+Date.now().toString(36)+uid++,by,t,at:hm(),ts:Date.now()});
@@ -152,6 +159,10 @@ const recEnd=ok=>{if(!R)return;R.ok=ok;const r=R.r;R=null;try{r.stop()}catch(e){
 const prog=()=>{const m=auId&&find_(auId),e=$('#v-'+auId);if(m&&e&&au){e.style.setProperty('--p',au.currentTime/m.voc.d);$('.num',e).textContent=mmss(au.paused&&!au.currentTime?m.voc.d:au.currentTime)}};
 const pick_=(h,a,l)=>open_(h,`<div class="cpk">${l.map(([v,av,n,s])=>`<button data-a="${a}" data-v="${esc(v)}">${av}<span><b>${esc(n)}</b><small>${esc(s)}</small></span></button>`).join('')}</div>`);
 
+const infoH=v=>{const c=chat(v),l=msgs(c),im=l.flatMap(m=>m.img||[]),mu=X().mute[v],mem=c.team?roster().map(m=>[m[0],m[1]]):c.dm||isCh(c)?[]:[...new Set(l.map(m=>m.by))].map(n=>[n,n==='Судья'||n==='Лидер'?n==='Лидер'?'Глава клана':'Администратор':ON.includes(n)?'в сети':'недавно в сети']);
+  return`<div class="cwh">${ava(c)}<h3>${esc(c.n)}</h3><p>${seen(c)}</p></div>${guest()?'':`<div class="cib"><button data-a="cmute" data-v="${esc(v)}">${ic(mu?'bell':'mute')}${mu?'Включить звук':'Без звука'}</button><button data-a="cif">${ic('find')}Поиск</button>${c.team?`<a href="#/teams/my">${ic('team')}Команда</a>`:c.org?`<a href="#/o/${c.org}">${ic('user')}Страница</a>`:c.id==='cup'||c.cu?`<a href="#/cups/${c.cu&&!c.cu.startsWith('l-')?c.cu:c.cu?'':'open'}">${ic('cup')}Турнир</a>`:c.dm?`<button data-a="block" data-v="${esc(c.n)}">${ic('shield')}${S.block[c.n]?'Разблокировать':'Заблокировать'}</button>`:c.clan?`<a href="#/teams">${ic('team')}Команды</a>`:`<a href="#/cups">${ic('cup')}Турниры</a>`}</div>`}
+  ${im.length?`<h4>Фото</h4><div class="cim">${im.slice(-9).reverse().map(k=>`<button data-a="cph" data-v="${k}" aria-label="Открыть фото">${src(k)?`<img src="${src(k)}" alt="">`:''}</button>`).join('')}</div>`:''}
+  ${mem.length?`<h4>Участники</h4><div class="cpk">${mem.map(([n,s])=>`<button data-a="cwho" data-v="${esc(n)}"><span class="cav">${ini(n,col(n))}${ON.includes(n)?'<i class="ond"></i>':''}</span><span><b>${esc(n)}</b><small>${s}</small></span></button>`).join('')}</div>`:''}${c.dm&&!orgBy(c.n)&&pKnown(c.n)?`<a class="b w" href="#/player/${encodeURIComponent(c.n)}">Профиль игрока</a>`:c.dm&&orgBy(c.n)?`<a class="b w" href="#/o/${orgBy(c.n)}">Страница организатора</a>`:''}${c.dm&&!guest()?`<button class="b w bad" data-a="report" data-v="${esc(c.n)}">Пожаловаться</button>`:''}`};
 const A={
  cfd(v){V.fd=v;render()}, cdn(){const m=$('#msgs');V.sep='';m.scrollTo({top:m.scrollHeight,behavior:calm.matches?'auto':'smooth'})},
  cmenu(v,b){const r=b.getBoundingClientRect();msgMenu(v,r.left,r.bottom+4)},
@@ -162,12 +173,12 @@ const A={
  cdel(v){shut();V.del=v;open_('Удалить сообщение?',`<p class="note">Оно исчезнет из переписки, вернуть его нельзя.</p><div class="row"><button class="b" data-a="close">Оставить</button><button class="b bad" data-a="cdel2">Удалить</button></div>`)},
  cdel2(){const l=S.sent[V.cid]||[],i=l.findIndex(m=>m.id===V.del);if(i>=0)l.splice(i,1);else X().del[V.del]=1;if(V.re===V.del)V.re='';if(V.ed===V.del)V.ed='';closeSheet();render()},
  cfw(v){shut();V.fwm=find_(v);const c=chat(V.cid);V.fwb=isMe(V.fwm,c)?me():V.fwm.by||c.n;pick_('Переслать','cfw2',chats().filter(canW).map(c=>[c.id,ava(c),c.n,c.dm?'Личные сообщения':'Группа']))},
- cfw2(v){const{t,stk,img,voc,cup}=V.fwm;closeSheet();push(v,JSON.parse(JSON.stringify({t:V.fwm.poll?brief(V.fwm):t,stk,img,voc,cup,fw:V.fwm.fw||V.fwb})));if(v!==V.cid)location.hash='#/chat/'+v},
+ cfw2(v){const{t,stk,img,voc,cup,iv}=V.fwm;closeSheet();push(v,JSON.parse(JSON.stringify({t:V.fwm.poll?brief(V.fwm):t,stk,img,voc,cup,iv,fw:V.fwm.fw||V.fwb})));if(v!==V.cid)location.hash='#/chat/'+v},
  cjump:jump, cgo(v){const[c,m]=v.split('|');V.q='';const go=()=>setTimeout(()=>jump(m),120);if(V.cid===c&&route()[1]){render();go()}else{location.hash='#/chat/'+c;setTimeout(go,60)}},
  cemo(v){V.emo=v?v:V.emo?'':V.eml||'e';if(V.emo)V.eml=V.emo;render()}, cstp(v){V.pk=v;render();const p=$('.epn .stks'),b=$('.pks [aria-pressed=true]');if(p)p.scrollTop=0;if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}, cem(v){const t=ta(),a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+v+t.value.slice(b);t.selectionStart=t.selectionEnd=a+v.length;type(t)},
  cstk(v){V.emo='';const x=X();x.rs=[v,...(x.rs||[]).filter(k=>k!==v)].slice(0,12);const re=V.re;V.re='';push(V.cid,{stk:v,re})}, chi(v){push(v,{t:'👋'})},
- catt(v,b){const r=b.getBoundingClientRect();menu(r.left,r.top-8-4*46,it('cpho','','img','Фото')+it('cpol','','poll','Опрос')+it('ccp','','cup','Турнир')+it('cgid','','pad','Мой игровой ID'))},
- cpho(){shut();pick()}, cpol(){shut();open_('Новый опрос',`<form data-f="cpoll"><label class="f">Вопрос<input class="inp" name="q" required maxlength="120" placeholder="Во сколько играем?" autocomplete="off"></label>${[1,2,3,4].map(i=>`<label class="f">Вариант ${i}<input class="inp" name="o${i}" ${i<3?'required ':''}maxlength="60" autocomplete="off"${i>2?' placeholder="Необязательно"':''}></label>`).join('')}<button class="b go w">Отправить</button></form>`)},
+ catt(v,b){const r=b.getBoundingClientRect();menu(r.left,r.top-8-5*46,it('civ','','user','Пригласить')+it('cpho','','img','Фото')+it('cpol','','poll','Опрос')+it('ccp','','cup','Турнир')+it('cgid','','pad','Мой игровой ID'))},
+ civ(){shut();ivPick('Пригласить','ivch',V.cid)}, cpho(){shut();pick()}, cpol(){shut();open_('Новый опрос',`<form data-f="cpoll"><label class="f">Вопрос<input class="inp" name="q" required maxlength="120" placeholder="Во сколько играем?" autocomplete="off"></label>${[1,2,3,4].map(i=>`<label class="f">Вариант ${i}<input class="inp" name="o${i}" ${i<3?'required ':''}maxlength="60" autocomplete="off"${i>2?' placeholder="Необязательно"':''}></label>`).join('')}<button class="b go w">Отправить</button></form>`)},
  ccp(){shut();pick_('Поделиться турниром','ccp2',CUPS.filter(c=>c.off>=0).sort((a,b)=>a.off-b.off).map(c=>[c.id,`<span class="cav cpi">${pic(c.img)}</span>`,c.n,when(c)]))}, ccp2(v){closeSheet();push(V.cid,{t:'Идём?',cup:v})},
  cgid(){shut();const g=S.pid.pubg;if(!g){toast('Сначала укажи игровой ID в профиле');return}const t=ta();setT((t.value?t.value+' ':'')+'Мой PUBG ID: '+g,1);type(t)},
  cvote(v){const[id,i]=v.split('|');need(()=>{const x=X().vt;if(x[id]===+i)delete x[id];else x[id]=+i;render()})},
@@ -180,10 +191,7 @@ const A={
  cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
  ctop(v){shut();const x=X().top,c=chat(v),t=x[v]===undefined?!!c.team:x[v];x[v]=t?0:1;render()}, cmute(v){shut();const x=X().mute;x[v]?delete x[v]:x[v]=1;const o=sheet.open;render();if(o)A.cinfo(v);toast(x[v]?'Звук выключен':'Звук включён')},
  cread(v){shut();const x=X(),c=chat(v);if(unr(c)){x.rd[v]=1;delete x.nw[v]}else x.nw[v]=1;render()},
- cinfo(v){const c=chat(v),l=msgs(c),im=l.flatMap(m=>m.img||[]),mu=X().mute[v],mem=c.team?roster().map(m=>[m[0],m[1]]):c.dm||c.id==='news'?[]:[...new Set(l.map(m=>m.by))].map(n=>[n,n==='Судья'||n==='Лидер'?n==='Лидер'?'Глава клана':'Администратор':ON.includes(n)?'в сети':'недавно в сети']);
-  open_('О чате',`<div class="cwh">${ava(c)}<h3>${esc(c.n)}</h3><p>${seen(c)}</p></div>${guest()?'':`<div class="cib"><button data-a="cmute" data-v="${esc(v)}">${ic(mu?'bell':'mute')}${mu?'Включить звук':'Без звука'}</button><button data-a="cif">${ic('find')}Поиск</button>${c.team?`<a href="#/teams/my">${ic('team')}Команда</a>`:c.id==='cup'?`<a href="#/cups/open">${ic('cup')}Турнир</a>`:c.dm?`<button data-a="block" data-v="${esc(c.n)}">${ic('shield')}${S.block[c.n]?'Разблокировать':'Заблокировать'}</button>`:c.clan?`<a href="#/teams">${ic('team')}Команды</a>`:`<a href="#/cups">${ic('cup')}Турниры</a>`}</div>`}
-  ${im.length?`<h4>Фото</h4><div class="cim">${im.slice(-9).reverse().map(k=>`<button data-a="cph" data-v="${k}" aria-label="Открыть фото">${src(k)?`<img src="${src(k)}" alt="">`:''}</button>`).join('')}</div>`:''}
-  ${mem.length?`<h4>Участники</h4><div class="cpk">${mem.map(([n,s])=>`<button data-a="cwho" data-v="${esc(n)}"><span class="cav">${ini(n,col(n))}${ON.includes(n)?'<i class="ond"></i>':''}</span><span><b>${esc(n)}</b><small>${s}</small></span></button>`).join('')}</div>`:''}${c.dm&&!guest()?`<button class="b w bad" data-a="report" data-v="${esc(c.n)}">Пожаловаться</button>`:''}`)},
+ cinfo(v){open_('О чате',infoH(v))},
  cif(){closeSheet();V.find={q:'',i:0};render();const i=$('#cf');i&&i.focus()}};
 window.A_copy=v=>{const ok=()=>toast('Скопировано');navigator.clipboard?navigator.clipboard.writeText(v).then(ok,()=>toast('Не получилось скопировать')):toast('Не получилось скопировать')};
 const F={
@@ -213,4 +221,4 @@ document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t
 const gEnd=()=>{if(!g)return;clearTimeout(g.h);if(g.m&&g.d){const m=g.m,d=g.d;m.style.transition='transform .2s';m.style.transform='';m.classList.remove('rp');setTimeout(()=>m.style.transition='',220);if(d<-52)A.cre(m.dataset.m)}g=null};document.addEventListener('touchend',gEnd);document.addEventListener('touchcancel',gEnd);
 document.addEventListener('click',e=>{if(Date.now()-held<700&&!e.target.closest('#cm button')){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('hashchange',()=>{shut();if(R)recEnd(0);if(route()[0]!=='chat')V.cid=''});
-return{page,after,un:total_,A,F}})();
+return{page,after,un:total_,A,F,push}})();

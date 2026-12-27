@@ -10,12 +10,12 @@ const tierOf=p=>TIERS.reduce((r,t,i)=>p>=t[1]?i:r,0);
 const bon=n=>{const r=Math.round(n*100)/100;return(r%1?r.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):nf(r)).replace(/[\u00a0\u202f]/g,' ')};
 const bonW=n=>bon(n)+' '+(n%1?'бонуса':pl(n,'бонус','бонуса','бонусов').split(' ')[1]);
 /* сколько бонусов спишем с заказа */
-const bonUse=()=>!guest()&&S.bon?Math.min(bo().bal,total()):0;
-const toPay=()=>Math.round((total()-bonUse())*100)/100;
+const bonUse=()=>!guest()&&S.bon?Math.min(bo().bal,total()-dsc()):0;
+const toPay=()=>Math.round((total()-dsc()-bonUse())*100)/100;
 const boLog=(t,n,i)=>{const b=bo();b.bal=Math.round((b.bal+n)*100)/100;b.log.unshift([t,n,i])};
 /* кешбэк считается от части, оплаченной деньгами, по уровню до этой покупки */
 const boPaid=o=>{if(o.cb!=null)return;const b=bo(),m=o.sum-(o.bon||0),t=TIERS[tierOf(b.paid)];o.cb=Math.floor(m*t[2])/100;b.paid=Math.round((b.paid+m)*100)/100;if(o.cb)boLog('Кешбэк '+t[2]+'% за заказ '+o.id,o.cb,'cart')};
-const boPay=()=>{const b=guest()?0:bo().bal;if(!b)return`<p class="bcb">${ic('gift')}<span>Вернём <b class="num">${bonW(Math.floor(total()*(guest()?3:TIERS[tierOf(bo().paid)][2]))/100)}</b> после оплаты</span></p>`;
+const boPay=()=>{const b=guest()?0:bo().bal;if(!b)return`<p class="bcb">${ic('gift')}<span>Вернём <b class="num">${bonW(Math.floor((total()-dsc())*(guest()?3:TIERS[tierOf(bo().paid)][2]))/100)}</b> после оплаты</span></p>`;
  return`<div class="bsw"><span>${ic('gift')}</span><div><b>Списать бонусы</b><small>Есть ${bon(b)}, 1 бонус = 1 ₽</small></div>${sw('busebon','',!!S.bon,'Списать бонусы')}</div>${toPay()?`<p class="bcb"><span>Вернём <b class="num">${bonW(Math.floor(toPay()*TIERS[tierOf(bo().paid)][2])/100)}</b> после оплаты</span></p>`:''}`};
 const DAY=864e5, dayLeft=()=>Math.max(0,bo().last+DAY-Date.now());
 const hms=t=>{const s=Math.ceil(t/1000);return[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
@@ -46,7 +46,7 @@ const tick=id=>(bo().gv[id]||{t:[]}).t;
 const mskDay=()=>Math.floor((Date.now()+108e5)/DAY);
 const newT=()=>1000+Math.floor(Math.random()*9000);
 const giftC=e=>{const n=guest()?0:tick(e.id).length;return`<article class="tc ec gf" data-key="g-${e.id}"><div class="tc-i">${pic(e.img)}</div><div class="tc-b"><h3>${e.n}</h3><p class="tm-w">${e.over?'Победители названы':e.left}</p><p class="ab2">${e.gf.tk?'Билет каждый день':'Один бесплатный билет'}</p></div><a class="open" href="#/events/${e.id}" aria-label="${esc(e.n)}"></a><div class="tc-f">${e.over?'<span class="b s">Кто выиграл</span>':n?`<span class="b s on">${ic('ok')}${pl(n,'билет','билета','билетов')}</span>`:'<span class="b s go">Участвовать</span>'}</div></article>`};
-function giftsPage(){const l=EVENTS.filter(e=>e.gf).map(evInfo);return`<div class="ph"><a class="ib box" href="#/bonus" aria-label="К бонусам">${ic('l')}</a><h1>Розыгрыши</h1></div><div class="tcg">${l.filter(e=>!e.over).map(giftC).join('')}</div><div class="sec"><h2>Прошедшие</h2></div><div class="tcg">${l.filter(e=>e.over).map(giftC).join('')}</div>`}
+function giftsPage(){const l=EVENTS.filter(e=>e.gf).map(evInfo).sort((a,b)=>isMy(b.g||'pubg')-isMy(a.g||'pubg'));return`<div class="ph"><a class="ib box" href="#/bonus" aria-label="К бонусам">${ic('l')}</a><h1>Розыгрыши</h1></div><div class="tcg">${l.filter(e=>!e.over).map(giftC).join('')}</div><div class="sec"><h2>Прошедшие</h2></div><div class="tcg">${l.filter(e=>e.over).map(giftC).join('')}</div>`}
 const giftBox=e=>{const g=e.gf,t=guest()?[]:tick(e.id),max=g.tk||1,day=(bo().gv[e.id]||{}).d===mskDay();
  if(e.over)return`<h2>Победители</h2><ul class="list">${g.win.map(w=>`<li>${ini(w[0],w[1])}<span class="g">${w[0]}<small>Билет ${w[2]}</small></span><span class="note">${w[3]?'Приз выдан':'Выдаём'}</span></li>`).join('')}</ul><p class="note" style="margin-top:14px">Участников: ${nf(g.n)}. Итог сохранён, повторного выбора не будет.</p>`;
  return`<h2>${t.length?'Ты участвуешь':'Бесплатный билет'}</h2><p class="note" style="margin-bottom:14px">${g.tk?`Билет за участие и ещё один каждый день, до ${g.tk}. Больше билетов, больше шансов.`:'Один билет на аккаунт, шансы у всех одинаковые.'}</p>${t.length?`<div class="tkn">${t.map(n=>`<span class="num">${n}</span>`).join('')}</div>`:''}

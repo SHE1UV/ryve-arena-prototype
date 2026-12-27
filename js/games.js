@@ -3,6 +3,7 @@
 'use strict';
 /* свои знаки игр: рисунок RYVE, контуры в квадрате 24×24 */
 Object.assign(GLG,{
+ ryve:'M1.00 4.56L20.67 4.56L22.35 6.33L22.35 10.62L21.09 11.89L1.03 13.23zM4.82 7.06L4.82 10.34L18.37 10.34L18.65 10.06L18.65 7.37L18.34 7.06zM1.03 13.96L4.82 13.71L4.84 19.44L1.06 19.44zM9.95 13.32L16.38 12.90L23.00 19.44L16.18 19.44z',
  ml:'M12 1.400l8.600 3.400v8.300c0 4.700-3.600 7.900-8.600 9.500-5-1.600-8.600-4.800-8.600-9.500V4.800zM6.900 16.300h2.500v-4.200l2.600 3.900 2.600-3.900v4.200h2.500V7.600h-2.600L12 11.700 9.500 7.600H6.900z',
  r6:'M12 1.200l9.200 3.300v8.800c0 4.700-3.900 7.700-9.200 9.500-5.300-1.800-9.200-4.800-9.200-9.500V4.500zM15 6h-3.300C9.200 6 7.700 7.600 7.700 10.200v4c0 2.700 1.600 4.300 4.300 4.300s4.300-1.500 4.300-3.900-1.500-3.800-3.900-3.800c-.8 0-1.500.2-2.100.5V10.200c0-1.200.6-1.800 1.700-1.800h3zM12 12.900c1.200 0 1.800.6 1.800 1.700s-.6 1.700-1.800 1.700-1.700-.6-1.700-1.700.5-1.700 1.700-1.700z',
  apex:'M12 1.500l10.800 20.300h-6.200L12 12.600l-4.600 9.200H1.200zM12 15.600l3 5.600-3-1.300-3 1.300z',
@@ -21,8 +22,10 @@ Object.assign(MORE,Object.fromEntries([
  ['valorant','VALORANT','VALORANT','VALORANT'],['ml','Mobile Legends','MLBB','MOBILE LEGENDS'],['so2','Standoff 2','Standoff 2','STANDOFF 2'],['lol','League of Legends','LoL','LEAGUE OF LEGENDS'],
  ['fortnite','Fortnite','Fortnite','FORTNITE'],['fc','EA SPORTS FC','EA FC','EA SPORTS FC'],['apex','Apex Legends','Apex','APEX LEGENDS'],['r6','Rainbow Six Siege','R6 Siege','RAINBOW SIX'],
  ['ff','Free Fire','Free Fire','FREE FIRE'],['brawl','Brawl Stars','Brawl Stars','BRAWL STARS'],['clash','Clash Royale','Clash R.','CLASH ROYALE'],['codm','Call of Duty: Mobile','CoD Mobile','CALL OF DUTY'],['ow2','Overwatch 2','OW 2','OVERWATCH 2']]
- .map(([k,n,s,t])=>[k,{n,s,t,ic:k,bg:`hero/${k}.webp`,ch:`hero/${k}-top.webp`}])));
+ .map(([k,n,s,t])=>[k,{n,s,t,ic:k,bg:`hero/${k}.webp`}])));
 const AG=Object.assign({},GAMES,MORE),gmO=g=>AG[g]||{n:g,s:g,t:g,ic:'pad'};
+/* точка кадра баннера: широкий экран, телефон */
+const HP={cs2:['100% 50%','88% 50%'],dota:['100% 30%','64% 40%'],valorant:['100% 20%','48% 50%'],ml:['100% 30%','62% 40%'],so2:['100% 40%','62% 50%'],lol:['100% 22%','68% 40%'],fortnite:['100% 40%','82% 50%'],fc:['100% 50%','77% 50%'],apex:['100% 30%','94% 50%'],r6:['100% 50%','77% 50%'],ff:['100% 24%','74% 40%'],brawl:['100% 60%','36% 50%'],clash:['100% 45%','52% 50%'],codm:['100% 40%','34% 50%'],ow2:['100% 40%','48% 50%']};
 /* обещание игры на главной */
 const GH={pubg:'Падай в лобби, забирай UC',cs2:'Дуэли и кубки пятёрок с призами',dota:'Мид на мид и командные кубки',valorant:'Собери пятёрку и забери сайт',ml:'Пять на пять, прямо с телефона',so2:'Быстрые матчи с телефона',lol:'Кубки Ущелья для своей пятёрки',fortnite:'Последний на острове берёт приз',fc:'Один на один, без случайных команд',apex:'Тройками за титул чемпионов',r6:'Штурм и защита за призы',ff:'Десять минут до победы',brawl:'Три на три, матч за три минуты',clash:'Дуэли колод каждый вечер',codm:'Пятёрки, карты и быстрые раунды',ow2:'Своя пятёрка против всех'};
 /* королевские битвы играют сериями карт, без сетки */
@@ -56,14 +59,6 @@ TEAMS.push(...[
  ['payload','ow2','Payload Pals','Поддержка',1,'Средний','19:30',['#C4B5FD','#5B21B6'],0,5,'Есть два танка, нужна поддержка.']]
  .map(([id,g,n,need,seats,lv,at,c,k,size,about])=>({id,g,n,need,seats,lv,mic:1,at,c,k,size,about})));
 
-/* ---------- выбор игры: плитки со знаком, именем и числом открытых турниров ---------- */
-/* первыми идут три главные игры и та, что выбрана, дальше по числу турниров */
-const gpOrd=(num,v)=>{const k=Object.keys(AG),n=num||(()=>0);return[...k.slice(0,3),...k.slice(3).map((x,i)=>[x,i]).sort((a,b)=>n(b[0])-n(a[0])||a[1]-b[1]).map(x=>x[0])]};
-const gpBtn=(p,k,v,num,c='')=>{const n=num?num(k):0;return`<button class="gpb ${c}" data-a="gpk" data-v="${p}|${k}" data-key="gp-${k}" data-g="${k}" aria-pressed="${v===k}" aria-label="${k==='all'?'Все игры':gmO(k).n}${num?', открыто: '+n:''}">${k==='all'?`<span class="gmt" data-g="all">${ic('grid')}</span>`:gt(k)}<b>${k==='all'?'Все':gmO(k).s}</b>${num?`<small class="num">${n||''}</small>`:''}</button>`};
-const gpN=()=>phone.matches?(innerWidth>=600?14:10):innerWidth>=1240?12:10;
-function gpick(p,num,def){const v=fl(p).g||def||S.game,l=['all',...gpOrd(num,v)],m=gpN();let a=l.slice(0,m-1);if(!a.includes(v))a=[...a.slice(0,-1),v];
- return`<div class="gp" data-key="gp-${p}" role="group" aria-label="Игра" style="--n:${phone.matches?m/2:m}">${a.map(k=>gpBtn(p,k,v,num)).join('')}<button class="gpb gpm" data-a="gpall" data-v="${p}" data-key="gp-more" aria-label="Все игры, ${Object.keys(AG).length}"><span class="gmt" data-g="all">${ic('d')}</span><b>Ещё ${l.length-a.length}</b></button></div>`}
-
 /* ---------- главная: чем игра продаёт себя ---------- */
 const gSum=(l,z)=>l.filter(c=>c.prize.includes(z)).reduce((s,c)=>s+money(c.prize),0);
 const gNext=g=>nextOf(g).find(c=>!joined(c.id)&&c.c<c.max&&sdFit(c));
@@ -71,19 +66,9 @@ function gFacts(g){const l=nextOf(g);if(!l.length)return'';const uc=gSum(l,'UC')
  return`<div class="gfx"><a href="#/cups"><b class="num">${l.length}</b><span>${plw(l.length,'турнир открыт','турнира открыто','турниров открыто')}</span></a><a href="#/cups"><b class="num">${uc?nf(uc)+' UC':nf(rb)+' ₽'}</b><span>призовой фонд</span></a><a href="#/cups/${c.id}"><b class="num">${c.off<2?c.at:dm(c.off).replace(/ (...).*/,' $1')}</b><span>${c.off===0?'старт сегодня':c.off===1?'старт завтра':'ближайший'}</span></a></div>`}
 /* на главной всегда видны три игры, выбранная среди них, остальные листаются */
 let gmAt='',gmEl=null;
-function gmRow(){const t=$('.many .games');if(!t)return;const a=[...t.children].filter(x=>x.matches('button')),i=Math.max(0,a.findIndex(x=>x.getAttribute('aria-pressed')==='true')),s=Math.min(Math.max(0,i-1),a.length-3),x0=a[0].offsetLeft;
- t.style.setProperty('--three',a[s+2].offsetLeft+a[s+2].offsetWidth-a[s].offsetLeft+'px');const k=S.game+innerWidth;if(gmAt!==k||gmEl!==t){gmAt=k;gmEl=t;t.scrollLeft=a[s].offsetLeft-x0}rowMark(t)}
+function gmRow(){const t=$('.many .games');if(!t)return;const a=[...t.children].filter(x=>x.matches('button'));if(!a.length)return;const i=Math.max(0,a.findIndex(x=>x.getAttribute('aria-pressed')==='true')),m=Math.min(3,a.length),s=Math.max(0,Math.min(Math.max(0,i-1),a.length-m)),x0=a[0].offsetLeft;
+ t.style.setProperty('--three',a[s+m-1].offsetLeft+a[s+m-1].offsetWidth-a[s].offsetLeft+'px');const k=S.game+innerWidth;if(gmAt!==k||gmEl!==t){gmAt=k;gmEl=t;t.scrollLeft=a[s].offsetLeft-x0}rowMark(t)}
 addEventListener('resize',gmRow);
-/* три шага рядом с игрой: сыграть сразу, купить валюту, быть в курсе */
-const GSP={pubg:['UC и предметы','shop/nav-uc.webp'],valorant:['VP кодом','shop/hd/vp-pile.webp'],ml:['Алмазы и пропуски','shop/ml-diamonds-8.webp']};
-function gSell(g){const L=LD.find(l=>l.g===g),sh=GSP[g],nk=g==='ml'?'mlbb':g,n=nwAll().find(x=>x.g===nk),t=[];
- if(L)t.push(['#/ladder/'+L.id,'Ладдер один на один',`Играй в любое время, на кону ${L.prize}`,'lad','']);
- if(sh)t.push(['#/shop/'+g,sh[0],'От '+rub(shopFrom(g))+', выдача сразу после оплаты','',sh[1]]);
- if(n)t.push(['#/news/'+n.id,n.n,ESP[n.g].s+', '+n.w[0].toLowerCase()+n.w.slice(1),'',n.img,1]);
- if(t.length<3&&!L)t.unshift(['#/teams','Собери свою команду',recs(g).length?`Игроков ищут ${pl(recs(g).length,'команда','команды','команд')}`:'Создай состав и позови друзей','team','']);
- if(t.length<3)t.push(['#/cups','Свой турнир за минуту','Сетка, заявки и результаты готовы','cup','','newcup']);
- return`<div class="gsl" data-key="gsl-${g}">${t.slice(0,3).map(x=>`<a class="card gsc" href="${x[0]}"${x[5]==='newcup'?' data-a="newcup"':''}><span class="g"><b>${x[1]}</b><small>${x[2]}</small></span>${x[4]?`<span class="gsi${x[5]===1?' ph':''}">${pic(x[4])}</span>`:`<span class="gsi ico">${ic(x[3])}</span>`}</a>`).join('')}</div>`}
-
 /* ---------- регионы магазина ---------- */
 const FLG={
  ru:'<path fill="#fff" d="M0 0h24v8H0z"/><path fill="#1C57C4" d="M0 8h24v8H0z"/><path fill="#E0322F" d="M0 16h24v8H0z"/>',
@@ -92,8 +77,8 @@ const FLG={
  gl:'<path fill="#123A6B" d="M0 0h24v24H0z"/><g fill="none" stroke="#8FD0FF" stroke-width="1.500"><circle cx="12" cy="12" r="7.500"/><path d="M4.500 12h15M12 4.500c4.600 4.700 4.600 10.300 0 15M12 4.500c-4.600 4.700-4.600 10.300 0 15"/></g>'};
 const flg=k=>`<span class="flg" aria-hidden="true"><svg viewBox="0 0 24 24">${FLG[k]}</svg></span>`;
 const REG={
- valorant:[{id:'ru',fl:'ru',n:'Россия и СНГ',d:'Сервер аккаунта Россия',img:'reg/val-ru.webp'},{id:'tr',fl:'tr',n:'Турция',d:'Только для турецкого аккаунта',img:'reg/val-tr.webp'},{id:'us',fl:'us',n:'США',d:'Сервер аккаунта США',img:'reg/val-us.webp',soon:1}],
- ml:[{id:'ru',fl:'ru',n:'Россия, СНГ, Беларусь',s:'Россия и СНГ',d:'Для аккаунтов этого региона',img:'reg/ml-ru.webp'},{id:'gl',fl:'gl',n:'Global, без СНГ',s:'Global',d:'Для аккаунтов других регионов',img:'reg/ml-gl.webp'}]};
+ valorant:[{id:'ru',fl:'ru',n:'Россия и СНГ',d:'Для аккаунтов региона Россия',img:'reg/rg-ru.webp',bg:'reg/bg-ru.webp'},{id:'tr',fl:'tr',n:'Турция',d:'Только для турецкого аккаунта',img:'reg/rg-tr.webp',bg:'reg/bg-tr.webp'},{id:'us',fl:'us',n:'США',d:'Для аккаунтов региона США',img:'reg/rg-us.webp',bg:'reg/bg-us.webp',soon:1}],
+ ml:[{id:'ru',fl:'ru',n:'Россия, СНГ, Беларусь',s:'Россия и СНГ',d:'Для аккаунтов этого региона',img:'reg/rg-mlru.webp',bg:'reg/bg-mlru.webp',pos:'67% 40%'},{id:'gl',fl:'gl',n:'Global, без СНГ',s:'Global',d:'Для аккаунтов других регионов',img:'reg/rg-mlgl.webp',bg:'reg/bg-mlgl.webp',pos:'60% 30%'}]};
 const RGH={valorant:['Регион виден в настройках аккаунта Riot. Код другого региона не активируется.','Где посмотреть регион Riot'],ml:['Регион привязан к игровому аккаунту. Выдача идёт по User ID и Zone ID.','Как узнать свой регион']};
 SHOP.valorant.cats[0].rg='ru';
 SHOP.valorant.cats.push({id:'vp-tr',as:'vp',rg:'tr',n:'VP',cond:'code',noid:1,ic:'vp-pair',items:[[825,540,'vp-small'],[2925,1827,'vp-pile'],[4325,2645,'vp-large'],[8900,5296,'vp-stack']].map(([v,p,i])=>it('t'+v,nf(v)+' VP',p,i,{v}))});
@@ -110,7 +95,10 @@ const regFrom=(g,id)=>{const l=SHOP[g].cats.filter(c=>c.rg===id).flatMap(all);re
 /* нужен ли сначала выбор региона */
 const regAsk=r=>r[0]==='shop'&&!!REG[r[1]]&&(r[2]==='region'||!regCur(r[1])&&!SHOP[r[1]].cats.some(c=>c.id===r[2]));
 const regChip=(g,rg)=>{const x=regOf(g,rg);return x?`<a class="rgc" href="#/shop/${g}/region" aria-label="Регион аккаунта: ${x.n}. Сменить">${flg(x.fl)}<span><small>Регион аккаунта</small><b>${x.s||x.n}</b></span><em>Сменить</em>${ic('d')}</a>`:''};
-function regPage(g){const cur=regCur(g),G=SHOP[g];
- return`<div class="ph rgh"><a class="ib box" href="${cur?'#/shop/'+g:'#/shop'}" aria-label="Назад">${ic('l')}</a><div><h1>${G.n}</h1><p class="note">Выбери регион своего аккаунта, и мы покажем подходящие товары</p></div></div>
- <div class="rgs n${REG[g].length}" role="group" aria-label="Регион аккаунта">${REG[g].map(x=>{const f=regFrom(g,x.id),on=cur&&cur.id===x.id;return`<button class="card rgk ${on?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!on}"><span class="rgi">${pic(x.img)}</span><span class="rgb">${flg(x.fl)}<span class="g"><b>${x.n}</b><small>${x.d}</small></span></span><span class="rgf">${x.soon?'<span>Скоро в продаже</span>':`<span class="num">${pl(f[0],'товар','товара','товаров')}, от <b>${rub(f[1])}</b></span><i class="go-a">${ic(on?'ok':'r')}</i>`}</span></button>`}).join('')}</div>
- <section class="card rgn">${ic('info')}<p><b>Не знаешь регион?</b> ${RGH[g][0]} Регион можно сменить в любой момент, корзина сохранится.</p><a class="b s" href="#/help/new/shop">Спросить</a></section>`}
+/* витрина регионов: фон меняется вместе с регионом под курсором */
+function regPage(g){const cur=regCur(g),G=SHOP[g],l=REG[g].filter(x=>x.soon||regFrom(g,x.id)),on=cur||l[0];
+ return`<div class="ph rgh"><a class="ib box" href="${cur?'#/shop/'+g:'#/shop'}" aria-label="Назад">${ic('l')}</a><h1>${G.n}</h1></div>
+ <section class="rgp" data-g="${g}"><div class="rgw" data-keep data-key="rgw-${g}" aria-hidden="true">${l.map(x=>`<img src="${IMG+x.bg}" alt="" data-r="${x.id}"${x===on?' class="on"':''}${x.pos?` style="object-position:${x.pos}"`:''}>`).join('')}</div>
+ <div class="rgx"><h2>Выбери свой регион</h2><p>Регион аккаунта ${g==='ml'?'Mobile Legends':'Riot'}</p><div class="rgl" role="group" aria-label="Регион аккаунта">${l.map(x=>{const f=regFrom(g,x.id),c=cur&&cur.id===x.id;return`<button class="rgo ${c?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-r="${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!c}"><span class="rga">${pic(x.img)}${g==='valorant'?`<i class="fla">${pic('reg/flag-'+x.fl+'.png','','st')}${x.soon?'':pic('reg/flag-'+x.fl+'.apng','','mv')}</i>`:flg(x.fl)}</span><span class="rgt"><b>${x.n}</b><small>${x.d}</small><em>${x.soon?'Скоро в продаже':`${pl(f[0],'номинал','номинала','номиналов')}, от ${rub(f[1])}`}</em></span>${x.soon?'':`<span class="go-a">${ic(c?'ok':'r')}</span>`}</button>`}).join('')}</div>
+ <p class="rgq">${RGH[g][0]} <a href="#/help/new/shop">Помочь с выбором</a></p></div></section>`}
+{const f=e=>{const b=e.target.closest&&e.target.closest('.rgo:not([disabled])');if(!b)return;const r=b.dataset.r;for(const i of b.closest('.rgp').querySelectorAll('.rgw img'))i.classList.toggle('on',i.dataset.r===r)};document.addEventListener('pointerover',f);document.addEventListener('focusin',f)}

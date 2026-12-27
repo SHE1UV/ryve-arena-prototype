@@ -8,7 +8,8 @@ const sdLv=e=>SDL.filter(x=>e>=x).length;
 const SDP={
  clutch:[['Drax',2140],['Lex',2060],['Yuna',1985],['Zed',1930],['Mara',1870],['Tenzo',1820],['Pike',1790],['Fox',1745],['Bran',1700],['Kira',1665],['Vik',1590],['Moss',1510],['Nova',1480],['Echo',1390],['Lumen',1290],['Dune',1180],['Tomo',1040],['Rio',880],['Noa',0],['Oris',0],['Kite',0]],
  dust:[['Rune',1190],['Dune',1180],['Ghosty',1150],['Sable',1110],['Orbit',1070],['Tomo',1040],['Hexa',1010],['Cinder',970],['Ivo',930],['Rio',880],['Flick',860],['Quill',840],['Juno',760],['Skif',700],['Arlo',640],['Milo',560],['Wren',480],['Pixel',390],['Toma',250]],
- aim2:[['Lex',2060],['Tenzo',1820],['Fox',1745],['Nova',1480],['Tomo',1040],['Oris',0]]};
+ aim2:[['Lex',2060],['Tenzo',1820],['Fox',1745],['Nova',1480],['Tomo',1040],['Oris',0]],
+ iv2:[['Zed',1930],['Mara',1870],['Pike',1790],['Bran',1700],['Kira',1665],['Moss',1510],['Echo',1390],['Lumen',1290],['Rune',1190],['Ghosty',1150],['Orbit',1070],['Hexa',1010],['Ivo',930],['Flick',860],['Skif',700],['Milo',560],['Kite',0],['Oris',0]]};
 /* те же уровни на страницах игроков */
 Object.values(SDP).flat().forEach(([n,e])=>{if(!e)return;const l=LKP[n]=LKP[n]||[];if(!l.some(x=>x[0]==='faceit'))l.push(['faceit',{n,lv:sdLv(e),elo:e}])});
 
