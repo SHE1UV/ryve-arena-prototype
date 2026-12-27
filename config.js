@@ -3,10 +3,16 @@
    Собрать такой файл можно на странице #/admin. */
 window.RYVE_CONFIG={
  version:1,
- /* разделы: cups, league, ladder, live, clips, calendar, orgs, teams, battles, plan, clans, picks, recap, players, chat, news, events, stories,
-    shop, bonus, friends, services, pass, promo, help, support */
+ /* разделы: cups, league, ladder, live, clips, calendar, orgs, payouts, teams, battles, plan, subs, clans, picks, recap, players, chat, news, events, stories,
+    shop, bonus, friends, wheel, services, pass, promo, help, support, demo */
  sections:{
-  services:false /* игровые услуги пока закрыты, true вернёт их */
+  services:false, /* игровые услуги пока закрыты, true вернёт их */
+  /* включить, когда появится живая аудитория */
+  pass:false,  /* RYVE Pass */
+  wheel:false, /* колесо оформления и бонус дня */
+  clips:false, /* клипы */
+  picks:false  /* прогнозы на войны и матчи */
+  /* перед запуском добавить demo:false: уйдут кнопки «Сценарии» и «Управление» внизу сайта */
  },
  /* игры целиком или по частям, например cs2:{on:true,shop:false,ladder:false}.
     Части: cups, teams, news, ladder, live, shop */

@@ -9,7 +9,9 @@ const gt=(g,big)=>`<span class="gmt${big?' big':''}" data-g="${g}">${gi(g)}</spa
 /* точка кадра для обложек новостей */
 const NPOS={};
 /* выключатели разделов. pass:false убирает сезонный пропуск вместе со всеми ссылками, заданиями и рамками */
-const FEAT={pass:true};
+/* раздел включён, если его не выключили в config.js или на странице «Управление» */
+const cfRaw=k=>{let l={};try{l=JSON.parse(localStorage.getItem('ryve-cfg')||'{}')||{}}catch(e){}return's.'+k in l?!!l['s.'+k]:((window.RYVE_CONFIG||{}).sections||{})[k]!==false};
+const FEAT={pass:cfRaw('pass')};
 const GAMES={
   pubg:{n:'PUBG Mobile',s:'PUBG',t:'PUBG MOBILE',ic:'pubg',bg:'hero/pubg.webp',ch:'hero/pubg-top.webp'},
   cs2:{n:'CS2',s:'CS2',t:'CS2',ic:'cs2',bg:'hero/cs2.webp',ch:'hero/cs2-top.webp',hc:.29006},
@@ -134,8 +136,8 @@ const EVENTS=[
  {id:'snow',ty:'cup',k:'RYVE ARENA',n:'Снежная битва',img:'cups/snow.webp',off:2,at:'18:00',d:'Вечер зимнего режима в PUBG Mobile. Комната появится в чате игры.'},
  {id:'mirage',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Кубок пятёрок',img:'cups/cs-pyat.webp',off:4,at:'19:00',d:'CS2, пятёрки, приз 20 000 ₽.',go:['К турниру','#/cups/mirage']},
  {id:'wing',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Wingman Night',img:'cups/cs-dvoe.webp',off:2,at:'20:00',d:'CS2, два на два, приз 7 000 ₽.',go:['К турниру','#/cups/duo2']},
- {id:'ldcs',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Ладдер CS2 1×1',img:'cups/cs-map.webp',wk:1,d:'Вызывай игроков выше себя и забирай их места. Участие бесплатное.',go:['К ладдеру','#/ladder/cs2']},
- {id:'lddota',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Ладдер Dota 2, мид',img:'cups/dota-legion.webp',wk:1,d:'Дуэли на миде всю неделю. Участие бесплатное.',go:['К ладдеру','#/ladder/dota']},
+ {id:'ldcs',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Недельная лига CS2 1×1',img:'cups/cs-map.webp',wk:1,d:'Вызывай игроков выше себя и забирай их места. Участие бесплатное.',go:['К лиге','#/ladder/cs2']},
+ {id:'lddota',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Недельная лига Dota 2, мид',img:'cups/dota-legion.webp',wk:1,d:'Дуэли на миде всю неделю. Участие бесплатное.',go:['К лиге','#/ladder/dota']},
  {id:'turbo',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Turbo Cup',img:'cups/dota-axe.webp',off:5,at:'18:00',d:'Dota 2, пятёрки, приз 10 000 ₽.',go:['К турниру','#/cups/turbo']},
  {id:'aegis',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Aegis Weekend',img:'cups/dota-heroes.webp',pos:'50% 35%',off:2,at:'16:00',d:'Dota 2, пятёрки, приз 25 000 ₽.',go:['К турниру','#/cups/aegis']},
  {id:'final',ty:'gift',k:'RYVE ARENA',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
@@ -145,7 +147,7 @@ const PROMO=[
  {id:'mira',g:'pubg',pos:'62% 50%',n:'Костюм «Миравикс»',d:'Три формы в магазине PUBG Mobile',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/w-mira.webp',c:'#08090d',c2:'#2B2840'},
  {id:'car',g:'pubg',pos:'74% 50%',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/w-car.webp',c:'#0b0501',c2:'#4A2205'},
  {id:'gen',g:'pubg',pos:'62% 50%',n:'Genesis Night',d:'Сквады каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/w-gen.webp',c:'#031033',c2:'#0B3FA8'},
- {id:'cs',g:'cs2',pos:'81% 50%',n:'Ладдер CS2 один на один',d:'Играй в любое время, вход бесплатный',cta:'К ладдеру',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
+ {id:'cs',g:'cs2',pos:'81% 50%',n:'Недельная лига CS2',d:'Играй в любое время, вход бесплатный',cta:'К лиге',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
  {id:'dt',g:'dota',pos:'55% 50%',n:'Aegis Weekend',d:'Пятёрки Dota 2, приз 25 000 ₽',cta:'К турниру',to:'#/cups/aegis',bg:'promo/w-dt.webp',c:'#052a31',c2:'#0B3B38'},
  {id:'vp',g:'valorant',pos:'62% 50%',n:'VP для VALORANT',d:'Код придёт в заказ, выбери свой регион',cta:'Выбрать',to:'#/shop/valorant',bg:'promo/w-vp.webp',c:'#231d29',c2:'#35104A'},
  {id:'dia',g:'ml',pos:'50% 50%',n:'Алмазы Mobile Legends',d:'На игровой ID, Россия и СНГ или Global',cta:'Выбрать',to:'#/shop/ml',bg:'promo/w-dia.webp',c:'#0a0f2a',c2:'#1C2E6B'}];
