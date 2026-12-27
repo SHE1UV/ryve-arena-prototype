@@ -45,7 +45,9 @@ function crate(){const v=[];let sd=1;
     for(const s of[-1,1])box([s*(X-po/2),BH/2,X-21.5],[po,BH-12,43],0,1,6);
     for(const y of[BH-RH/2,RH/2+1]){box([0,y,X+2],[BW-30,RH-2,24],.2,0,5);const o=g%2;
       for(const s of[-1,1])box([s*(X+17-o*1.5-PL/2),y,X+3],[PL,RH+7-o*2,28],1,0,4)}                                   /* стальные уголки сверху и снизу, одинаковые со всех сторон */
-    box([0,RH+4,X-4],[W+4,5,8],3,0,1);
+    if(g%2===0){const DW=62,w=W-6,h=BH-RH*2-6;let a=Math.atan2(h,w);for(let i=0;i<9;i++)a=Math.atan2(h-DW*Math.cos(a),w-DW*Math.sin(a));   /* косая доска из угла в угол, под верхний и нижний пояс, спереди и сзади */
+      const L=Math.hypot(w-DW*Math.sin(a),h-DW*Math.cos(a)),q0=v.length,ca=Math.cos(a),sa=Math.sin(a);box([0,0,X-2],[L,DW,22],.12,0,5);
+      for(let q=q0;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],y=v[q+o+1];v[q+o]=x*ca-y*sa;v[q+o+1]=x*sa+y*ca+(o?0:BH/2)}}
     const c=Math.cos(g*Math.PI/2),e=Math.sin(g*Math.PI/2);for(let q=i0;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],z=v[q+o+2];v[q+o]=x*c+z*e;v[q+o+2]=-x*e+z*c}};
   for(let g=0;g<4;g++)side(g);
   for(let i=0;i<5;i++)box([0,14,(i-2)*(BD-70)/5],[BW-60,16,(BD-70)/5-3],0,0,3);
@@ -85,12 +87,13 @@ void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${
   bool fz=Z>${BD/2-46}.&&abs(n.z)>.5;
   /* тень от железа на досках: обод сверху, пояс снизу, ремни и стойки по бокам */
   float U=fz?lp.x:lp.z,du=${BH-98}.-lp.y,dd=lp.y-98.,ds=${BW/2-74}.-abs(U);
-  float con=mix(.20,1.,smoothstep(-2.,70.,du))*mix(.42,1.,smoothstep(-2.,22.,dd))*mix(.26,1.,smoothstep(-2.,34.,ds));con=mix(con,1.,inn);
+  float con=mix(.20,1.,smoothstep(-2.,70.,du))*mix(.42,1.,smoothstep(-2.,22.,dd))*mix(.26,1.,smoothstep(-2.,34.,ds));if(fz){float u=lp.x*sign(lp.z),a=.7317,dg=abs(-u*sin(a)+(lp.y-${BH/2}.)*cos(a))-31.;con*=mix(.34,1.,smoothstep(-2.,26.,dg));}con=mix(con,1.,inn);
   if(k.x<.5){
     vec2 q=uv.xy/vec2(900.,300.)+vec2(fract(k.y*.371),fract(k.y*.617));vec4 t=texture(uT,q);vec3 f=texture(uT,q*vec2(2.3,2.9)+.3).rgb;float g=t.r*.50+f.r*.22+f.g*.28;
-    vec3 w=mix(vec3(.0016,.0008,.0005),vec3(.036,.0140,.0050),g*g*(1.45-.45*g));w=mix(w,vec3(.024,.0125,.0062),.36)*.80;w*=.62+.76*fract(k.y*.173);w=mix(w,w*vec3(.78,.90,1.10),fract(k.y*.77)*.55);w*=.74+.52*t.b;
-    float wear=(1.-smoothstep(0.,6.,e+10.*(f.r-.42)))*smoothstep(1.,9.,uv.w);w=mix(w,vec3(.085,.038,.015),wear*.45);float nl=0.;if(k.x>.15&&k.x<.25){vec2 d=vec2(uv.z-84.-abs(uv.x),abs(uv.y)-26.);nl=1.-smoothstep(5.,6.6,length(d));w*=1.-.45*(1.-smoothstep(6.,13.,length(d)));w=mix(w,vec3(.21,.115,.040),nl);}
-    float post=step(uv.w,40.)*step(k.x,.05);w*=mix(1.,.80,post);
+    vec3 w=mix(vec3(.0016,.0008,.0005),vec3(.036,.0140,.0050),g*g*(1.45-.45*g));w=mix(w,vec3(.030,.0125,.0052),.36)*1.02;w*=.62+.76*fract(k.y*.173);w=mix(w,w*vec3(.78,.90,1.10),fract(k.y*.77)*.55);w*=.74+.52*t.b;
+    float wear=(1.-smoothstep(0.,6.,e+10.*(f.r-.42)))*smoothstep(1.,9.,uv.w);w=mix(w,vec3(.085,.038,.015),wear*.45);float nl=0.;if(k.x>.15&&k.x<.25){vec2 d=vec2(uv.z-84.-abs(uv.x),abs(uv.y)-26.);nl=length(d);}else if(k.x>.1&&k.x<.15)nl=length(vec2(uv.z-40.-abs(uv.x),uv.y));else nl=99.;
+    {float rd=nl;w*=1.-.62*(1.-smoothstep(8.,15.,rd));nl=1.-smoothstep(7.2,8.8,rd);w=mix(w,vec3(.060,.040,.028)*(1.35-.075*rd),nl);}
+    float post=step(uv.w,40.)*step(k.x,.05);w*=mix(1.,.86,post);
     vec3 b=bump(n,t.a*2.2+f.g*.7+wear*.8),r=reflect(-V,b);float grv=mix(1.,mix(.22,1.,smoothstep(0.,9.,uv.w-abs(uv.y))),(1.-post)*(1.-inn));
     float occ=ao*mix(1.,con,step(.25,k.x)*step(k.x,.35))*grv;occ*=mix(1.,mix(.10,.62,smoothstep(60.,${BH}.,lp.y)),inn);
     vec3 dif=env(b,p,.80)*2.2+vec3(1.,.70,.40)*(.55*max(b.y,0.)+.18*max(b.z,0.)+.045);
@@ -98,18 +101,19 @@ void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${
     c=w*dif*occ*2.9*mix(.66,1.14,smoothstep(30.,${BH-40}.,lp.y))+env(r,p,.22+.18*(1.-g))*fr*(.55+.9*g)*occ;
     c+=vec3(1.,.55,.16)*w*7.*inn*uFl*smoothstep(uFl*${BH+80}.,uFl*${BH-120}.,lp.y);
     if(post>.5&&(Z>${BD/2-2}.||X>${BW/2-2}.)){                                                                    /* световая шкала в стойке: деление = 10 плиток, полная, когда ящик полон до краёв */
-      float gx=Z>${BD/2-2}.?abs(X-${BW/2-37}.):abs(Z-${BD/2-37}.),y=(lp.y-128.)/${BH-128-140}.,sg=abs(fract(y*10.)-.5);float sl=(1.-smoothstep(6.,7.5,gx))*step(0.,y)*step(y,1.)*(1.-smoothstep(.43,.46,sg)),lv=uFl*1.02-.01,on=sl*(1.-smoothstep(lv-.004,lv+.004,y))*step(.004,uFl);
-      c=mix(c,vec3(.004,.0025,.0015),sl*.92);c+=vec3(2.3,1.20,.40)*on*(1.-smoothstep(2.,6.5,gx)*.75);c+=w*vec3(1.,.56,.18)*8.*exp(-gx/11.)*(1.-smoothstep(lv,lv+.05,y))*step(-.02,y)*step(.004,uFl)*(1.-sl);}
-    c+=w*vec3(1.,.56,.18)*7.*exp(-abs(lp.y-108.)/26.)*(1.-inn);                                                            /* отсвет линии на досках */
+      float gx=Z>${BD/2-2}.?abs(X-${BW/2-37}.):abs(Z-${BD/2-37}.),y=(lp.y-130.)/390.,cy=abs(fract(y*11.)-.5),see=smoothstep(.44,.62,abs(dot(normalize(wn),V)));      /* сторона светится, когда повёрнута к зрителю */
+      float slot=(1.-smoothstep(15.5,17.,gx))*smoothstep(-.012,-.006,y)*(1.-smoothstep(1.006,1.012,y))*see,cell=(1.-smoothstep(11.5,13.,gx))*(1.-smoothstep(.40,.44,cy))*step(0.,y)*step(y,1.)*see,lv=floor(uFl*11.+.35)/11.,on=step(y,lv)*step(.004,uFl);
+      c=mix(c,vec3(.0035,.0024,.0016),slot*.96);c+=cell*(1.-on)*vec3(.011,.0075,.005)*(.4+1.2*smoothstep(-.4,.4,fract(y*11.)-.5));
+      c+=vec3(2.05,1.02,.26)*cell*on*(1.-.30*smoothstep(3.,12.,gx))*(1.-.25*smoothstep(.2,.42,cy));c+=vec3(.30,.13,.03)*(slot-cell)*on;
+      c+=w*vec3(1.,.56,.18)*7.*exp(-max(gx-15.,0.)/9.)*(1.-smoothstep(lv,lv+.04,y))*smoothstep(-.06,0.,y)*step(.004,uFl)*(1.-slot)*see;}
   }else if(k.x<2.5){
     vec3 t=vec3(texture(uT,uv.xy/vec2(210.,170.)+k.y*.13).b),f=vec3(texture(uT,uv.yx/61.+k.y*.31).b,texture(uT,uv.xy/23.+k.y*.7).b,0.);float rough=.15+.20*t.b+.08*f.g;
-    float bd=step(1.5,k.x),st=bd*step(20.,uv.w)*step(uv.w,26.);vec2 rc=st>.5?vec2(mod(uv.x+70.,140.)-70.,uv.y):bd>.5?vec2(mod(uv.x+65.,130.)-65.,uv.y):(abs(uv.xy)-(uv.zw-17.))*sign(uv.xy);float r=length(rc),pl=st>.5?1.:bd>.5?step(30.,uv.w)*step(200.,uv.z):step(uv.w,64.)*step(40.,uv.w)*step(40.,uv.z),riv=(1.-smoothstep(7.4,8.6,r))*pl*step(.95,max(max(abs(n.x),abs(n.y)),abs(n.z)));
+    float bd=step(1.5,k.x),st=bd*step(20.,uv.w)*step(uv.w,26.);vec2 rc=st>.5?vec2(mod(uv.x+70.,140.)-70.,uv.y):bd>.5?vec2(mod(uv.x+65.,130.)-65.,uv.y):(abs(uv.xy)-(uv.zw-17.))*sign(uv.xy);float r=length(rc),pl=st>.5?1.:bd>.5?step(30.,uv.w)*step(200.,uv.z):step(uv.w,64.)*step(40.,uv.w)*step(40.,uv.z),riv=0.*(1.-smoothstep(7.4,8.6,r))*pl*step(.95,max(max(abs(n.x),abs(n.y)),abs(n.z)));
     vec3 b=bump(n,t.r*1.1+f.g*.42);if(riv>0.){vec2 h=rc/8.;vec3 tx=abs(n.y)>.7?vec3(1,0,0):normalize(cross(vec3(0,1,0),n)),ty=normalize(cross(n,tx));if(st>.5)h=vec2(-h.y,h.x);b=normalize(mix(b,n+(tx*h.x+ty*h.y)*.9,riv));}
-    float wear=(1.-smoothstep(.5,4.6,e+4.*(f.r-.45)));vec3 F=mix(vec3(.050,.040,.034),vec3(.92,.54,.21),clamp(wear*.90+riv*.75,0.,1.));F*=.55+.55*t.r+.35*f.r;
+    float wear=(1.-smoothstep(.5,4.6,e+4.*(f.r-.45)));vec3 F=mix(vec3(.050,.040,.034),vec3(.34,.25,.17),clamp(wear*.62,0.,1.));F*=.55+.55*t.r+.35*f.r;
     vec3 s=vec3(0);for(int i=-1;i<=1;i++)s+=env(reflect(-V,normalize(b+vec3(0.,float(i)*.08,0.))),p,rough);s/=3.;float nv=max(dot(b,V),.03);
-    float occ=ao*mix(1.,.20,inn)*mix(1.,.40,pl*(smoothstep(8.2,9.2,r)*(1.-smoothstep(9.4,16.,r))));
+    float occ=ao*mix(1.,.20,inn)*1.;
     c=s*(F+(1.-F)*pow(1.-nv,5.)*.45)*1.85*occ+F*vec3(1.,.70,.40)*(.16+.22*max(b.y,0.)+.20*max(b.z,0.))*occ;c+=F*vec3(1.,.5,.14)*.9*inn*uFl;
-    c+=F*vec3(1.,.60,.22)*.9*exp(-abs(lp.y-101.)/16.)*(1.-inn);
   }else c=vec3(2.6,1.42,.50);
   c*=k.x>2.5?vec3(min(uB,1.3)):uB*vec3(1.07,.94,.74);c=1.-exp(-c*1.32);c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.3,.55,.15));c=mix(vec3(y),c,1.06);
   if(uMf>0.){float x=(sp.x-${CX}.)/${M0[1]}.,h=sp.y-${M0[0]}.+${M0[2]}.*sqrt(max(0.,1.-x*x));if(h<0.)discard;c=mix(c,vec3(.86,.45,.10),.30*smoothstep(${M0[0]+190}.,${M0[0]-60}.,sp.y));o=vec4(clamp(c,0.,1.),1.);}
