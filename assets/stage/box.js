@@ -10,6 +10,7 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 const mul=(a,b)=>{const r=new Array(9);for(let c=0;c<3;c++)for(let i=0;i<3;i++)r[c*3+i]=a[i]*b[c*3]+a[3+i]*b[c*3+1]+a[6+i]*b[c*3+2];return r};
 const rot=(w,h)=>{const l=Math.hypot(...w)||1,x=w[0]/l,y=w[1]/l,z=w[2]/l,c=Math.cos(h),s=Math.sin(h),k=1-c;return[c+x*x*k,y*x*k+z*s,z*x*k-y*s,x*y*k-z*s,c+y*y*k,z*y*k+x*s,x*z*k+y*s,y*z*k-x*s,c+z*z*k]};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const HERE=document.currentScript?document.currentScript.src:'',FACE=new Image();FACE.src=HERE.replace(/box\.js.*$/,'')+'box-face.webp'+(HERE.match(/\?.*$/)||[''])[0];
 
 /* ---------- запись физики: ящик и плитки посчитаны как твёрдые тела, здесь только проигрывание ---------- */
 const FPS=60,I16=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Int16Array(u.buffer)};
@@ -40,14 +41,16 @@ function crate(){const v=[];let sd=1;
     for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])poly([[x*H[0],y*I[1],z*I[2]],[x*I[0],y*H[1],z*I[2]],[x*I[0],y*I[1],z*H[2]]],[x*q3,y*q3,z*q3])};
   /* квадратный открытый ящик: ровные доски, стальные углы, широкие доски сверху и снизу */
   const X=BW/2,po=74,W=BW-po*2,RH=98,PL=84;
-  const side=g=>{const i0=v.length,n=5;                                                                       /* собираем переднюю сторону и поворачиваем на четверть */
-    const h=(BH-RH*2)/n;for(let i=0;i<n;i++)box([0,RH+h*(i+.5),X-27],[W+8,h-5,30],.3,0,5);
-    for(const s of[-1,1])box([s*(X-po/2),BH/2,X-21.5],[po,BH-12,43],0,1,6);
-    for(const y of[BH-RH/2,RH/2+1]){box([0,y,X+2],[BW-30,RH-2,24],.2,0,5);const o=g%2;
-      for(const s of[-1,1])box([s*(X+17-o*1.5-PL/2),y,X+3],[PL,RH+7-o*2,28],1,0,4)}                                   /* стальные уголки сверху и снизу, одинаковые со всех сторон */
-    if(g%2===0){const DW=62,w=W-6,h=BH-RH*2-6;let a=Math.atan2(h,w);for(let i=0;i<9;i++)a=Math.atan2(h-DW*Math.cos(a),w-DW*Math.sin(a));   /* косая доска из угла в угол, под верхний и нижний пояс, спереди и сзади */
-      const L=Math.hypot(w-DW*Math.sin(a),h-DW*Math.cos(a)),q0=v.length,ca=Math.cos(a),sa=Math.sin(a);box([0,0,X-2],[L,DW,22],.12,0,5);
-      for(let q=q0;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],y=v[q+o+1];v[q+o]=x*ca-y*sa;v[q+o+1]=x*sa+y*ca+(o?0:BH/2)}}
+  /* стороны одеты в рисунок box-face.webp: он развёрнут по сетке стороны (x от -342 до 342, y от -2.5 до 653.5), поэтому каждая деталь берёт свой кусок. m=5; спереди и сзади косая доска, по бокам ровные доски */
+  const prism=(P,z0,z1)=>{const tri=(a,b,c,n)=>{const u=b.map((x,i)=>x-a[i]),w=c.map((x,i)=>x-a[i]),k=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];for(const p of k[0]*n[0]+k[1]*n[1]+k[2]*n[2]<0?[a,c,b]:[a,b,c])v.push(...p,...n,0,0,0,0,5,1)};
+    for(let i=1;i<P.length-1;i++)tri([...P[0],z1],[...P[i],z1],[...P[i+1],z1],[0,0,1]);P.forEach((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[(a[1]-b[1])/l,(b[0]-a[0])/l,0];tri([...a,z0],[...b,z0],[...b,z1],n);tri([...a,z0],[...b,z1],[...a,z1],n)})};
+  const side=g=>{const i0=v.length;                                                                       /* собираем переднюю сторону и поворачиваем на четверть */
+    box([0,BH/2,X-31],[W+8,BH-RH*2+16,34],5,0,1);
+    if(g%2===0)prism([[-251,138.4],[206.3,552],[251,552],[251,511.6],[-206.3,98],[-251,98]],X-16,X-3);                                /* косая доска из угла в угол: концы упираются в пояса и стойки */
+    for(const s of[-1,1])box([s*(X-po/2),BH/2,X-20.5],[po,BH-RH*2+12,43],5,1,2);
+    for(const y of[BH-49,50]){box([0,y,X+2],[BW-130,RH-1,24],5,0,3);const o=g%2;
+      for(const s of[-1,1])box([s*(X+17-o*1.5-PL/2),y,X+4],[PL,105-o*1.5,28],5,0,3)}                                   /* стальные уголки сверху и снизу, одинаковые со всех сторон */
+    for(let q=i0;q<v.length;q+=12){const f=v[q+5];v[q+6]=v[q];v[q+7]=v[q+1];v[q+8]=g%2;v[q+9]=f>.5?0:f<-.5?2:1}
     const c=Math.cos(g*Math.PI/2),e=Math.sin(g*Math.PI/2);for(let q=i0;q<v.length;q+=12)for(const o of[0,3]){const x=v[q+o],z=v[q+o+2];v[q+o]=x*c+z*e;v[q+o+2]=-x*e+z*c}};
   for(let g=0;g<4;g++)side(g);
   for(let i=0;i<5;i++)box([0,14,(i-2)*(BD-70)/5],[BW-60,16,(BD-70)/5-3],0,0,3);
@@ -78,7 +81,7 @@ function dist(){const W=512,H=308,d=new Float32Array(W*H*2),S=UCTile.SEG,O=UCTil
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)/W-.5,y=((j+.5)/H-.5)*.6;let m=9,s=1,o=9;for(let k=0;k<S.length;k+=4){m=Math.min(m,q(x,y,S,k));if((S[k+1]>y)!==(S[k+3]>y)&&x<S[k]+(y-S[k+1])*(S[k+2]-S[k])/(S[k+3]-S[k+1]))s=-s}for(let k=0;k<O.length;k+=4)o=Math.min(o,q(x,y,O,k));const p=(j*W+i)*2;d[p]=s*Math.sqrt(m);d[p+1]=Math.sqrt(o)}return[W,H,d]}
 /* общий свет ангара: луч сверху, тёплые бока, отражение только на площадке и без того, что ещё в трубе */
 const ENV=(()=>{const f=UCTile.FS,i=f.indexOf('vec3 env('),j=f.indexOf('return c;}',i)+10;return'float ga(float x){return exp(-x*x);}float ss(float a,float b,float x){return smoothstep(a,b,x);}'+f.slice(i,j)})();
-const FB=HD+ENV+`uniform float uB,uMf,uFl;uniform sampler2D uT;out vec4 o;in vec2 sp;in vec3 wp,wn,lp;in vec4 uv;flat in vec2 k;
+const FB=HD+ENV+`uniform float uB,uMf,uFl;uniform sampler2D uT,uF;out vec4 o;in vec2 sp;in vec3 wp,wn,lp;in vec4 uv;flat in vec2 k;
 vec3 bump(vec3 n,float h){vec3 a=dFdx(wp),b=dFdy(wp),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2)+1e-9*n);}
 void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${TS}.*vec3(.25,.22,.25),c;vec2 ed=uv.zw-abs(uv.xy);float e=min(ed.x,ed.y),X=abs(lp.x),Z=abs(lp.z);
   float inn=step(X,${BW/2-42.5})*step(Z,${BD/2-42.5})*step(24.,lp.y)*(1.-step(.5,n.y)*step(${BH-60}.,lp.y));
@@ -114,8 +117,16 @@ void main(){vec3 n=normalize(wn),V=normalize(vec3(0.,${EYE}.,${DS}.)-wp),p=wp/${
     vec3 s=vec3(0);for(int i=-1;i<=1;i++)s+=env(reflect(-V,normalize(b+vec3(0.,float(i)*.08,0.))),p,rough);s/=3.;float nv=max(dot(b,V),.03);
     float occ=ao*mix(1.,.20,inn)*1.;
     c=s*(F+(1.-F)*pow(1.-nv,5.)*.45)*1.85*occ+F*vec3(1.,.70,.40)*(.16+.22*max(b.y,0.)+.20*max(b.z,0.))*occ;c+=F*vec3(1.,.5,.14)*.9*inn*uFl;
-  }else c=vec3(2.6,1.42,.50);
-  c*=k.x>2.5?vec3(min(uB,1.3)):uB*vec3(1.07,.94,.74);c=1.-exp(-c*1.32);c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.3,.55,.15));c=mix(vec3(y),c,1.06);
+  }
+  if(k.x>4.5){                                                                                              /* рисунок уже с тенями щелей и железа, здесь только общий свет: к зрителю светлее, бок темнее */
+    vec2 f=uv.xy;vec3 t=texture(uF,vec2((clamp((f.x+342.)/684.,.001,.999)+uv.z)*.5,clamp((653.5-f.y)/656.,.001,.999))).rgb;t=pow(t,vec3(2.2));
+    float L=mix(.42,1.42,smoothstep(.12,.92,n.z))*mix(.86,1.06,smoothstep(0.,${BH}.,f.y))+.22*max(n.y,0.);if(uv.w>.5)L*=uv.w>1.5?.25:.42;
+    c=t*L;float lum=dot(t,vec3(.3,.6,.1));c+=env(reflect(-V,n),p,.42)*lum*.35*step(uv.w,.5);
+    float gx=abs(abs(f.x)-287.6),y=(f.y-131.8)/373.6,q=fract(y*10.),cell=(1.-smoothstep(7.2,8.6,gx))*smoothstep(.05,.11,q)*(1.-smoothstep(.89,.95,q))*step(0.,y)*step(y,1.)*step(uv.w,.5),lv=floor(uFl*10.+.35)/10.,on=step(y,lv)*step(.004,uFl);   /* световая шкала в прорезях стойки */
+    c=mix(c,vec3(1.02,.56,.115)*(1.-.32*smoothstep(1.,8.,gx))*(1.-.22*smoothstep(.2,.48,abs(q-.5))),cell*on);
+    c+=t*vec3(1.,.56,.18)*3.6*exp(-max(gx-8.,0.)/9.)*(1.-smoothstep(lv,lv+.05,y))*smoothstep(-.06,0.,y)*step(.004,uFl)*(1.-cell)*step(uv.w,.5);
+    c=pow(clamp(c*uB,0.,1.),vec3(1./2.2));
+  }else{c*=uB*vec3(1.07,.94,.74);c=1.-exp(-c*1.32);c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.3,.55,.15));c=mix(vec3(y),c,1.06);}
   if(uMf>0.){float x=(sp.x-${CX}.)/${M0[1]}.,h=sp.y-${M0[0]}.+${M0[2]}.*sqrt(max(0.,1.-x*x));if(h<0.)discard;c=mix(c,vec3(.86,.45,.10),.30*smoothstep(${M0[0]+190}.,${M0[0]-60}.,sp.y));o=vec4(clamp(c,0.,1.),1.);}
   else{float s=(sp.y-${HOR}.)/${EYE}.;if(s<.7)discard;float z=${DS}.-${DS}./s,q=(sp.x-${CX}.)/s;o=vec4(clamp(c,0.,1.)*.26*smoothstep(${RD-4}.,${RD-22}.,length(vec2(q,z)))*exp(-wp.y/500.),0.);}}`;
 const VQ=HD+'layout(location=0)in vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a*2.-1.,0,1);}';
@@ -142,6 +153,9 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
     R.vq=gl.createVertexArray();gl.bindVertexArray(R.vq);const qb=buf(new Float32Array([0,0,1,0,0,1,1,1]));at(0,2,0,0);R.vt=gl.createVertexArray();gl.bindVertexArray(R.vt);gl.bindBuffer(gl.ARRAY_BUFFER,qb);at(0,2,0,0);R.tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,R.tb);R.td=new Float32Array(S.length*6);gl.bufferData(gl.ARRAY_BUFFER,R.td.byteLength,gl.DYNAMIC_DRAW);at(1,4,24,0,1);at(2,2,24,16,1);gl.bindVertexArray(null);
     gl.activeTexture(gl.TEXTURE0);const tx=(f)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);f();gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return x};
     R.wood=tx(()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,wood()));R.skin=tx(()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,UCTile.paint()));
+    R.face=gl.createTexture();const face=()=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R.face);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,FACE);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0)};
+    const F0=R.face;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,F0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([74,42,22,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);
+    if(FACE.complete&&FACE.naturalWidth)face();else FACE.addEventListener('load',()=>{if(R.face===F0&&!gl.isContextLost()&&!gone)face()},{once:true});
     const D=dist();R.dist=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.dist);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG16F,D[0],D[1],0,gl.RG,gl.FLOAT,D[2]);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
     gl.useProgram(R.tile.p);gl.uniform4fv(R.tile.u['uS[0]'],UCTile.SEG)}
   function target(w,h){let f=R.F;if(f&&f.w===w&&f.h===h)return f;if(f){gl.deleteFramebuffer(f.a);gl.deleteFramebuffer(f.b);gl.deleteTexture(f.t);gl.deleteRenderbuffer(f.c);gl.deleteRenderbuffer(f.d)}
@@ -185,7 +199,7 @@ function mount(A,opt){opt=opt||{};let gl=null,R={},tm=0,last=-1,B=null,L=[],want
     if(ns){P=R.ts;gl.useProgram(P.p);gl.uniform4fv(P.u.uV,v);gl.bindBuffer(gl.ARRAY_BUFFER,R.tb);gl.bufferSubData(gl.ARRAY_BUFFER,0,R.td.subarray(0,ns*6));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(R.vt);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,ns);gl.disable(gl.BLEND)}
     if(n){gl.bindBuffer(gl.ARRAY_BUFFER,R.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,R.data.subarray(0,n*13))}
     gl.enable(gl.DEPTH_TEST);for(const m of[-1,1]){if(m>0)gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(true,true,true,m>0);
-      P=R.box;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,R.wood);const com=()=>{gl.uniform1i(P.u.uT,0);if(P.u.uD){gl.uniform1i(P.u.uD,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.dist);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(P.u.uL,0)}gl.uniform4fv(P.u.uV,v);gl.uniform1f(P.u.uM,m);P.u.uMf&&gl.uniform1f(P.u.uMf,m);gl.uniform1f(P.u.uB,br);gl.uniformMatrix3fv(P.u.uR||P.u.uY,false,rm)};com();{const c=Math.cos(yaw),s=Math.sin(yaw);gl.uniformMatrix3fv(P.u.uR,false,mul(rm,cp.R));gl.uniform3f(P.u.uP,cp.b[0]*c+cp.b[2]*s,cp.b[1]+lift,-cp.b[0]*s+cp.b[2]*c)}gl.uniform1f(P.u.uFl,fill);gl.bindVertexArray(R.vb);gl.drawArrays(gl.TRIANGLES,0,R.nb);
+      P=R.box;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,R.wood);const com=()=>{gl.uniform1i(P.u.uT,0);if(P.u.uD){gl.uniform1i(P.u.uD,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.dist);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(P.u.uL,0)}gl.uniform4fv(P.u.uV,v);gl.uniform1f(P.u.uM,m);P.u.uMf&&gl.uniform1f(P.u.uMf,m);gl.uniform1f(P.u.uB,br);gl.uniformMatrix3fv(P.u.uR||P.u.uY,false,rm)};com();{const c=Math.cos(yaw),s=Math.sin(yaw);gl.uniformMatrix3fv(P.u.uR,false,mul(rm,cp.R));gl.uniform3f(P.u.uP,cp.b[0]*c+cp.b[2]*s,cp.b[1]+lift,-cp.b[0]*s+cp.b[2]*c)}gl.uniform1f(P.u.uFl,fill);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R.face);gl.uniform1i(P.u.uF,2);gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(R.vb);gl.drawArrays(gl.TRIANGLES,0,R.nb);
       if(n){P=R.tile;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,R.skin);com();gl.uniform3f(P.u.uP,0,hy*.8,0);gl.uniform1f(P.u.uSz,TS);gl.bindVertexArray(R.vi);gl.drawArraysInstanced(gl.TRIANGLES,0,R.nt,n)}}
     gl.colorMask(true,true,true,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f.a);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,f.b);gl.blitFramebuffer(0,0,f.w,f.h,0,0,f.w,f.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.viewport(sx,X.H-sy-sh,sw,sh);P=R.comp;gl.useProgram(P.p);gl.bindTexture(gl.TEXTURE_2D,f.t);gl.uniform1i(P.u.uT,0);gl.bindVertexArray(R.vq);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.viewport(0,0,X.W,X.H);gl.bindVertexArray(null)}
