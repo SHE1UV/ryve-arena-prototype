@@ -169,7 +169,7 @@ const SHOP={
   {id:'sets',n:'Наборы',ic:'set-first',cond:'gift',items:[it('ice','Кейс «Ледник»',137,'crate',{qv:[['×10',137],['×100',1356],['×1 000',13550]]}),it('first','Набор первой покупки',120.6,'set-first'),it('mat','Набор материалов',301.4,'set-materials'),it('emb','Мифическая эмблема',386.5,'set-emblem'),it('myth','Набор миф. эмблем',430.2,'set-mythic')]},
   {id:'miravix',n:'Миравикс',ic:'mira-ice',cond:'gift',items:[it('mi','Ледяная форма',3445,'mira-ice'),it('mf','Алая форма',3445,'mira-fire'),it('mc','Кристальная форма',3445,'mira-crystal')]},
   {id:'bentley',n:'Bentley',ic:'nav-bentley.svg',cond:'hand',wide:1,items:CARS.map(([n,s,p,g],i)=>it('b'+i,n,p,g,{sub:s,full:n+', '+s}))},
-  {id:'metro',n:'Metro',al:'metro royale метро рояль',ic:'karambit',cond:'hand',items:[it('kar','Керамбит',7560,'karambit'),it('sw','Меч + Ф6',12000,'sword'),it('bt','Нож-бабочка',2997.6,'butterfly')]},
+  {id:'metro',n:'Metro',al:'metro royale метро рояль',ic:'nav-metro.svg',cond:'hand',items:[it('kar','Керамбит',7560,'karambit'),it('sw','Меч + Ф6',12000,'sword'),it('bt','Нож-бабочка',2997.6,'butterfly')]},
   {id:'prime',n:'Подписки',ic:'prime-1m',cond:'gift',modes:[['Prime',PR('prime',[104.3,311.5,661.4,1097.6])],['Prime Plus',PR('prime-plus',[821.7,2350.4,4666.2,9288.9])]]},
   {id:'home',n:'Дом',ic:'house',cond:'gift',items:pair('20:35.7 40:70 50:86.7 100:173.4 200:346.6 500:866.4 1000:1732.6').map(([v,p])=>it('h'+v,nf(v*1000)+' голосов',p,'house'))}]},
  valorant:{n:'VALORANT',idl:'Riot ID',region:'Россия и СНГ',cats:[{id:'vp',n:'VP',cond:'code',noid:1,ic:'vp-pair',flt:[['Основные',i=>[240,475,1000,2050,3650,5350].includes(i.v)],['До 1 000',i=>i.v<1000],['1 000–4 999',i=>i.v>=1000&&i.v<5000],['5 000+',i=>i.v>=5000],['Все',()=>1]],

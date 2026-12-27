@@ -112,3 +112,43 @@ body.shop .navtip{bottom:calc(var(--tb,74px) + 82px)}
 @media(max-width:360px){.ph a.b[href="#/bonus/gifts"]{padding:0 12px;font-size:13px}.ph a.b[href="#/bonus/gifts"] svg{display:none}}
 /* костюм обрезан по колено в самой картинке: низ мягко уходит в свет */
 .itm img[src*="mira-"]{filter:none!important;-webkit-mask-image:linear-gradient(#000 72%,transparent 99%);mask-image:linear-gradient(#000 72%,transparent 99%)}
+/* Небольшой широкий экран: раскрытые складные iPhone и Android, планшет лёжа, невысокое окно.
+   Навигация в ряд наверху, сцена стоит между навигацией, фильтрами и панелью покупки и ни под что не заходит */
+@media(min-width:861px) and (max-width:1180px),(min-width:861px) and (max-height:640px){
+  body.shop main:has(.cats){--top:64px;--h:min(var(--fit),calc((100vw - 262px)/1.5));--low:calc(var(--bar) + 18px);--rail:min(400px,calc(var(--vh) - 74px - var(--bar) - 28px))}
+  .shop .shead.many{margin-top:10px}
+  .shop .shead.many .gt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shop .shead.many .cats[class]{position:relative;left:0;top:0;flex:1 1 0;min-width:0;width:auto;height:52px;max-height:none;flex-direction:row;padding:3px;gap:0;border-radius:16px;overflow:hidden}
+  .shop .shead.many .cats>.rwn{display:none}
+  .shop .shead.many .cats a{flex:1 1 0;min-width:0;min-height:0;padding:0 2px;border-radius:12px;font-size:11.5px;line-height:14px}
+  .shop .shead.many .cats a img{height:22px;min-height:0;flex:none}.shop .shead.many .cats a[aria-current] img{scale:1.06}
+  .shop .shead.many .srch{flex:none;width:158px;margin:0}
+  .shop .shead.many~.sx .dh{top:74px}.shop main:has(.cats) :is(.sndb,.infb){top:74px}
+}
+/* Совсем низкий экран: кнопки и блоки компактнее, место отдано сцене */
+@media(min-width:861px) and (max-height:640px){
+  body.shop main{--vh:max(calc(100svh - 61px),380px)}
+  .shop main:has(.cats a[href$="/prime"][aria-current]) .svb{translate:-50% 12px}
+  body.shop main:has(.cats){--top:54px;--bar:86px;--low:calc(var(--bar) + 10px);--rail:calc(var(--vh) - 62px - var(--bar) - 22px);padding-bottom:12px}
+  .shop .shead.many{margin-top:6px;height:44px}.shop .shead.many .ib,.shop .shead.many .srch .inp{height:44px;min-height:44px}.shop .shead.many .ib{width:44px}.shop .shead.many .srch svg{top:12px}
+  .shop .shead.many .cats[class]{height:46px}.shop .shead.many .cats a{font-size:11px;line-height:13px}.shop .shead.many .cats a img{height:20px}
+  .shop .shead.many~.sx .dh{top:60px;width:84px}.shop main:has(.cats) :is(.sndb,.infb){top:60px}.shop .shead.many~.sx .dh button{font-size:11.5px}
+  .shop .svx .svv{top:12%}.shop .svx .svv p{display:none}
+  .shop .mid{padding:7px}.shop .dsw{padding:7px 0 7px 7px}
+  .shop .buy{padding-block:4px}.shop .buy .nm{line-height:1.15}.shop .buy .act .b{min-height:38px;height:38px}
+}
+@media(min-width:861px) and (max-width:940px){.top .nav a{padding-inline:5px;font-size:13px;gap:5px}.top>div{gap:6px}.top .acts{gap:0}.top .acts .ib{width:38px}}
+/* Большой планшет стоя: фильтры рядом над панелью покупки, сцена шире и крупнее */
+@media(min-width:861px) and (max-width:1180px) and (min-height:900px) and (orientation:portrait){
+  body.shop main:has(.cats){--low:calc(var(--bar) + 76px);--h:min(var(--fit),100vw)}
+  .shop .shead.many~.sx .dh{top:auto;bottom:calc(var(--bar) + 30px);left:var(--in);right:var(--in);width:auto;height:50px;flex-direction:row}
+  .shop .shead.many~.sx .dh .gx{flex-direction:row;flex:1}.shop .shead.many~.sx .dh .gx button{flex:1 1 0;min-height:0;flex-direction:row}
+  .shop .dh .og+.og>:first-child{margin:0 0 0 7px}.shop .dh .og+.og>:first-child::before{left:-5px;right:auto;top:10px;bottom:10px;width:1px;height:auto}
+}
+/* Внешний экран раскладушки и полуоткрытый iPhone Duo: в магазине без нижнего меню, всё видно без прокрутки */
+@media(max-width:519px) and (max-height:480px){
+  body.shop{--tb:8px}.shop .tabs{display:none}.shop .top>div{height:48px}
+  body.shop main:has(.sx){--vh:max(calc(100svh - 49px - var(--foot)),238px)}
+}
+@media(max-width:519px) and (max-height:480px){.shop .shead{flex:none}.shop main:has(.cats) .shead .cats{height:48px;min-height:48px;margin-block:0}.shop .svv p{display:none}}
+@media(max-width:519px) and (max-height:420px){.shop .svv{display:none}body.shop main:has(.sx){--vh:max(calc(100svh - 49px - var(--foot)),252px)}.shop main:has(.sx) .shead{margin-top:4px}}
