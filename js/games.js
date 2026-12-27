@@ -1,7 +1,7 @@
-/* Киберспортивные игры RYVE сверх трёх основных, выбор игры и регионы магазина.
+/* Киберспортивные игры RYVE ARENA сверх трёх основных, выбор игры и регионы магазина.
    Ладдеры, лиги и статистика игроков есть у PUBG Mobile, CS2 и Dota 2, у остальных игр турниры, команды и новости. */
 'use strict';
-/* свои знаки игр: рисунок RYVE, контуры в квадрате 24×24 */
+/* свои знаки игр: рисунок RYVE ARENA, контуры в квадрате 24×24 */
 Object.assign(GLG,{
  ryve:'M1.00 4.56L20.67 4.56L22.35 6.33L22.35 10.62L21.09 11.89L1.03 13.23zM4.82 7.06L4.82 10.34L18.37 10.34L18.65 10.06L18.65 7.37L18.34 7.06zM1.03 13.96L4.82 13.71L4.84 19.44L1.06 19.44zM9.95 13.32L16.38 12.90L23.00 19.44L16.18 19.44z',
  ml:'M12 1.400l8.600 3.400v8.300c0 4.700-3.600 7.900-8.600 9.500-5-1.600-8.600-4.800-8.600-9.500V4.800zM6.900 16.300h2.500v-4.200l2.600 3.900 2.600-3.900v4.200h2.500V7.600h-2.600L12 11.700 9.500 7.600H6.900z',
@@ -37,7 +37,7 @@ const XC=[
  ['so2','s1','Standoff Night','5×5',1,'20:30',12,16,'12 000 ₽','Sandstone, Rust','BO1, финал BO3'],['so2','s2','Дуэли на Rust','1×1',0,'19:30',27,32,'1 500 ₽','Rust','До 10 побед'],['so2','s3','Пары на Province','2×2',4,'21:00',14,32,'4 000 ₽','Province','До 8 раундов'],
  ['lol','l1','Кубок Ущелья','5×5',3,'19:00',9,16,'18 000 ₽','Ущелье призывателей','BO1, финал BO3'],['lol','l2','Дуэль на миду','1×1',1,'21:00',16,32,'2 000 ₽','Воющая бездна','До 2 побед'],
  ['fortnite','f1','Остров в одиночку','Соло',0,'20:00',61,100,'6 000 ₽','Battle Royale','3 карты'],['fortnite','f2','Дуо без строительства','Дуо',5,'19:00',22,50,'8 000 ₽','Zero Build','4 карты'],
- ['fc','c1','RYVE Champions','1×1',2,'20:00',25,32,'5 000 ₽','Матч 2×6 минут','До 2 побед'],['fc','c2','Быстрый кубок FC','1×1',0,'22:00',13,16,'1 500 ₽','Матч 2×4 минуты','Один матч'],
+ ['fc','c1','RYVE ARENA Champions','1×1',2,'20:00',25,32,'5 000 ₽','Матч 2×6 минут','До 2 побед'],['fc','c2','Быстрый кубок FC','1×1',0,'22:00',13,16,'1 500 ₽','Матч 2×4 минуты','Один матч'],
  ['apex','a1','Тройки чемпионов','Трио',4,'19:00',13,20,'12 000 ₽','World’s Edge, Olympus','4 карты'],['apex','a2','Последний отряд','Трио',11,'18:00',6,20,'9 000 ₽','Storm Point','3 карты'],
  ['r6','r1','Siege Clash','5×5',5,'20:00',7,16,'16 000 ₽','Clubhouse, Oregon','BO1, финал BO3'],['r6','r2','Дуэль оперативников','1×1',3,'21:00',15,32,'2 000 ₽','House','До 5 раундов'],
  ['ff','i1','Booyah Cup','Сквад',2,'18:00',9,12,'9 000 ₽','Bermuda, Purgatory','4 карты'],['ff','i2','Соло на Bermuda','Соло',0,'21:00',37,48,'1 800 ₽','Bermuda','2 карты'],
@@ -96,14 +96,18 @@ const regFrom=(g,id)=>{const l=SHOP[g].cats.filter(c=>c.rg===id).flatMap(all);re
 const regAsk=r=>r[0]==='shop'&&!!REG[r[1]]&&(r[2]==='region'||!regCur(r[1])&&!SHOP[r[1]].cats.some(c=>c.id===r[2]));
 const regChip=(g,rg)=>{const x=regOf(g,rg);return x?`<a class="rgc" href="#/shop/${g}/region" aria-label="Регион аккаунта: ${x.n}. Сменить">${flg(x.fl)}<span><small>Регион аккаунта</small><b>${x.s||x.n}</b></span><em>Сменить</em>${ic('d')}</a>`:''};
 /* выбор региона: фон на весь экран меняется вместе с регионом, портрет рассечён, по разрезу проходит луч */
+const rgRune=`<svg class="rgu" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="94" stroke-width="2.500"/><circle cx="100" cy="100" r="80" stroke-width="7" stroke-dasharray="2 10.560" opacity=".8"/><path d="M100 14 186 100 100 186 14 100zM39.200 39.200h121.600v121.600H39.200z" stroke-width="1.800" opacity=".7"/><circle cx="100" cy="100" r="44" stroke-width="1.800"/></g></svg>`;
+const rgMl=x=>`<span class="rgb"><i class="rf">${pic(x.img)}</i>${rgRune}<span class="rgp1" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--i:${i%3}"></i>`).join('')}</span></span>`;
 const rgArt=x=>`<span class="rgb"><i class="ra1">${pic(x.img)}</i><i class="ra2">${pic(x.img)}</i><span class="rgm" aria-hidden="true"><s><u></u><b></b><em></em></s><q></q>${[0,1,2,3,4,5,6].map(i=>`<i style="--i:${i};--d:${i%2?1:-1}"></i>`).join('')}</span></span>`;
 function regPage(g){const cur=regCur(g),G=SHOP[g],l=REG[g].filter(x=>x.soon||regFrom(g,x.id)),on=cur||l[0];
  return`<div class="ph rgh"><a class="ib box" href="${cur?'#/shop/'+g:'#/shop'}" aria-label="Назад">${ic('l')}</a><h1>${G.n}</h1></div>
  <section class="rgp" data-g="${g}"><div class="rgw" data-keep data-key="rgw-${g}" aria-hidden="true">${l.map(x=>`<img src="${IMG+x.bg}" alt="" data-r="${x.id}"${x===on?' class="on"':''}${x.pos?` style="object-position:${x.pos}"`:''}>`).join('')}</div>
- <div class="rgx"><h2>Выбери свой регион</h2><p>Регион аккаунта ${g==='ml'?'Mobile Legends':'Riot'}</p><div class="rgl" role="group" aria-label="Регион аккаунта">${l.map(x=>{const f=regFrom(g,x.id),c=cur&&cur.id===x.id;return`<button class="rgo ${c?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-r="${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!c}"><span class="rga">${rgArt(x)}${g==='valorant'?`<i class="fla">${pic('reg/flag-'+x.fl+'.png','','st')}${x.soon?'':pic('reg/flag-'+x.fl+'.apng','','mv')}</i>`:flg(x.fl)}</span><span class="rgt"><b>${x.n}</b><small>${x.d}</small><em>${x.soon?'Скоро в продаже':`${pl(f[0],'номинал','номинала','номиналов')}, от ${rub(f[1])}`}</em></span>${x.soon?'':`<span class="go-a">${ic(c?'ok':'r')}</span>`}</button>`}).join('')}</div>
+ <div class="rgx"><h2>Выбери свой регион</h2><p>Регион аккаунта ${g==='ml'?'Mobile Legends':'Riot'}</p><div class="rgl" role="group" aria-label="Регион аккаунта">${l.map(x=>{const f=regFrom(g,x.id),c=cur&&cur.id===x.id;return`<button class="rgo ${c?'on':''}" data-a="reg" data-v="${g}|${x.id}" data-r="${x.id}" data-key="rg-${x.id}"${x.soon?' disabled':''} aria-pressed="${!!c}"><span class="rga">${g==='ml'?rgMl(x):rgArt(x)}${g==='valorant'?`<i class="fla">${pic('reg/flag-'+x.fl+'.png','','st')}${x.soon?'':pic('reg/flag-'+x.fl+'.apng','','mv')}</i>`:flg(x.fl)}</span><span class="rgt"><b>${x.n}</b><small>${x.d}</small><em>${x.soon?'Скоро в продаже':`${pl(f[0],'номинал','номинала','номиналов')}, от ${rub(f[1])}`}</em></span>${x.soon?'':`<span class="go-a">${ic(c?'ok':'r')}</span>`}</button>`}).join('')}</div>
  <p class="rgq">${RGH[g][0]} <a href="#/help/new/shop">Помочь с выбором</a></p></div></section>`}
 {const f=e=>{const b=e.target.closest&&e.target.closest('.rgo:not([disabled])');if(!b)return;const r=b.dataset.r,p=b.closest('.rgp');for(const i of p.querySelectorAll('.rgw img'))i.classList.toggle('on',i.dataset.r===r);for(const x of p.querySelectorAll('.rgo'))x.classList.toggle('pv',x===b)};document.addEventListener('pointerover',f);document.addEventListener('focusin',f)}
-/* выбор: сначала доигрывает луч, потом открывается магазин */
+/* выбор: портрет расходится по разрезу (VALORANT) или загорается руна (Mobile Legends), потом так же открывается весь экран */
 let rgT=0;
+const rgOpen=(g,id,x,y)=>{const r=REG[g].find(r=>r.id===id),e=document.createElement('div');e.className='rgv '+(g==='ml'?'ml':'val');e.setAttribute('aria-hidden','true');e.style.cssText=`--x:${x}px;--y:${y}px;--im:url("${new URL(IMG+r.bg,document.baseURI).href}");--op:${r.pos||'50% 50%'}`;e.innerHTML=g==='ml'?'<i></i><u></u>':'<i></i><i></i><b></b>';document.body.append(e);return()=>{e.classList.add('go');setTimeout(()=>e.remove(),1150)}};
 const regGo=(v,b)=>{const[g,id]=v.split('|'),go=()=>{rgT=0;(S.reg=S.reg||{})[g]=id;save();const h='#/shop/'+g;if(location.hash===h)render(),scrollTo(0,0);else location.hash=h};
- if(rgT)return;if(!b||calm.matches)return go();b.classList.remove('pv');void b.offsetWidth;b.classList.add('pv','pick');rgT=setTimeout(()=>route()[0]==='shop'?go():rgT=0,620)};
+ if(rgT)return;if(!b||calm.matches)return go();b.blur();b.classList.remove('pv');void b.offsetWidth;b.classList.add('pick');b.closest('.rgl').classList.add('off');
+ rgT=setTimeout(()=>{if(route()[0]!=='shop')return rgT=0;const q=b.querySelector('.rgb').getBoundingClientRect(),f=rgOpen(g,id,q.left+q.width/2,q.top+q.height/2);setTimeout(()=>{go();setTimeout(f,160)},180)},g==='ml'?760:680)};

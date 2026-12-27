@@ -26,7 +26,7 @@ const wlFoot=()=>{const n=WS.size;return n?`Готово, ${pl(n,'игра','и�
 function welOpen(edit){if(WEL)return;WS=new Set(edit?myG():[]);const e=WEL=document.createElement('dialog');e.className='wel';e.setAttribute('aria-label','Мои игры');
  e.innerHTML=`<div class="wl-t">${pic('brand/logo-3.svg','RYVE ARENA')}<h1>${edit?'Твои игры':'Во что играешь?'}</h1><p>${edit?'Турниры, команды и новости покажем по этим играм':'Отметь одну или несколько. Турниры, команды и новости будут только по ним'}</p></div>
  <div class="wl-g" role="group" aria-label="Игры">${mgAll().map(k=>`<button data-w="${k}" aria-pressed="${WS.has(k)}">${pic('cups/t-'+k+'.webp')}<i>${ic('ok')}</i><b>${AG[k].n}</b></button>`).join('')}</div>
- <div class="wl-f"><button class="b" data-w="-">${edit?'Отмена':'Пропустить'}</button><button class="b go" data-w="+"${WS.size?'':' disabled'}>${wlFoot()}</button>${edit?'':`<p>Потом список меняется кнопкой <b>«+»</b> рядом с играми на главной или в <b>Профиль → Настройки</b>. Если пропустить, покажем PUBG Mobile</p>`}</div>`;
+ <div class="wl-f"><button class="b" data-w="-">${edit?'Отмена':'Пропустить'}</button><button class="b go" data-w="+"${WS.size?'':' disabled'}>${wlFoot()}</button>${edit?'':`<p>Потом список меняется кнопкой <b>«+»</b> рядом с играми на главной или в профиле, раздел <b>Настройки</b>. Если пропустить, покажем PUBG Mobile</p>`}</div>`;
  document.body.append(e);e.showModal();document.documentElement.classList.add('welo');
  e.addEventListener('cancel',v=>{v.preventDefault();welEnd(0,edit)});
  e.addEventListener('click',v=>{const b=v.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;if(k==='-')return welEnd(0,edit);if(k==='+')return welEnd(1,edit);

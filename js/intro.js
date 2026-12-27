@@ -45,7 +45,7 @@
       return{s,a,to}});
     await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
     img.style.visibility='hidden';v.style.visibility='hidden';skip.remove();el.style.pointerEvents='none';
-    // слова летят по одной кривой; ARENA поднимается на строку последней, чтобы не задеть RYVE
+    // слова летят по одной кривой; ARENA поднимается на строку последней, чтобы не задеть RYVE ARENA
     const D=860,E=t=>{t=Math.min(1,t);const a=t**2.6;return a/(a+(1-t)**3.4)},mix=(a,b,p)=>a+(b-a)*p;
     const fl=words.map(({s,a,to},i)=>s.animate([...Array(49)].map((_,n)=>{const p=E(n/48/.84),y=i?E(n/48):p;
       return{transform:`translate(${mix(a.x,to.x,p)}px,${mix(a.y,to.y,y)}px) scale(${mix(1,to.w/a.w,p)},${mix(1,to.h/a.h,p)})`}}),{duration:D,fill:'both'}));

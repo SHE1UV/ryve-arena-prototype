@@ -9,7 +9,7 @@ const SEED={
   {by:'Vektor',t:'Записал нас на турнир, подтверждение придёт перед стартом',cup:'winter',at:'18:02',rx:{'🔥':2,'❤️':1}}],
  cup:[{by:'Судья',t:'Добро пожаловать! Правила закреплены, вопросы пишите сюда',at:'17:50',pin:1},{by:'Судья',t:'Комната откроется за 15 минут до старта',at:'18:05',rx:{'👍':14}},{by:'Kite',t:'А карты те же?',at:'18:12'},{by:'Судья',t:'Да, Erangel и Miramar',at:'18:14',re:2,rx:{'👍':6}},{by:'Rune',t:'Первый раз играю, волнуюсь',at:'18:18'},{by:'Nova',t:'Всем удачи',at:'18:21',rx:{'❤️':9,'🔥':4}}],
  lfg:[{by:'Moss',t:'Ищу спокойный сквад на выходные, могу подменить капитана',at:'18:02'},{by:'Tenzo',t:'Собираем дуо на «Вечерний дуэт», нужен штурмовик',cup:'duo',at:'18:30'},{by:'Drax',t:'Могу после девяти',at:'18:33',re:1}],
- news:[{by:'RYVE',t:'В магазине появились костюмы «Миравикс» и машины Bentley',at:'12:00',day:-1,rx:{'🔥':48,'❤️':21}},{by:'RYVE',t:'Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК',cup:'winter',at:'17:45',rx:{'🔥':112,'👍':64,'❤️':30}}],
+ news:[{by:'RYVE ARENA',t:'В магазине появились костюмы «Миравикс» и машины Bentley',at:'12:00',day:-1,rx:{'🔥':48,'❤️':21}},{by:'RYVE ARENA',t:'Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК',cup:'winter',at:'17:45',rx:{'🔥':112,'👍':64,'❤️':30}}],
  pubg:[{by:'Drax',t:'Кто пробовал новый режим?',at:'15:20'},{by:'Moss',t:'Вчера играли, весело',at:'15:22',rx:{'👍':3}},{by:'Moss',stk:'again',at:'15:23'}],
  dm:[{by:'Kite',t:'Привет! Видел, ты ищешь сквад. Сыграем вечером?',at:'16:40'}],
  'dm-Nova':[{by:'Nova',t:'Скинула раскиды на Mirage, посмотри до завтра',at:'14:05',day:-1},{own:1,t:'Спасибо, вечером разберу',at:'14:20',day:-1,rx:{'👍':1}},{by:'Nova',t:'Проверим на деле?',iv:['duel','cs2'],at:'17:30'}],
@@ -35,7 +35,7 @@ const src=k=>{if(!URLS[k])load(k);return URLS[k]||''};
 
 /* ---- данные ---- */
 const PAL=['#7C3AED','#0E7490','#B45309','#9F1239','#1D4ED8','#4D7C0F'];
-const col=n=>{const m=MINE.m.find(m=>m[0]===n)||[],p=PLAYERS.find(p=>p.n===n);return m[2]||p&&p.c||(n==='RYVE'||n==='Судья'?'#4D7C0F':PAL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length])};
+const col=n=>{const m=MINE.m.find(m=>m[0]===n)||[],p=PLAYERS.find(p=>p.n===n);return m[2]||p&&p.c||(n==='RYVE ARENA'||n==='Судья'?'#4D7C0F':PAL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length])};
 const dmO=id=>({id,n:id.slice(3),dm:1,un:0,c:col(id.slice(3))});
 const isCh=c=>c.id==='news'||!!c.org, orgBy=n=>n&&Object.keys(ORGS).find(k=>ORGS[k].n===n);
 /* первое сообщение от незнакомого игрока: сначала запрос */
@@ -187,7 +187,7 @@ const A={
  crate(){rate=rate===1?1.5:rate===1.5?2:1;if(au)au.playbackRate=rate;render();prog()},
  cfind(){V.find=V.find?null:{q:'',i:0};render();const i=$('#cf');i&&i.focus()}, cfn(v){const f=V.find;if(!f.n)return;f.i=(f.i+ +v+f.n)%f.n;render();jump(f.id)},
  cnew(){need(()=>pick_('Новое сообщение','dmto',PLAYERS.map(p=>[p.n,`<span class="cav">${ini(p.n,p.c)}${ON.includes(p.n)?'<i class="ond"></i>':''}</span>`,p.n,gmO(p.g).n+', '+p.role.toLowerCase()])))},
- cwho(v){if(guest()||v===me()||v==='Судья'||v==='RYVE'||v==='Лидер')return;const p=PLAYERS.find(p=>p.n===v),r=roster().find(m=>m[0]===v);open_(v,`<div class="cwh"><span class="cav">${ini(v,col(v))}</span><p>${r?r[1]+' в '+esc(MINE.n):p?p.role+', '+p.lv.toLowerCase():'Игрок'}</p>${p?`<p class="note">${p.about}</p>`:''}</div>${lkOf(v)}<div class="row"><button class="b go" data-a="cdm" data-v="${esc(v)}">Написать</button><button class="b" data-a="cat" data-v="${esc(v)}">Упомянуть</button></div>${pKnown(v)?`<a class="b w" style="margin-top:8px" href="#/player/${encodeURIComponent(v)}">Профиль игрока</a>`:''}`)},
+ cwho(v){if(guest()||v===me()||v==='Судья'||v==='RYVE ARENA'||v==='Лидер')return;const p=PLAYERS.find(p=>p.n===v),r=roster().find(m=>m[0]===v);open_(v,`<div class="cwh"><span class="cav">${ini(v,col(v))}</span><p>${r?r[1]+' в '+esc(MINE.n):p?p.role+', '+p.lv.toLowerCase():'Игрок'}</p>${p?`<p class="note">${p.about}</p>`:''}</div>${lkOf(v)}<div class="row"><button class="b go" data-a="cdm" data-v="${esc(v)}">Написать</button><button class="b" data-a="cat" data-v="${esc(v)}">Упомянуть</button></div>${pKnown(v)?`<a class="b w" style="margin-top:8px" href="#/player/${encodeURIComponent(v)}">Профиль игрока</a>`:''}`)},
  cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
  ctop(v){shut();const x=X().top,c=chat(v),t=x[v]===undefined?!!c.team:x[v];x[v]=t?0:1;render()}, cmute(v){shut();const x=X().mute;x[v]?delete x[v]:x[v]=1;const o=sheet.open;render();if(o)A.cinfo(v);toast(x[v]?'Звук выключен':'Звук включён')},
  cread(v){shut();const x=X(),c=chat(v);if(unr(c)){x.rd[v]=1;delete x.nw[v]}else x.nw[v]=1;render()},

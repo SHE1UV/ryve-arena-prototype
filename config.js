@@ -5,7 +5,9 @@ window.RYVE_CONFIG={
  version:1,
  /* разделы: cups, league, ladder, live, clips, calendar, orgs, teams, players, chat, news, events, stories,
     shop, bonus, services, pass, promo, help, support */
- sections:{},
+ sections:{
+  services:false /* игровые услуги пока закрыты, true вернёт их */
+ },
  /* игры целиком или по частям, например cs2:{on:true,shop:false,ladder:false}.
     Части: cups, teams, news, ladder, live, shop */
  games:{},
