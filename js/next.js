@@ -64,6 +64,8 @@ const nb=()=>S.nb=S.nb||{};
 const nbG=()=>myG()[0];
 /* что спросить по игре: ID, Steam или имя в игре */
 const nbId=g=>g==='pubg'?{t:'PUBG ID',d:'По нему пускаем в комнату и выдаём UC',p:'[0-9]{5,12}',h:'От 5 до 12 цифр',num:1}:g==='ml'?{t:'User ID',d:'Он в профиле игры, под именем',p:'[0-9]{5,12}',h:'От 5 до 12 цифр',num:1}:g==='cs2'||g==='dota'?{steam:1,t:'Steam',d:'По нему найдём твои матчи'}:{t:'Имя в игре',d:'Так тебя узнает судья',p:'.{3,24}',h:'От 3 до 24 знаков'};
+/* без игрового ID не записываем: спрашиваем один раз и продолжаем начатое */
+const askId=(g,go)=>{const q=nbId(g);U.idGo=go;open_('Укажи '+q.t,`<form data-f="askid" data-v="${g}"><p class="note" style="margin-bottom:14px">${q.d}. Сохраним в профиле, второй раз не спросим.</p><label class="f">${q.t}<input class="inp${q.num?' num':''}" name="i" required pattern="${q.p}" title="${q.h}"${q.num?' inputmode="numeric"':''} maxlength="24" autocomplete="off"></label><button class="b go w">Сохранить и записаться</button></form>`)};
 const nbHas=g=>{const i=nbId(g);return i.steam?!!S.ln.steam:i.num?/^\d{5,12}$/.test(S.pid[g]||''):!!(nb().id||{})[g]};
 const nbJ=()=>!guest()&&Object.values(S.join).some(v=>v==='joined'||v==='ready');
 const nbSt=()=>[!!(S.mg&&S.mg.length),!guest()&&nbHas(nbG()),nbJ()];
@@ -184,7 +186,7 @@ const ANX={
  /* в открытый клан вступаем сразу, в остальные уходит заявка */
  clj(v){need(()=>{const c=cwC(v),m=myClan();if(m===v)return location.hash='#/clans';if(m)return toast('Ты уже в клане. Сначала выйди из него',{ic:'info'});S.cl=S.cl||{};if(c.lv==='Любой уровень'){S.clan=v;S.cw=null;for(const k in S.cl)delete S.cl[k];render();return toast('Ты в клане «'+c.n+'»',{ic:'team',go:route()[0]==='clans'&&!route()[1]?null:['К войне','#/clans']})}S.cl[v]?delete S.cl[v]:S.cl[v]=1;render();toast(S.cl[v]?'Заявка в клан отправлена':'Заявка отозвана')})}
 };
-const FNX={nbid(f,g){const v=f.i.value.trim();if(nbId(g).num)S.pid[g]=v;else{nb().id=nb().id||{};nb().id[g]=v}render();toast('Сохранили')}};
+const FNX={askid(f,g){const v=f.i.value.trim(),go=U.idGo;if(nbId(g).num)S.pid[g]=v;else{nb().id=nb().id||{};nb().id[g]=v}U.idGo=null;closeSheet();go&&go()},nbid(f,g){const v=f.i.value.trim();if(nbId(g).num)S.pid[g]=v;else{nb().id=nb().id||{};nb().id[g]=v}render();toast('Сохранили')}};
 
 /* ---------- сценарии ---------- */
 {const i=SCN.length,b={cups:true,rec:true};SCN.push(

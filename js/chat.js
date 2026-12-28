@@ -6,7 +6,7 @@ const SEED={
  team:[{by:'Mirra',t:'Разобрала вчерашний матч: теряем круг на ротациях, выходим поздно',at:'22:14',day:-1,rx:{'👍':2}},{by:'Osk',t:'Согласен. Давайте дальше выходить на второй зоне',at:'22:16',day:-1},
   {by:'Vektor',t:'В 19:00 разминка, потом кастомки. Все будут?',at:'17:05'},{by:'Mirra',t:'Буду к 19:10',at:'17:22',re:2},{by:'Osk',t:'Я на месте. Кто берёт снайперку?',at:'17:40',rx:{'🔥':1}},
   {by:'Mirra',poll:{q:'Во сколько играем завтра?',o:['18:00','19:30','21:00'],n:[1,1,0]},at:'17:48'},
-  {by:'Vektor',t:'Записал нас на турнир, подтверждение придёт перед стартом',cup:'winter',at:'18:02',rx:{'🔥':2,'❤️':1}}],
+  {by:'Vektor',t:'Найдём четвёртого и подаём заявку',cup:'winter',at:'18:02',rx:{'🔥':2,'❤️':1}}],
  cup:[{by:'Судья',t:'Добро пожаловать! Правила закреплены, вопросы пишите сюда',at:'17:50',pin:1},{by:'Судья',t:'Комната откроется за 15 минут до старта',at:'18:05',rx:{'👍':14}},{by:'Kite',t:'А карты те же?',at:'18:12'},{by:'Судья',t:'Да, Erangel и Miramar',at:'18:14',re:2,rx:{'👍':6}},{by:'Rune',t:'Первый раз играю, волнуюсь',at:'18:18'},{by:'Nova',t:'Всем удачи',at:'18:21',rx:{'❤️':9,'🔥':4}}],
  lfg:[{by:'Moss',t:'Ищу спокойный сквад на выходные, могу подменить капитана',at:'18:02'},{by:'Tenzo',t:'Собираем дуо на «Вечерний дуэт», нужен штурмовик',cup:'duo',at:'18:30'},{by:'Drax',t:'Могу после девяти',at:'18:33',re:1}],
  news:[{by:'RYVE ARENA',t:'В магазине появились костюмы «Миравикс» и машины Bentley',at:'12:00',day:-1,rx:{'🔥':48,'❤️':21}},{by:'RYVE ARENA',t:'Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК',cup:'winter',at:'17:45',rx:{'🔥':112,'👍':64,'❤️':30}}],
@@ -45,7 +45,9 @@ const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!(c.clan?myClan():inTeam()))&
   add('dm-Nova');add('dm-Genesis');if((S.rq||{}).Tenzo!=='n')add('dm-Tenzo');if(!guest()&&secOn('orgs'))Object.keys(S.of||{}).forEach(k=>add('org-'+k));Object.keys(S.join).forEach(k=>['joined','ready'].includes(S.join[k])&&k!=='open'&&add('cup-'+k));Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));add(cur);return l};
 const chat=id=>chats(id).find(c=>c.id===id);
 const msgs=c=>{const x=X(),seed=(SEED[c.id]||(c.org?[...orgPosts(c.org)].reverse().map(p=>({by:c.n,t:p.t+'\n'+p.d,go:p.go,at:p.at,day:p.off,rx:{'🔥':Math.round((p.l||0)/9)||1}})):c.cu?[{by:'Судья',t:'Добро пожаловать! Комнату откроем за 15 минут до старта, вопросы пишите сюда',at:'12:00',pin:1},{by:'Nova',t:'Всем удачи',at:'12:40',rx:{'❤️':3}}]:[])).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
-  return seed.concat((S.sent[c.id]||[]).map((m,i)=>Array.isArray(m)?{id:'l'+c.id+i,by:m[0],t:m[1],at:m[2],stk:m[3],own:1}:m)).filter(m=>!x.del[m.id]).map(m=>x.ed[m.id]?Object.assign({},m,{t:x.ed[m.id],e:1}):m)};
+  return seedDay(seed).concat((S.sent[c.id]||[]).map((m,i)=>Array.isArray(m)?{id:'l'+c.id+i,by:m[0],t:m[1],at:m[2],stk:m[3],own:1}:m)).filter(m=>!x.del[m.id]).map(m=>x.ed[m.id]?Object.assign({},m,{t:x.ed[m.id],e:1}):m)};
+/* в примерах есть вечерние сообщения: если это время ещё не наступило, весь разговор сдвигаем на вчера */
+const seedDay=l=>{const t=mskHM();return l.some(m=>!m.day&&m.at>t)?l.map(m=>Object.assign({},m,{day:(m.day||0)-1})):l};
 const isMe=(m,c)=>!guest()&&(m.own&&(!c.team||!m.by||m.by===me())||c.team&&m.by===me());
 const unr=c=>{const x=X();if(rqW(c)&&!x.rd[c.id])return 1;return(x.rd[c.id]?0:c.un||0)+(x.nw[c.id]||0)};
 const total_=()=>guest()?0:chats().filter(c=>!X().mute[c.id]).reduce((s,c)=>s+unr(c),0);

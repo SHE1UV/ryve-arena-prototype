@@ -30,20 +30,29 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* временное состояние экрана */
 const U={day:null,wk:0,pi:0,f:{},cat:{},mode:{},flt:{},sel:{},qv:{},ct:null,lv:'',lr:0,hit:0,ev:0,q:'',dir:'r',err:{},pend:null,mon:0};
 
-const now=new Date(); const dayAt=o=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o);
+/* дни считаем по Москве, как и время турниров: иначе ночью и в других поясах «сегодня» съезжает */
+const now=(d=>new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()))(new Date(Date.now()+108e5)); const mskHM=()=>new Date(Date.now()+108e5).toISOString().slice(11,16);
+const dayAt=o=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o);
 const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const dm=o=>{const d=dayAt(o);return d.getDate()+' '+MG[d.getMonth()]};
 const wd=o=>WD[(dayAt(o).getDay()+6)%7];
 const dl=o=>o===0?'Сегодня':o===1?'Завтра':wd(o)+', '+dm(o);
 const tz=-now.getTimezoneOffset()-180;
-const mine=at=>{if(!tz)return'';const[h,m]=at.split(':').map(Number),t=((h*60+m+tz)%1440+1440)%1440;return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const mine=at=>{if(!tz)return'';const[h,m]=at.split(':').map(Number),t=((h*60+m+tz)%1440+1440)%1440;const r=h*60+m+tz;return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(r>=1440?' (+1 день)':r<0?' (−1 день)':'')};
 const guest=()=>S.role==='guest', me=()=>S.role==='member'?'Osk':'Vektor';
 const inTeam=()=>S.role==='member'||S.role==='captain';
 const roster=()=>(l=>S.full?l.concat([['Kite','Штурмовик','#B45309']]):l)(S.tnew?MINE.m.slice(0,1):MINE.m).filter(m=>!S.kick[m[0]]).map(m=>S.gave?[m[0],m[0]===S.gave?'Капитан':m[1]==='Капитан'?'Штурмовик':m[1],m[2]]:m);
 const hRole=()=>inTeam()&&S.game!=='pubg'?'solo':S.role;
 const games=()=>Object.fromEntries(myG().map(k=>[k,AG[k]]));
 const cupsOf=g=>S.cups?CUPS.filter(c=>c.g===g):[];
-const nextOf=g=>cupsOf(g).filter(c=>c.off>=0).sort((a,b)=>a.off-b.off);
+const nextOf=g=>cupsOf(g).filter(c=>c.off>=0).sort((a,b)=>a.off-b.off||a.at.localeCompare(b.at));
+/* ежедневный турнир уже начался: показываем завтрашний. У кого он в работе, тот видит сегодняшний */
+function cupRoll(){for(const c of CFR.cups||CUPS){if(c.o0===undefined){if(c.wkd){const d=(c.wkd-dayAt(0).getDay()+7)%7;c.off=d<4?d+7:d}c.o0=c.off}if(c.o0===0){c.off=0;if(!joined(c.id)&&cupAt(c)<=Date.now())c.off=1}}}
+/* вкладку оставили на ночь: при возврате в новый день открываем страницу заново, чтобы «сегодня» было верным */
+const dayKey=()=>new Date(Date.now()+108e5).toISOString().slice(0,10),day0=dayKey();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayKey()!==day0&&!document.querySelector('dialog[open]'))location.reload()});
+/* записан на другой турнир с разницей меньше двух часов */
+const cupClash=c=>CUPS.find(x=>x!==c&&['joined','check','ready','live'].includes(joined(x.id))&&Math.abs(cupAt(x)-cupAt(c))<72e5);
 const recs=g=>S.rec?TEAMS.filter(t=>t.g===g):[];
 
 /* ---------- корзина ---------- */
@@ -69,12 +78,12 @@ const top_=r=>{const n=count(),cur=parOf(r);return`<div><a class="logo" href="#/
 <nav class="nav" aria-label="Разделы" data-fx>${NAV.filter(x=>secOn(x[0])).map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span>${k==='chat'?chN():''}</a>`).join('')}</nav>
 <div class="acts"><a class="ib" href="#/help" aria-label="Помощь${unTk()?', есть ответ':''}"${r[0]==='help'?' aria-current="page"':''}>${ic('help')}${unTk()?'<i class="dot"></i>':''}</a><a class="ib" href="#/checkout" aria-label="Корзина${n?', товаров: '+n:''}">${ic('cart')}${n?`<b class="num">${n}</b>`:''}</a>${guest()?'<button class="b go s" data-a="login">Войти</button>':`${FEAT.pass&&secOn('pass')?`<a class="ptop" href="#/pass" aria-label="RYVE Pass, уровень ${psL()}" data-tip="RYVE Pass, уровень ${psL()}"${r[0]==='pass'?' aria-current="page"':''}>${psRing()}${psOpen().length?'<i class="dot"></i>':''}</a>`:''}<button class="ib" data-a="bell" aria-label="Уведомления">${ic('bell')}${unN()?`<b class="num">${unN()}</b>`:''}</button><a class="ava ${avr()}" href="#/profile" aria-label="Профиль">${pic('brand/player.webp')}</a>`}</div></div>`};
 const tabs_=r=>{const cur=parOf(r);return NAV.filter(x=>secOn(x[0])).map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span>${k==='chat'?chN():''}</a>`).join('')};
-const foot_=()=>`<div class="fdocs">${docsL().map(d=>`<a href="${d[1]}">${d[0]}</a>`).join('')}${secOn('payouts')?'<a href="#/payouts">Выплаты призов</a>':''}<a href="#/help">Помощь</a></div><div class="fy"><span>© ${now.getFullYear()} RYVE ARENA</span>${secOn('demo')?`<span class="fyb2"><button data-a="scn">${ic('gear')}Сценарии</button><a href="#/admin">${ic('grid')}Управление</a></span>`:''}</div>`;
+const foot_=()=>`<div class="fdocs">${docsL().map(d=>`<a href="${d[1]}">${d[0]}</a>`).join('')}${secOn('payouts')?'<a href="#/payouts">Выплаты призов</a>':''}<a href="#/help">Помощь</a></div><div class="fy"><span>© ${now.getFullYear()} RYVE ARENA</span>${secOn('demo')?`<span class="fyb2"><button data-a="scn">${ic('gear')}Сценарии</button><a href="#/admin">${ic('grid')}Управление</a>${secOn('control')?`<a href="#/control">${ic('eye')}Место судьи</a>`:''}</span>`:''}</div>`;
 const empty=(img,h,p,b='')=>`<div class="card empty">${img?img[0]==='<'?img:pic(img):''}<h2>${h}</h2><p>${p}</p>${b?`<div class="row">${b}</div>`:''}</div>`;
 const gchips=(a='game')=>`<div class="chips" role="group" aria-label="Игра">${Object.entries(games()).map(([k,g])=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${S.game===k}">${g.n}</button>`).join('')}</div>`;
 
 /* ---------- главная ---------- */
-function promos(){if(!secOn('promo')||S.x==='nobanner'||S.x==='nogames')return[];if(S.x==='one')return PROMO.slice(0,1);const f=S.x==='p-ice'?'ice':S.x==='p-cup'?'cup':0;const l=PROMO.filter(p=>(p.id!=='cup'||S.cups||f==='cup')&&(!p.g||isMy(p.g)||f));return f?[l.find(p=>p.id===f),...l.filter(p=>p.id!==f)]:l}
+function promos(){if(!secOn('promo')||S.x==='nobanner'||S.x==='nogames')return[];if(S.x==='one')return PROMO.slice(0,1);const f=S.x==='p-ice'?'ice':S.x==='p-cup'?'cup':0;const l=PROMO.filter(p=>(p.id!=='cup'||S.cups&&!joined('open')||f==='cup')&&(!p.g||isMy(p.g)||f));return f?[l.find(p=>p.id===f),...l.filter(p=>p.id!==f)]:l}
 function promoUI(){const l=promos();if(!l.length)return'';const n=U.pi%l.length,to=p=>p.to?`href="${p.to}"`:`href="#/home" data-a="event" data-v="${p.ev}"`;
   return`<section class="promo" data-key="promo" aria-label="Предложения">${l.map((p,i)=>`<div class="pr ${i===n?'on':''}" data-key="${p.id}" style="--c:${p.c};--c2:${p.c2}"${i===n?'':' inert'}><div class="pr-bg" style="background-image:url(${IMG+p.bg});--pp:${p.pos||'100% 50%'}"></div><a ${to(p)}><div><h2>${p.n}</h2><p>${p.d}</p></div><span class="cta">${p.cta}${ic('r')}</span></a></div>`).join('')}
   ${l.length>1?`<div class="pr-c"><button class="pr-nav" data-a="pr" data-v="-1" aria-label="Предыдущее">${ic('l')}</button><div class="dots">${l.map((p,i)=>`<button data-a="prto" data-v="${i}" aria-label="${p.n}"${i===n?' aria-current="true"':''}><i><u></u></i></button>`).join('')}</div><button class="pr-nav" data-a="pr" data-v="1" aria-label="Следующее">${ic('r')}</button></div>`:''}</section>`}
@@ -101,7 +110,7 @@ function home(){
   if(S.x==='loading')return`<div class="sk" style="height:164px;margin-top:20px"></div><div class="duo"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div><div class="g3" style="margin-top:28px">${'<div class="sk" style="height:200px"></div>'.repeat(3)}</div>`;
   if(S.x==='error')return`<div style="margin-top:38px">${empty('','Не получилось загрузить главную','Проверь интернет и попробуй ещё раз','<button class="b go" data-a="retry">Повторить</button><a class="b" href="#/shop">В магазин</a>')}</div>`;
   const[s0,hot]=strip(),s=hot?s0:'',l=nextOf(S.game),r=hRole()==='solo'||guest()?recs(S.game):[];
-  const cx=fyShown('cp')&&fyCup(),tx_=fyShown('tm')&&fyTeam(),l3=l.filter(c=>c!==cx),r3=r.filter(t=>t!==tx_);
+  const cx=fyShown('cp')&&fyCup(),tx_=fyShown('tm')&&fyTeam(),l3=l.filter(c=>c!==cx&&!joined(c.id)),r3=r.filter(t=>t!==tx_);
   return promoUI()+(hot?s:'')+(phone.matches&&!guest()?nbUI():'')+`<div class="duo">${hero()}${calendar()}</div>`+(phone.matches&&!guest()?'':nbUI())+feed()+homeDuo()
   +(l3.length&&S.games?`<div class="sec"><h2>Ближайшие турниры</h2>${S.x==='org'&&secOn('create')?`<button class="b s" data-a="newcup">Создать турнир</button>`:`<a class="lnk" href="#/cups">Все${ic('r')}</a>`}</div><div class="g3">${l3.slice(0,3).map(cupC).join('')}</div>`:'')
   +newsHome()+(r3.length&&S.games?`<div class="sec"><h2>Команды ищут игроков</h2><a class="lnk" href="#/teams">Все${ic('r')}</a></div><div class="g3">${r3.slice(0,3).map(teamCard).join('')}</div>`:'')}
@@ -233,7 +242,7 @@ const TITLE={create:'Новый турнир',payouts:'Выплаты',i:'При
 const ttl=r=>{const c=r[1]&&r[0]!=='o'&&CUPS.find(c=>c.id===r[1]);return r[0]==='o'&&ORGS[r[1]]?ORGS[r[1]].n:r[0]==='doc'?(LEGAL[r[1]]||['Документы'])[0]:c?c.n:r[0]==='league'&&LG.some(l=>l.id===r[1])?LG.find(l=>l.id===r[1]).n:r[0]==='ladder'&&LD.some(l=>l.id===r[1])?LD.find(l=>l.id===r[1]).n:r[0]==='events'&&EVENTS.some(e=>e.id===r[1])?EVENTS.find(e=>e.id===r[1]).n:r[0]==='news'&&r[1]?(r[1]==='live'?'Трансляции':(NEWS.find(n=>n.id===r[1])||{n:'Новость'}).n):r[0]==='teams'&&r[1]?(r[1]==='my'?'Моя команда':(TEAMS.find(t=>t.id===r[1])||{n:'Команда'}).n):r[0]==='player'&&r[1]?decodeURIComponent(r[1]):r[0]==='live'&&LV.some(x=>x.id===r[1])?LV.find(x=>x.id===r[1]).n:r[0]==='clips'&&r[1]?(clGet(r[1])||{t:'Клип'}).t:r[0]==='shop'&&SHOP[r[1]]?SHOP[r[1]].n:TITLE[r[0]]};
 let pageKey='';
 const pkey=r=>r[0]==='bonus'?'bonus':r[0]==='events'&&!r[1]?'news':regAsk(r)?'shop/'+r[1]+'/region':r[0]==='shop'&&r[1]?'shop/'+r[1]:r[0]==='help'&&(!r[1]||HELP.some(h=>h[0]===r[1]))?'help':r.join('/');
-function render(){const r=route();if(!PAGES[r[0]])r[0]='nf404';const off=!rtOn('#/'+r.join('/'));const sk=!off&&r[0]==='shop'&&r[1]&&!regAsk(r),bar=sk;document.body.classList.toggle('shop',!!bar);Amb.set(sk&&S.snd&&!ctx().build?ctx().C.as||ctx().C.id:'');if(sk){const c=ctx(),f=FIT[c.it.img];document.body.style.setProperty('--ac',c.build||!f?'#FFB648':f[3])}document.body.classList.toggle('inchat',r[0]==='chat');
+function render(){cupRoll();const r=route();if(!PAGES[r[0]])r[0]='nf404';const off=!rtOn('#/'+r.join('/'));const sk=!off&&r[0]==='shop'&&r[1]&&!regAsk(r),bar=sk;document.body.classList.toggle('shop',!!bar);Amb.set(sk&&S.snd&&!ctx().build?ctx().C.as||ctx().C.id:'');if(sk){const c=ctx(),f=FIT[c.it.img];document.body.style.setProperty('--ac',c.build||!f?'#FFB648':f[3])}document.body.classList.toggle('inchat',r[0]==='chat');
   const k=pkey(r);if(k!==pageKey){$('#main').replaceChildren();pageKey=k}
   paint($('#scb'),scBar());paint($('#top'),top_(r));paint($('#tabs'),tabs_(r));paint($('#foot'),foot_());paint($('#main'),off?cfOff():PAGES[r[0]](r));cfHide();supUI(r);document.title=ttl(r)+' | RYVE ARENA';
   const th=$('.tl .foc,.tl [aria-pressed=true]');if(th){const c=ctx(),rk=c.k+c.m+'|'+c.fi;toMid(th,rk+'/'+c.it.id,rk===midR);midR=rk}else midR='';
@@ -269,7 +278,7 @@ const A={ordall(){U.ordAll=!U.ordAll;render()},
  wk(v){U.wk+=+v;render()}, day(v){U.day=+v;const d=dayAt(+v),m=(dayAt(0).getDay()+6)%7;U.wk=Math.floor((+v+m)/7);render()},
  notif(){need(()=>{S.notif=!S.notif;S.sub.reg=S.notif;render();toast(S.notif?'Сообщим о новых турнирах':'Уведомления выключены')})},
  retry(){S.x='';render()}, addgame(){S.games=true;S.x='';render();toast('Игра добавлена')},
- join(v){need(()=>{const c=CUPS.find(c=>c.id===v);if(!ownCup(c)){render();return toast('Турнир только для своих',{ic:'lock'})}if(!sdFit(c)){render();return toast(S.ln.faceit?'Турнир не по твоему уровню':'Сначала привяжи FACEIT',{ic:'info'})}S.join[v]='joined';render();toast('Ты записан на турнир')})},
+ join(v){need(()=>{const c=CUPS.find(c=>c.id===v);if(!ownCup(c)){render();return toast('Турнир только для своих',{ic:'lock'})}if(!sdFit(c)){render();return toast(S.ln.faceit?'Турнир не по твоему уровню':'Сначала привяжи FACEIT',{ic:'info'})}if(cupAt(c)<=Date.now()){render();return toast('Запись закрыта, турнир уже начался',{ic:'clock'})}if(perTeam(c.f)===1&&!nbHas(c.g)&&!nbId(c.g).steam)return askId(c.g,()=>A.join(v));S.join[v]='joined';closeSheet();render();toast(c.c>=c.max?'Ты в резерве. Освободится место, напишем':'Ты записан на турнир')})},
  confirm(v){S.join[v]='ready';S.x='';render();toast('Участие подтверждено')},
  prize(){open_('Получить приз',`<form data-f="prize"><label class="f">PUBG ID<input class="inp num" name="i" required inputmode="numeric" pattern="[0-9]{5,12}" title="От 5 до 12 цифр" value="${esc(S.pid.pubg||'')}"></label><button class="b go w">Отправить</button></form>`)},
  rules(){open_('Правила турнира',`<ul class="list">${['Подтверди участие за 30 минут до старта','Комната открывается за 15 минут до матча','Один игрок, один аккаунт','Читы и помощь соперникам ведут к снятию с турнира','Спорные моменты решает судья в чате турнира'].map(x=>`<li>${ic('ok')}<span class="g">${x}</span></li>`).join('')}</ul><a class="b w" style="margin-top:16px" href="#/fair">Как следим за честной игрой</a>`)},
