@@ -193,7 +193,7 @@ function fyItems(){const o=[],gs=guest(),add=(k,c,t,h,d,b,a,x)=>o.push({k,c,t,h,
  const lm=lgMy()&&lgRun(LG[0]);if(lm&&lm.cur&&lm.mm[lm.cur])add('lg','swords','Твой матч','Против '+lm.mm[lm.cur].op,`${LG[0].n}, сегодня в ${LG[0].at}`,['К матчу','#/match/l-duel-'+lm.cur],ini(lm.mm[lm.cur].op,ldCol(lm.mm[lm.cur].op)),1);
  const un=!gs&&S.orders.find(x=>!x.st&&!x.x);if(un)add('un','box','Заказ не оплачен',un.items[0].name,`${un.id}, ${rub(un.sum)}`,['Оплатить','#/order/'+un.id],pic(un.items[0].img),1);
 
- const b=lastBuy();if(b){const x=repInf(b);add('rp','shop','Прошлая покупка',x.n,x.to,['Повторить, '+rub(x.sum),'rep',b.id],pic(x.img))}
+ const b=!un&&lastBuy();if(b){const x=repInf(b);add('rp','shop','Прошлая покупка',x.n,x.to,['Повторить, '+rub(x.sum),'rep',b.id],pic(x.img))}
  const L=lvG(S.game);if(L)add('lv','eye','В эфире',L.n,lv('mini',L,'','span'),['Смотреть','#/live/'+L.id],L.tm||L.g==='pubg'?crest(lgT(L.a||L.l[0])):ini(L.a,pInfo(L.a).c),2);
  const mo=!gs&&moOn()&&fyMo()&&moData();if(mo)add('mo','spark',mo.ti,'Как прошёл твой месяц',`${pl(mo.n,'матч','матча','матчей')}, напарник ${esc(mo.mate)}`,['Смотреть','mo'],`<span class="fyi">${ic('spark')}</span>`);
  const c=fyCup();if(c)add('cp','cup',c.off===0?'Успеешь сегодня':'Подходит тебе',c.n,`${c.off?dl(c.off)+' в ':''}${c.at} МСК, ${c.f.toLowerCase()}, ${c.prize}`,[perTeam(c.f)>1?'Подать заявку':'Участвовать','#/cups/'+c.id],pic(c.img));

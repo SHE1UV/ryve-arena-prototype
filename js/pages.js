@@ -13,10 +13,9 @@ const lvB=n=>`<i class="lvb" aria-hidden="true">${[1,2,3].map(i=>`<u class="${i<
 const RIC={'Снайпер':'aim','AWP':'aim','Штурмовик':'swords','Капитан':'crown','Поддержка':'shield','Керри':'fire','Оффлейн':'pad','Пятая позиция':'eye'};
 const FG={
  cups:()=>[['fmt','Формат',[['','Любой'],['1','Один'],['2','Двое'],['3','Трое'],['4','Четверо'],['5','Пятеро']]],['day','Когда',[['','Любая дата'],['0','Сегодня'],['1','Завтра'],['7','Ближайшие 7 дней']]],['sort','Порядок',[['','Ближайшие'],['p','Крупный приз'],['s','Мало мест']]]],
- teams:()=>{const t=fl('teams').t==='who',src=(t?PLAYERS:TEAMS).filter(x=>inG('teams',x.g));return[['role',t?'Роль':'Кого ищут',[['','Любая'],...[...new Set(src.map(x=>t?x.role:x.need))].filter(x=>x!=='Любая роль').sort().map(x=>[x,x,ic(RIC[x]||'user')])]],['lv','Уровень',[['','Любой'],['Новички','Новички',lvB(1)],['Средний','Средний',lvB(2)],['Опытные','Опытные',lvB(3)]]],['time','Во сколько играют',[['','Любое время'],['a','До 20:00'],['b','После 20:00']]]]},
- events:()=>[['ty','Что',[['','Всё'],['cup','Турниры и матчи',ic('cup')],['gift','Розыгрыши',ic('gift')],['game','В игре',ic('pad')],['skin','Скины и рулетки',ic('spark')],['collab','Коллаборации',ic('fire')]]],['by','Кто проводит',[['','Все'],['RYVE ARENA','RYVE ARENA'],['Genesis','Genesis'],['INVISIBLE','INVISIBLE'],['PUBG Mobile','PUBG Mobile']]],['sort','Порядок',[['','Скоро закончатся'],['new','Новые']]]]};
-const FT={cups:[['free','Есть места','team']],teams:[['mic','С микрофоном','mic']],events:[['mine','С напоминанием','bell']]};
-const FNG={cups:'Название турнира',teams:'Команда или игрок',events:'Название события'};
+ teams:()=>{const t=fl('teams').t==='who',src=(t?PLAYERS:TEAMS).filter(x=>inG('teams',x.g));return[['role',t?'Роль':'Кого ищут',[['','Любая'],...[...new Set(src.map(x=>t?x.role:x.need))].filter(x=>x!=='Любая роль').sort().map(x=>[x,x,ic(RIC[x]||'user')])]],['lv','Уровень',[['','Любой'],['Новички','Новички',lvB(1)],['Средний','Средний',lvB(2)],['Опытные','Опытные',lvB(3)]]],['time','Во сколько играют',[['','Любое время'],['a','До 20:00'],['b','После 20:00']]]]}};
+const FT={cups:[['free','Есть места','team']],teams:[['mic','С микрофоном','mic']]};
+const FNG={cups:'Название турнира',teams:'Команда или игрок'};
 const inG=(p,g)=>gOk(p,g);
 const fkey=p=>FG[p]().filter(g=>g[0]!=='sort');
 const fcount=p=>{const f=fl(p);return fkey(p).filter(([k])=>f[k]).length+FT[p].filter(([k])=>f[k]).length};
@@ -69,7 +68,7 @@ function cupPage(id){if(id==='mine'){fl('cups').t='mine';return cupsPage()}const
  else if(j==='check'){t='Осталось 12 минут. Без подтверждения место перейдёт резерву.';b=`<button class="b go w" data-a="confirm" data-v="${id}">Подтвердить участие</button>`}
  else if(j==='live'){t='Идёт карта 2 из 4. Данные комнаты и отправка счёта на странице матча.';b=`<a class="b go w" href="#/match/${id}">К матчу</a>`}
  else if(j==='result'){t=`Ты занял 3-е место и выиграл ${przSplit(c)[2]}. Укажи PUBG ID для выдачи.`;b=`<button class="b go w" data-a="prize">Получить приз</button>`+rcB('me|'+id,'Поделиться итогом','w rcw')}
- else if(j){t=j==='ready'?'Участие подтверждено. Комната откроется за 15 минут до старта.':'Место за тобой. Подтверди участие за 30 минут до старта, мы напомним.';b=`<a class="b go w" href="#/match/${id}">Страница матча</a><button class="b w" style="margin-top:8px" data-a="leave" data-v="${id}">Отменить участие</button>`}
+ else if(j){t=j==='ready'?'Участие подтверждено. Комната откроется за 15 минут до старта.':'Место за тобой. Подтверди участие за 30 минут до старта'+(S.sub.m30?', мы напомним.':'.');b=`<a class="b go w" href="#/match/${id}">Страница матча</a><button class="b w" style="margin-top:8px" data-a="leave" data-v="${id}">Отменить участие</button>`}
  else if(!ownCup(c)){[t,b]=ownStop(c)}
  else if(c.c>=c.max){t='Все места заняты. Встань в резерв: если кто-то не подтвердит участие, место перейдёт тебе.';b=`<button class="b go w" data-a="join" data-v="${id}">Встать в резерв</button>`}
  else if(!guest()&&!sdFit(c)){[t,b]=sdStop(c)}
@@ -134,8 +133,8 @@ const tmBody=(l,t)=>{const c=t==='who'?playerCard:teamCard,v=fgV('teams'),f=fl('
 function teamsPage(){const t=fl('teams').t||'find',l=teamList(),my=inTeam(),ap=Object.keys(S.applied).length,n=k=>{const f=fl('teams'),o=f.t,r=f.role;f.t=k;f.role='';const x=teamList().length;f.t=o;f.role=r;return x};
  return`${tmHead(0)}
  ${my?`<section class="card mybar">${crest(MINE)}<div class="g"><h2>${MINE.n}</h2><p class="note">${roster().length} из 4 игроков, ${S.open?'набор открыт':'набор закрыт'}</p></div><div class="slots">${roster().map(m=>ini(m[0],m[2])).join('')}${roster().length<4?`<span class="in fr">${ic('plus')}</span>`:''}</div><div class="row"><a class="b go" href="#/teams/my">Моя команда</a><a class="b" href="#/chat/team">Чат</a></div></section>`
- :`<section class="card mybar no">${SQD}<div class="g"><h2>Собери свою команду</h2><p class="note">Создай новую или войди по коду от капитана</p></div><div class="row"><button class="b go" data-a="newteam">${ic('plus')}Создать</button><button class="b" data-a="code">Ввести код</button><button class="b ${S.form?'on':''}" data-a="form">${S.form?ic('ok')+'Анкета открыта':'Моя анкета'}</button></div></section>`}
- <div class="fl2">${gsw('teams')}${seg('teams',[['find','Ищут игроков',n('find')],['who','Игроки',n('who')],['mine','Заявки',ap]])}</div>${fbar('teams')}
+ :`<section class="card mybar no">${SQD}<div class="g"><h2>Собери свою команду</h2><p class="note">Создай новую или войди по коду от капитана</p></div><div class="row"><button class="b go" data-a="newteam">${ic('plus')}Создать</button><button class="b" data-a="code">Ввести код</button><button class="b ${S.form?'on':''}" data-a="form">${S.form?ic('ok')+'Анкета открыта':'Ищу команду'}</button></div></section>`}
+ <div class="fl2">${gsw('teams')}${seg('teams',[['find','Ищут игроков',n('find')],['who','Игроки',n('who')],...(guest()?[]:[['mine','Заявки',ap]])])}</div>${fbar('teams')}
  ${t==='mine'&&l.length?`<p class="note" style="margin:0 0 14px">Активно ${ap} из 5. Заявка живёт 7 дней, потом закрывается сама.</p>`:''}
  ${l.length?tmBody(l,t):t==='mine'?none('teams','Заявок пока нет','Найди команду и отправь заявку, капитан ответит здесь',`<button class="b go" data-a="ff" data-v="teams|t|find">Найти команду</button>`):S.rec||t==='who'?none('teams','Никого не нашли','Измени фильтры или выбери другую игру'):none('teams','Сейчас никто не ищет игроков',my?'Загляни позже':'Создай свою команду и открой набор')}`}
 function myTeam(t0){if(!inTeam())return`<div style="margin-top:26px">${empty(SQD,'У тебя пока нет команды','Создай свою или войди по коду от капитана','<button class="b go" data-a="newteam">Создать команду</button><button class="b" data-a="code">Ввести код</button>')}</div>`;
@@ -154,23 +153,6 @@ function joinPage(c){c=(c||'').toUpperCase();if(!QR[c])return`<div style="margin
 const TYN={cup:'Турнир',gift:'Розыгрыш',game:'В игре',skin:'Скины',collab:'Коллаборация'};
 const evC=e=>{const len=e.f===null?0:Math.max(1,e.f-e.s),pr=e.soon||e.f===null?0:Math.min(100,Math.max(4,(1-e.f/len)*100));return`<article class="tc ec" data-key="e-${e.id}"><div class="tc-i">${pic(e.img).replace('<img','<img loading="lazy"')}</div><div class="tc-b"><h3>${e.n}</h3><p class="tm-w">${TYN[e.ty]}, ${e.when[0].toLowerCase()+e.when.slice(1)}</p><div class="pl"><span class="${!e.over&&!e.soon&&e.f!==null&&e.f<8?'few':''}">${e.over?'Завершено':e.left}</span><span class="gm-n">${e.k==='RYVE ARENA'&&!e.g?'':gi(evG(e))}${e.k==='RYVE ARENA'&&e.g?gname(e.g):e.k}</span></div>${e.over||e.soon||e.f===null?'':`<div class="bar"><i style="width:${pr}%"></i></div>`}</div><a class="open" href="#/events/${e.id}" aria-label="${esc(e.n)}, подробнее"></a><div class="tc-f">${e.over?'':e.soon?evBell(e,'s'):evAct(e,'s')||'<span class="b s">Подробнее</span>'}</div></article>`};
 const evG=e=>e.g||'pubg';
-/* главное: крупные карточки, которые листаются */
-const evF=e=>`<article class="card fgc" data-key="f-${e.id}">${pic(e.img)}<div><h2>${e.n}</h2><p>${e.when}<b class="few">${e.left}</b></p></div><a class="open" href="#/events/${e.id}" aria-label="${esc(e.n)}, подробнее"></a><div class="row">${e.soon?evBell(e,'s'):evAct(e,'s go')||'<span class="b s go">Подробнее</span>'}</div></article>`;
-const evR=e=>`<article class="cur evr1" data-key="r-${e.id}"><time class="num">${e.at||'Весь день'}</time>${pic(e.img)}<div class="cur-n"><h3>${e.n}</h3><p>${gi(evG(e))}${gname(evG(e))}, ${TYN[e.ty].toLowerCase()}</p></div><a class="open" href="#/events/${e.id}" aria-label="${esc(e.n)}, подробнее"></a>${evBell(e,'s')}</article>`;
-function evList(){const f=fl('events'),t=f.t||'now',g=f.g||'all',q=(f.q||'').trim().toLowerCase();let l=EVENTS.filter(evSee).map(evInfo).filter(e=>t==='past'?e.over:!e.over&&(t==='soon')===e.soon);l=l.filter(e=>gOk('events',evG(e)));
- if(f.ty)l=l.filter(e=>e.ty===f.ty);if(f.by)l=l.filter(e=>e.k===f.by);if(f.mine)l=l.filter(e=>S.remind[e.id]);if(q)l=l.filter(e=>(e.n+' '+(e.d||'')).toLowerCase().includes(q));
- return l.sort(f.sort==='new'?(a,b)=>b.s-a.s:t==='soon'?(a,b)=>a.s-b.s||(a.at||'').localeCompare(b.at||''):(a,b)=>(a.f??1e4)-(b.f??1e4))}
-/* прошедшие турниры живут в том же списке, что и прошедшие события */
-const evPast=()=>{const f=fl('events'),g=f.g||'all';return f.q||f.ty&&f.ty!=='cup'||f.by==='PUBG Mobile'||f.mine?[]:CUPS.filter(c=>c.off<0&&gOk('events',c.g))};
-function evBody(l,t){const f=fl('events'),clean=!fcount('events')&&!f.q&&!f.sort;
- if(t==='soon')return clean||!f.sort?days(l,e=>e.s,e=>evR(e)):part('evs',l,'evs',12,evC);
- if(t!=='now'||!clean||l.length<8)return`<div class="tcg evs">${l.map(evC).join('')}${t==='past'?evPast().map(cupC).join(''):''}</div>`;
- const top=l.filter(e=>e.k==='RYVE ARENA'||e.org).sort((a,b)=>(b.gf?1:0)-(a.gf?1:0)),rest=l.filter(e=>!top.includes(e));
- return`<div class="fgo" data-key="fgo">${top.map(evF).join('')}</div>`+[['skin','spark','Скины и рулетки'],['collab','fire','Коллаборации'],['game','pad','В игре'],['cup','cup','Турниры'],['gift','gift','Розыгрыши']].map(([k,i,h])=>{const m=rest.filter(e=>e.ty===k);return m.length?shelf(i,h,m.length,'evty',k,m.map(evC).join('')):''}).join('')}
-function eventsPage(){const f=fl('events'),t=f.t||'now',l=evList(),n=k=>{const o=f.t;f.t=k;const r=evList().length;f.t=o;return r+(k==='past'?evPast().length:0)},gn=k=>{const o=f.g;f.g=k;const r=evList().length+(t==='past'?evPast().length:0);f.g=o;return r};
- return`${nwHead(2)}<div class="fl2">${gsw('events')}${seg('events',[['now','Идут',n('now')],['soon','Скоро',n('soon')],['past','Прошли',n('past')]])}</div>${fbar('events')}
- ${l.length||t==='past'&&evPast().length?evBody(l,t):none('events','Таких событий нет','Измени фильтры или загляни в календарь','<a class="b" href="#/calendar">Календарь</a>')}`}
-
 /* ---------- календарь ---------- */
 const calNum=k=>{const f=fl('cal'),o=f.g;f.g=k;const n=calSrc().filter(x=>x.o>=0).length;f.g=o;return n};
 const calSrc=()=>{const f=fl('cal'),k=f.k||'';let l=[];
@@ -287,10 +269,10 @@ const A2={
  reg(v,b){regGo(v,b)},
  fg(v){const[p,g]=v.split('|');fl(p).g=g;fl(p).role='';if(isMy(g)&&p!=='serv'&&p!=='cal'&&p!=='events'&&p!=='news'){S.game=g;U.day=null}render()},
  freset(v){U.f[v]={t:fl(v).t,g:fl(v).g,sort:fl(v).sort,q:''};const i=$(`[data-fq="${v}"]`);if(i)i.value='';render();if(sheet.open)A.fsheet(v)},
- fsheet(p){const f=fl(p),n={cups:cupList,teams:teamList,events:evList}[p]().length,y=sheet.open?sheet.scrollTop:0,o=FG[p]().find(g=>g[0]==='sort');open_('Фильтры',fgrp(p)+(o?`<div class="fsg"><h3>${o[1]}</h3><div>${o[2].map(x=>fopt(p,'sort',x)).join('')}</div></div>`:'')+`<div class="row fsf"><button class="b" data-a="freset" data-v="${p}">Сбросить</button><button class="b go" data-a="close">Показать ${n}</button></div>`);sheet.scrollTop=y},
+ fsheet(p){const f=fl(p),n={cups:cupList,teams:teamList}[p]().length,y=sheet.open?sheet.scrollTop:0,o=FG[p]().find(g=>g[0]==='sort');open_('Фильтры',fgrp(p)+(o?`<div class="fsg"><h3>${o[1]}</h3><div>${o[2].map(x=>fopt(p,'sort',x)).join('')}</div></div>`:'')+`<div class="row fsf"><button class="b" data-a="freset" data-v="${p}">Сбросить</button><button class="b go" data-a="close">Показать ${n}</button></div>`);sheet.scrollTop=y},
  /* на телефоне фильтры в окне снизу, на компьютере раскрываются под строкой поиска */
  fopen(p){if(phone.matches)return A.fsheet(p);U.fo=U.fo===p?'':p;render()},
- cvw(v){S.cvw=v;render()}, evty(v){fl('events').ty=v;render();scrollTo(0,0)}, more(v){U.more=U.more||{};U.more[v]=1;render()},
+ cvw(v){S.cvw=v;render()}, evty(){fl('news').t='ev';render();scrollTo(0,0)}, more(v){U.more=U.more||{};U.more[v]=1;render()},
  br(v){U.br=+v;render()}, ctab(v){U.ct=v.split('|');render()},
  leave(v){const c=CUPS.find(c=>c.id===v);ask('Отменить участие?',`Место в «${c.n}» получит следующий в очереди. Записаться снова получится, только если останутся места.`,'Отменить участие','leave2',v)},
  leave2(v){delete S.join[v];if(S.line)delete S.line[v];delete S.mt[v];if(['ready','live','check'].includes(S.x))S.x='';closeSheet();if(route()[0]==='match')location.hash='#/cups/'+v;render();toast('Участие отменено')},

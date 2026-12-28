@@ -9,8 +9,8 @@ const fgV=p=>{const g=fl(p).g,m=myG();return g&&(g==='all'||g==='my'&&m.length>1
 const gOk=(p,g)=>{const v=fgV(p);return v==='all'||(v==='my'?isMy(g):v===g)};
 /* сколько записей в игре: считаем тем же списком, который показывает раздел */
 const cntAs=(p,k,f)=>{const o=fl(p).g;fl(p).g=k;const n=f();fl(p).g=o;return n};
-const GN={serv:k=>cntAs('serv',k,()=>servList().length),cups:k=>cntAs('cups',k,()=>cupList().length),teams:k=>cntAs('teams',k,()=>teamList().length),cal:k=>calNum(k),events:k=>cntAs('events',k,()=>evList().length),news:k=>cntAs('news',k,()=>nwList().length)};
-const GNW={serv:['услуга','услуги','услуг'],cups:['турнир','турнира','турниров'],teams:['анкета','анкеты','анкет'],cal:['событие','события','событий'],events:['событие','события','событий'],news:['новость','новости','новостей']};
+const GN={serv:k=>cntAs('serv',k,()=>servList().length),cups:k=>cntAs('cups',k,()=>cupList().length),teams:k=>cntAs('teams',k,()=>teamList().length),cal:k=>calNum(k),news:k=>cntAs('news',k,()=>nwList().length)};
+const GNW={serv:['услуга','услуги','услуг'],cups:['турнир','турнира','турниров'],teams:['анкета','анкеты','анкет'],cal:['событие','события','событий'],news:['новость','новости','новостей']};
 const gsB=(p,k,v)=>{const n=GN[p](k);return`<button class="gsb" data-a="gpk" data-v="${p}|${k}" data-key="gs-${k}" aria-pressed="${v===k}">${k==='my'?'':gt(k)}<b>${k==='my'?'Все мои':gmO(k).s}</b><small class="num">${n}</small></button>`};
 /* одна строка: мои игры и дверь ко всем остальным */
 function gsw(p){const v=fgV(p),m=myG(),oth=v==='all'||v!=='my'&&!m.includes(v);
@@ -31,7 +31,7 @@ function welOpen(edit){if(WEL)return;WS=new Set(edit?myG():[]);const e=WEL=docum
  e.addEventListener('cancel',v=>{v.preventDefault();welEnd(0,edit)});
  e.addEventListener('click',v=>{const b=v.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;if(k==='-')return welEnd(0,edit);if(k==='+')return welEnd(1,edit);
   WS.has(k)?WS.delete(k):WS.add(k);b.setAttribute('aria-pressed',WS.has(k));const g=e.querySelector('[data-w="+"]');g.disabled=!WS.size;g.textContent=wlFoot()})}
-function welEnd(ok,edit){const l=mgAll().filter(k=>WS.has(k));if(ok)S.mg=l;else if(!edit)S.mg=['pubg'];if(!isMy(S.game)||ok&&!edit)S.game=myG()[0];['cups','teams','cal','events','news','serv'].forEach(p=>fl(p).g='');U.day=null;U.pg='';
+function welEnd(ok,edit){const l=mgAll().filter(k=>WS.has(k));if(ok)S.mg=l;else if(!edit)S.mg=['pubg'];if(!isMy(S.game)||ok&&!edit)S.game=myG()[0];['cups','teams','cal','news','serv'].forEach(p=>fl(p).g='');U.day=null;U.pg='';
  const e=WEL;WEL=null;document.documentElement.classList.remove('welo');e.classList.add('out');setTimeout(()=>{e.close();e.remove()},calm.matches?0:260);render();if(edit&&ok)toast('Теперь показываем: '+myG().map(k=>gmO(k).s).join(', '))}
 /* спрашиваем один раз и только в общих разделах, чтобы не закрывать страницу, на которую пришли по ссылке */
 const WLR={home:1,cups:1,teams:1,news:1,events:1,calendar:1,shop:1,chat:1};

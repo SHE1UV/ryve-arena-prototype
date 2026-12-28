@@ -43,7 +43,7 @@ const nwG=n=>n.rg||n.g;
 const nwSt=n=>n.st==='cup'?!!S.cups:n.st?dayOff(n.st)>=0:false;
 const nwTag=n=>`<span class="nwk">${gt(n.g)}<b>${ESP[n.g].s}</b><time>${n.w}</time>${n.live?'<i class="nwl">Идёт</i>':''}</span>`;
 
-const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Трансляции'],['events','События']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>`;
+const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Трансляции']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>`;
 const nwStories=()=>{const l=nwAll().filter(n=>nwSt(n)&&gOk('news',nwG(n)));if(!l.length||!secOn('stories'))return'';const sn=n=>!!(S.sts||{})[n.id];
   return`<div class="srow" role="list" aria-label="Важное">${[...l].sort((a,b)=>sn(a)-sn(b)).map(n=>`<button role="listitem" data-key="s-${n.id}" class="${sn(n)?'seen':''}" data-a="story" data-v="${n.id}" aria-label="${esc(n.n)}${sn(n)?', просмотрено':''}"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${NST[n.id]||ESP[n.g].s}</b></button>`).join('')}</div>`};
 const NST={cup:'Кубок сегодня',furia:'Мейджор CS2',dplus:'Финал PMGC',liquid:'DreamLeague',give:'Розыгрыш'};
@@ -59,12 +59,15 @@ const nwUp=()=>nwAll().filter(n=>n.f!==null&&n.t>=0).sort((a,b)=>a.f-b.f);
 /* наши эфиры живут в «Турнирах», отсюда только переход */
 const nwLive=()=>{const l=lvL();return l.length?`<section class="card pane nwx"><h2><i></i>Сейчас на RYVE ARENA</h2>${l.slice(0,3).map(x=>`<a href="#/live/${x.id}" data-key="l-${x.id}">${gt(x.g,1)}<span class="g"><b>${x.n}</b><small>${x.st}</small></span>${ic('r')}</a>`).join('')}<a class="lnk" href="#/live">Все эфиры${ic('r')}</a></section>`:''};
 
+/* события в самой игре. Турниры живут в «Турнирах», розыгрыши в «Бонусах», здесь их не повторяем */
+const evNews=()=>!secOn('events')?[]:EVENTS.filter(e=>!['cup','gift'].includes(e.ty)&&gOk('news',evG(e))).map(evInfo).filter(e=>!e.over).sort((a,b)=>a.soon-b.soon||(a.soon?a.s-b.s:(a.f??1e4)-(b.f??1e4)));
+const evQ=()=>{const q=(fl('news').q||'').trim().toLowerCase();return evNews().filter(e=>!q||(e.n+' '+(e.d||'')).toLowerCase().includes(q))};
 function nwList(){const f=fl('news'),q=(f.q||'').trim().toLowerCase();let l=nwAll().filter(n=>gOk('news',nwG(n)));if(f.t==='new')l=l.filter(nwNew);if(q)l=l.filter(n=>(n.n+' '+n.s+' '+ESP[n.g].n).toLowerCase().includes(q));return l}
-function newsPage(){const f=fl('news'),t=f.t||'all',cnt=k=>{const o=f.t;f.t=k;const r=nwList().length;f.t=o;return r},l=nwList(),clean=t==='all'&&!f.q&&l.length>3,big=clean?l.slice(0,3):[],rest=l.slice(big.length);
- return nwHead(0)+nwStories()+gsw('news')+(big.length?`<div class="nwg">${big.map((n,i)=>nwBig(n,i?'':'one')).join('')}</div>`:'')+orgNw()
- +`<div class="nwt">${seg('news',[['all','Все'],['new','Новые',cnt('new')]])}${NEWS.some(nwNew)?`<button class="lnk" data-a="nwall">${ic('ok')}Прочитать все</button>`:''}<label class="fq">${ic('find')}<input class="inp" type="search" data-fq="news" placeholder="Найти новость" aria-label="Найти новость" value="${esc(f.q||'')}" autocomplete="off"></label></div>
+function newsPage(){const f=fl('news'),ev=evNews();if(f.t==='ev'&&!secOn('events'))f.t='';const t=f.t||'all',cnt=k=>{const o=f.t;f.t=k;const r=nwList().length;f.t=o;return r},l=nwList(),ON=t==='ev',eq=ON?evQ():[],clean=t==='all'&&!f.q&&l.length>3,big=clean?l.slice(0,3):[],rest=l.slice(big.length);
+ return nwHead(0)+(ON?'':nwStories())+gsw('news')+(big.length?`<div class="nwg">${big.map((n,i)=>nwBig(n,i?'':'one')).join('')}</div>`:'')+(clean&&ev.length?shelf('fire','События в игре',ev.length,'evty','ev',ev.slice(0,8).map(evC).join('')):'')+(ON?'':orgNw())
+ +`<div class="nwt">${seg('news',[['all','Все'],['new','Новые',cnt('new')],...(ev.length||ON?[['ev','События',ev.length]]:[])])}${!ON&&NEWS.some(nwNew)?`<button class="lnk" data-a="nwall">${ic('ok')}Прочитать все</button>`:''}<label class="fq">${ic('find')}<input class="inp" type="search" data-fq="news" placeholder="${ON?'Найти событие':'Найти новость'}" aria-label="Найти" value="${esc(f.q||'')}" autocomplete="off"></label></div>${ON?eq.length?`<div class="tcg evs">${eq.map(evC).join('')}</div>`:empty('brand/guest-matches.webp','Событий не нашлось','Выбери другую игру или измени запрос','<button class="b go" data-a="nwreset">Все новости</button>'):`
  <div class="two nwz"><div>${rest.length?`<div class="card nwrs">${rest.map(nwRow).join('')}</div>`:l.length?'':empty('brand/guest-matches.webp',t==='new'?'Всё прочитано':'Ничего не нашлось',t==='new'?'Новые появятся здесь сами':'Выбери другую игру или измени запрос',`<button class="b go" data-a="nwreset">Показать все</button>`)}</div>
- <aside>${nwLive()}<section class="card pane nwe"><h2>Скоро в мире</h2><ul class="list">${nwUp().sort((a,b)=>isMy(b.g)-isMy(a.g)).slice(0,5).map(nwEv).join('')}</ul></section></aside></div>`}
+ <aside>${nwLive()}<section class="card pane nwe"><h2>Скоро в мире</h2><ul class="list">${nwUp().sort((a,b)=>isMy(b.g)-isMy(a.g)).slice(0,5).map(nwEv).join('')}</ul></section></aside></div>`}`}
 
 /* мировые трансляции: официальные каналы турниров */
 function newsLive(){const l=nwUp().filter(n=>n.ch);

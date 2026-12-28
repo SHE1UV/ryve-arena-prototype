@@ -1,0 +1,6 @@
+/* RYVE ARENA v85: бонусы одной страницей, события внутри новостей */
+.bnh1{font-size:inherit}#gifts,#friends{scroll-margin-top:90px}.sec+.gfrs{margin-top:0}.gfrs+.gfrs{margin-top:14px}.rfn{margin-top:14px}.bz3 .rfn{margin-bottom:0!important}
+@media(max-width:900px) and (min-width:721px){.bz3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nwt+.evs{margin-top:16px}
+.sbn{color:#F87171!important}.empty+.rep{margin-top:16px}
+@media(max-width:600px){.evs .ec .tc-i{aspect-ratio:auto;width:100%;min-width:0;overflow:hidden}}
