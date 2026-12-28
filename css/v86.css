@@ -1,0 +1,5 @@
+/* v86: выбор другой игры виден на телефоне, у игрока одно меню «Ещё» */
+.gsw .gsr.chips{width:auto;margin:0;padding:2px 0}
+@media(max-width:600px){.pfb .pac{flex-wrap:nowrap}.pfb .pac .b{flex:1 1 auto!important;min-width:0;padding-inline:10px}.pfb .pac .ib{flex:none;width:44px}.pfb .pac .b svg{display:none}}
+.pac .ib svg{color:var(--tx);stroke-width:2.8}
+.crs+.b.w{margin-top:12px}

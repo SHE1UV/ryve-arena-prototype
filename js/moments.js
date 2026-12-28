@@ -102,7 +102,7 @@ function momAfter(){const lt=$('.lgt h1');if(lt){const b=lt.parentNode;if(b.scro
 Object.assign(A4,{
  pmgo(v){S.game=v;A.qm()}, pmok(v){closeSheet();if(route()[0]==='profile'){U.pg=v;render()}},
  pmx(v){const p=pmMe();if(p[v]==null||pmN(me(),v)>=PM)return;p[v]++;render();if(pmOn(me(),v))toast(`Матч сыгран, осталось ${PM-pmN(me(),v)}`,{ic:'swords'})},
- fw(v){need(()=>{S.fw=S.fw||{};S.fw[v]?delete S.fw[v]:S.fw[v]=1;render();toast(S.fw[v]?`Сообщим о матчах и клипах ${v}`:'Больше не следишь за '+v,{ic:'bell'})})},
+ fw(v){need(()=>{S.fw=S.fw||{};S.fw[v]?delete S.fw[v]:S.fw[v]=1;render();toast(S.fw[v]?`Сообщим о матчах${secOn('clips')?' и клипах':''} ${v}`:'Больше не следишь за '+v,{ic:'bell'})})},
  clf(v){U.clf=v;U.clA=0;render()}, clg(v){U.clg=v;U.clA=0;render()}, cla(){U.clA=1;render()},
  clk(v){need(()=>{S.clk=S.clk||{};S.clk[v]?delete S.clk[v]:S.clk[v]=1;render()})},
  clb(){location.hash=U.clB||'#/clips'},
