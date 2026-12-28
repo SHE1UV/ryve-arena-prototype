@@ -68,7 +68,7 @@ const mmss=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function row(c,cur){const x=X(),l=msgs(c),m=l.at(-1),n=unr(c),d=x.dr[c.id],on=c.id===cur,mu=x.mute[c.id];
   const p=V.ty[c.id]?`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`:d&&!on?`<em>Черновик:</em> ${esc(d)}`:m?(isMe(m,c)?'Ты: ':c.dm||isCh(c)?'':m.by+': ')+esc(brief(m)):'Начни разговор';
   return`<a class="ci" data-key="r-${esc(c.id)}" data-chat="${esc(c.id)}" href="#/chat/${esc(c.id)}"${on?' aria-current="page"':''}>${ava(c)}<div><b><span>${esc(c.n)}</span>${rqW(c)?'<i class="rqt">Запрос</i>':''}${mu?ic('mute'):''}</b><p>${p}</p></div><div class="ci-e"><time>${m&&isMe(m,c)?tick(m):''}${m?(m.day===-1?'вчера':m.day<-1?dm(m.day):m.at):''}</time>${n&&!on?`<u class="${mu?'mu':''}">${n}</u>`:x.top[c.id]||c.team&&x.top[c.id]===undefined?`<i class="pn">${ic('pin')}</i>`:''}</div></a>`}
-function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const F_=[['all','Все'],['dm','Личные'],['team','Команда'],['clan','Кланы']];
+function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const F_=[['all','Все'],['dm','Личные'],['team','Команда'],...secOn('clans')?[['clan','Кланы']]:[]];
   const isTop=c=>x.top[c.id]===undefined?!!c.team:x.top[c.id],ord=c=>Math.max(0,...(S.sent[c.id]||[]).map(m=>m.ts||0));
   l=l.map((c,i)=>[c,i]).sort((a,b)=>isTop(b[0])-isTop(a[0])||ord(b[0])-ord(a[0])||a[1]-b[1]).map(a=>a[0]);
   let body;

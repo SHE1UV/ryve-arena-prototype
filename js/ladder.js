@@ -4,7 +4,9 @@
 const LD=[
  {id:'cs2',g:'cs2',n:'Недельная лига CS2',sub:'Дуэли на aim',img:'cups/cs-map.webp',map:'Карту выбираете по очереди',len:'До 13 раундов',prize:'10 000 ₽',pr:['5 000 ₽','2 000 ₽','1 000 ₽','400 ₽']},
  {id:'dota',g:'dota',n:'Недельная лига Dota 2',sub:'Мид на мид',img:'cups/dota-legion.webp',map:'Solo Mid',len:'До 2 побед',prize:'8 000 ₽',pr:['4 000 ₽','1 500 ₽','1 000 ₽','300 ₽']},
- {id:'pubg',g:'pubg',n:'Недельная лига PUBG',sub:'Бой один на один',img:'cups/studio.webp',map:'Warehouse',len:'До 20 устранений',prize:'6 000 UC',pr:['3 000 UC','1 200 UC','800 UC','200 UC']}];
+ {id:'pubg',g:'pubg',n:'Недельная лига PUBG',sub:'Бой один на один',img:'cups/studio.webp',map:'Warehouse',len:'До 20 устранений',prize:'6 000 UC',pr:['3 000 UC','1 200 UC','800 UC','200 UC']},
+ {id:'ml',g:'ml',n:'Недельная лига MLBB',sub:'Дуэль героев',img:'cups/ml-duel.webp',map:'Режим 1 на 1',len:'До 2 побед',prize:'6 000 ₽',pr:['3 000 ₽','1 200 ₽','800 ₽','200 ₽']},
+ {id:'valorant',g:'valorant',n:'Недельная лига VALORANT',sub:'Дуэли на Bind',img:'cups/val-duel.webp',map:'Bind',len:'До 13 раундов',prize:'8 000 ₽',pr:['4 000 ₽','1 500 ₽','1 000 ₽','300 ₽']}];
 const LDN=['Zed','Rune','Kite','Ghosty','Mara','Drax','Lex','Sable','Nova','Orbit','Pike','Tenzo','Yuna','Hexa','Moss','Vik','Bran','Cinder','Lumen','Fox','Ivo','Kira','Dune','Tomo','Echo','Noa','Rio','Flick','Oris','Quill'];
 const LDZ=8,LDR=5; /* призовых мест, на сколько мест вверх можно вызвать */
 const ldBase=id=>LDN.map((n,i)=>[n,i*.05+lgR(id+n+'pos')]).sort((a,b)=>a[1]-b[1]).slice(0,24).map(x=>x[0]);
@@ -42,7 +44,7 @@ function ldSide(L,o,m){const p=m?o.indexOf(me())+1:0,n=m?m.log.length:0,w=m?m.lo
 function ladderPage(id){if(!id)return leaguePage();
  const L=LD.find(l=>l.id===id);if(!L)return`<div style="margin-top:26px">${empty('brand/guest-matches.webp','Лига не найдена','Возможно, она уже завершена','<a class="b go" href="#/ladder">Все лиги</a>')}</div>`;
  const m=ldMy(id),o=ldOrd(id),v=U.ldv||'t';
- return`<section class="cupage ldh">${pic(L.img,"","cbl")}${pic(L.img)}<a class="ib" href="#/ladder" aria-label="Все лиги">${ic('l')}</a><h1>${L.n}</h1><div class="meta"><span>${ic(GAMES[L.g].ic)}${L.sub}</span><span>${ic('cup')}${L.prize}</span><span>${ic('clock')}Ещё ${ldLeft()}</span></div></section>
+ return`<section class="cupage ldh">${pic(L.img,"","cbl")}${pic(L.img)}<a class="ib" href="#/ladder" aria-label="Все лиги">${ic('l')}</a><h1>${L.n}</h1><div class="meta"><span>${ic(gmO(L.g).ic)}${L.sub}</span><span>${ic('cup')}${L.prize}</span><span>${ic('clock')}Ещё ${ldLeft()}</span></div></section>
  <div class="two lg2 ldw2"><div><section class="card pane"><div class="seg lvw" role="group" aria-label="Что показать">${[['t','Таблица'],['m','Мои матчи'],['r','Правила']].map(a=>`<button data-a="ldv" data-v="${a[0]}" aria-pressed="${a[0]===v}">${a[1]}</button>`).join('')}</div>${v==='m'?m?ldLog(m):'<p class="note">Вступи в лигу, и здесь появятся твои матчи.</p>':v==='r'?ldRules():ldTop(L,o,m)+ldList(L,o,m)}</section></div>
  <aside class="card pane side">${ldSide(L,o,m)}<dl class="kv lkv">${[['Формат','1×1'],['Матч',L.len],['Карта',L.map],['Вход','Бесплатно']].map(a=>`<div><dt>${a[0]}</dt><b>${a[1]}</b></div>`).join('')}</dl><div class="alinks"><a class="lnk" href="#/fair">${ic('shield')}Честная игра</a><button class="lnk" data-a="share" data-v="#/ladder/${id}">${ic('copy')}Скопировать ссылку</button>${m?`<button class="lnk bad" data-a="ldo" data-v="${id}">${ic('x')}Выйти из лиги</button>`:''}</div></aside></div>`}
 

@@ -23,7 +23,7 @@ function checkout(){const l=cart();if(!l.length){const o=lastBuy();return`<div c
 /* ---------- приглашения ---------- */
 const dmId=n=>n==='Kite'?'dm':'dm-'+n, cupChat=id=>id==='open'?'cup':'cup-'+id;
 const IVK=[['lobby','pad','В лобби','Сыграть прямо сейчас'],['duel','swords','На дуэль 1×1','Лучший покажет счёт'],['cup','cup','В турнир','Выбрать из открытых'],['team','team','В команду','Капитан увидит заявку'],['clan','crown','В клан','Играть вместе постоянно']];
-const ivOk=k=>k==='team'?inTeam():k==='cup'?secOn('cups'):true;
+const ivOk=k=>k==='team'?inTeam():k==='cup'?secOn('cups'):k==='clan'?secOn('clans'):true;
 /* что написано на карточке приглашения */
 const ivI=(k,v)=>{const g=AG[v]?v:myG()[0];return k==='cup'?(c=>c?{a:pic(c.img),t:c.n,d:when(c)+', '+c.f.toLowerCase(),go:['Открыть турнир','#/cups/'+c.id]}:null)(CUPS.find(c=>c.id===v)):
  k==='team'?{a:crest(MINE),t:esc(MINE.n),d:'Приглашение в команду',go:['К командам','#/teams']}:

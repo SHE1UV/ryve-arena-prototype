@@ -114,7 +114,7 @@ const CLX=[{id:'c-polar',n:'Полярный отряд',m:42,max:50,lv:'Сре�
 const CLS=()=>[...Object.keys(ORGS).flatMap(k=>ORGS[k].clans.map(c=>Object.assign(c,{org:k}))),...CLX];
 const cwC=id=>CLS().find(c=>c.id===id)||CLS()[0];
 /* в клане: участник команды или тот, кто вступил сам */
-const myClan=()=>guest()||S.clan===0?null:S.clan||(inTeam()?'c-ryve':null);
+const myClan=()=>guest()||!secOn('clans')||S.clan===0?null:S.clan||(inTeam()?'c-ryve':null);
 const cw=()=>S.cw=S.cw||{};
 const CWD=4, CWL=7; /* сегодня пятый день войны, решающий бой в последний */
 const CWP={'c-ryve':[104,128,92,141,126],'c-gen1':[118,97,121,124,109]};
@@ -196,4 +196,4 @@ const FNX={nbid(f,g){const v=f.i.value.trim();if(nbId(g).num)S.pid[g]=v;else{nb(
  {n:'Клановая война, участник',r:'member',...b,go:'#/clans'},
  {n:'Клановая война, без клана',r:'solo',...b,go:'#/clans',set(){S.clan=0}},
  {n:'Лига кланов, участник',r:'member',...b,go:'#/clans/top'});
-SG.push(['Новое',[1,2,3,4,5,6,7,8].map(x=>i+x)])}
+SG.push(['Первые шаги и напоминания',[1,2,3,4,5,6,7,8].map(x=>i+x)])}

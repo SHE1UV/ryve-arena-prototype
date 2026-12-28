@@ -41,7 +41,6 @@ const sdSide=c=>{if(!sdOn(c)||guest()||perTeam(c.f)>1||c.lv&&!S.ln.faceit)return
  return`<div class="lkq">${lki('faceit')}<span class="g">${f?`<b>${y?'Посев '+y.s:'Уровень '+f.lv}</b><small>${y?`Уровень ${f.lv}, Elo ${elo(f.elo)}`:'Elo '+elo(f.elo)}</small>`:`<b>Привяжи FACEIT</b><small>${y?`Сейчас посев ${y.s}, без уровня`:'Уровень определит место в сетке'}</small>`}</span>${f?ic('ok'):'<button class="b s" data-a="lkadd" data-v="faceit">Привязать</button>'}</div>`};
 /* турнир не по уровню: что сказать и что предложить */
 const sdStop=c=>S.ln.faceit?[`Турнир для уровней FACEIT ${sdLvs(c)}, у тебя ${S.ln.faceit.lv}. Выбери другой турнир по CS2.`,`<a class="b go w" href="#/cups/clutch">CS2 Clutch Night</a><a class="b w" style="margin-top:8px" href="#/cups">Все турниры</a>`]:[`Турнир для уровней FACEIT ${sdLvs(c)}. Привяжи аккаунт, чтобы подтвердить уровень.`,`<button class="b go w" data-a="lkadd" data-v="faceit">Привязать FACEIT</button>`];
-const sdForm=o=>`<div class="g2 sdf"><label class="f">Посев<select class="inp" name="sd">${['По FACEIT','Случайный'].map(x=>`<option${o.sd===x?' selected':''}>${x}</option>`).join('')}</select></label><label class="f">Уровень FACEIT<select class="inp" name="lv">${['Любой','1–3','1–5','4–7','8–10'].map(x=>`<option${o.lv===x?' selected':''}>${x}</option>`).join('')}</select></label></div>`;
 
 /* сценарии для показа */
 {const i=SCN.length,b={r:'solo',cups:true,rec:true},v={n:'Vektor'};SCN.push(
