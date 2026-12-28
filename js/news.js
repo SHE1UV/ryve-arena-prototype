@@ -43,7 +43,7 @@ const nwG=n=>n.rg||n.g;
 const nwSt=n=>n.st==='cup'?!!S.cups:n.st?dayOff(n.st)>=0:false;
 const nwTag=n=>`<span class="nwk">${gt(n.g)}<b>${ESP[n.g].s}</b><time>${n.w}</time>${n.live?'<i class="nwl">Идёт</i>':''}</span>`;
 
-const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Трансляции']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>`;
+const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Трансляции']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)||k==='news/live'&&!nwWorld().length?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>`;
 const nwStories=()=>{const l=nwAll().filter(n=>nwSt(n)&&gOk('news',nwG(n)));if(!l.length||!secOn('stories'))return'';const sn=n=>!!(S.sts||{})[n.id];
   return`<div class="srow" role="list" aria-label="Важное">${[...l].sort((a,b)=>sn(a)-sn(b)).map(n=>`<button role="listitem" data-key="s-${n.id}" class="${sn(n)?'seen':''}" data-a="story" data-v="${n.id}" aria-label="${esc(n.n)}${sn(n)?', просмотрено':''}"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${NST[n.id]||ESP[n.g].s}</b></button>`).join('')}</div>`};
 const NST={get cup(){return cupOpen.off?'Кубок завтра':'Кубок сегодня'},furia:'Мейджор CS2',dplus:'Финал PMGC',liquid:'DreamLeague',give:'Розыгрыш'};
@@ -70,7 +70,8 @@ function newsPage(){const f=fl('news'),ev=evNews();if(f.t==='ev'&&!secOn('events
  <aside>${nwLive()}${(l=>l.length?`<section class="card pane nwe"><h2>Скоро в мире</h2><ul class="list">${l.slice(0,5).map(nwEv).join('')}</ul></section>`:'')(myL(nwUp()))}</aside></div>`}`}
 
 /* мировые трансляции: официальные каналы турниров */
-function newsLive(){const l=nwUp().filter(n=>n.ch);
+const nwWorld=()=>nwUp().filter(n=>n.ch);
+function newsLive(){const l=nwWorld();
  return nwHead(1)+(lvL().length?`<a class="card nwm" href="#/live"><span class="lvd"><i></i>В эфире</span><span class="g"><b>Матчи RYVE ARENA идут прямо сейчас</b><small>${(m=>m.length?m:lvL())(myL(lvL())).map(x=>x.n).join(', ')}</small></span><span class="b s">Смотреть</span></a>`:'')
  +mySec(l,l=>`<div class="tcg nwlv">${l.map(n=>`<article class="tc nwc" data-key="w-${n.id}"><div class="tc-i">${pic(n.img)}</div><div class="tc-b"><span class="nwk">${gt(n.g)}<b>${ESP[n.g].n}</b>${n.live?'<i class="nwl">Идёт</i>':''}</span><h3>${NWE[n.id]}</h3><p class="tm-w">${n.live?'Идёт до '+dm(n.t):n.fz?n.fz[0].toUpperCase()+n.fz.slice(1)+' – '+dm(n.t):dmr(n.f,n.t)}</p></div><a class="open" href="#/news/${n.id}" aria-label="${NWE[n.id]}, подробнее"></a><div class="tc-f"><a class="b s ${n.live?'go':''}" href="${n.ch[1]}" target="_blank" rel="noopener">${ic('play')}${n.ch[0]}</a>${n.live?'':`<button class="b s ${S.remind['nw-'+n.id]?'on':''}" data-a="remind" data-v="nw-${n.id}">${ic(S.remind['nw-'+n.id]?'ok':'bell')}${S.remind['nw-'+n.id]?'Напомним':'Напомнить'}</button>`}</div></article>`).join('')}</div>`)
  +clStrip()}

@@ -10,12 +10,12 @@ const tierOf=p=>TIERS.reduce((r,t,i)=>p>=t[1]?i:r,0);
 const bon=n=>{const r=Math.round(n*100)/100;return(r%1?r.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):nf(r)).replace(/[\u00a0\u202f]/g,' ')};
 const bonW=n=>bon(n)+' '+(n%1?'бонуса':pl(n,'бонус','бонуса','бонусов').split(' ')[1]);
 /* сколько бонусов спишем с заказа */
-const bonUse=()=>!guest()&&S.bon?Math.min(bo().bal,total()-dsc()):0;
+const bonUse=()=>bnOn()&&!guest()&&S.bon?Math.min(bo().bal,total()-dsc()):0;
 const toPay=()=>Math.round((total()-dsc()-bonUse())*100)/100;
 const boLog=(t,n,i)=>{const b=bo();b.bal=Math.round((b.bal+n)*100)/100;b.log.unshift([t,n,i])};
 /* кешбэк считается от части, оплаченной деньгами, по уровню до этой покупки */
-const boPaid=o=>{if(o.cb!=null)return;const b=bo(),m=o.sum-(o.bon||0),t=TIERS[tierOf(b.paid)];o.cb=Math.floor(m*t[2])/100;b.paid=Math.round((b.paid+m)*100)/100;if(o.cb)boLog('Кешбэк '+t[2]+'% за заказ '+o.id,o.cb,'cart')};
-const boPay=()=>{const b=guest()?0:bo().bal;if(!b)return`<p class="bcb">${ic('gift')}<span>Вернём <b class="num">${bonW(Math.floor((total()-dsc())*(guest()?3:TIERS[tierOf(bo().paid)][2]))/100)}</b> после оплаты</span></p>`;
+const boPaid=o=>{if(!bnOn()||o.cb!=null)return;const b=bo(),m=o.sum-(o.bon||0),t=TIERS[tierOf(b.paid)];o.cb=Math.floor(m*t[2])/100;b.paid=Math.round((b.paid+m)*100)/100;if(o.cb)boLog('Кешбэк '+t[2]+'% за заказ '+o.id,o.cb,'cart')};
+const boPay=()=>{if(!bnOn())return'';const b=guest()?0:bo().bal;if(!b)return`<p class="bcb">${ic('gift')}<span>Вернём <b class="num">${bonW(Math.floor((total()-dsc())*(guest()?3:TIERS[tierOf(bo().paid)][2]))/100)}</b> после оплаты</span></p>`;
  return`<div class="bsw"><span>${ic('gift')}</span><div><b>Списать бонусы</b><small>Есть ${bon(b)}, 1 бонус = 1 ₽</small></div>${sw('busebon','',!!S.bon,'Списать бонусы')}</div>${toPay()?`<p class="bcb"><span>Вернём <b class="num">${bonW(Math.floor(toPay()*TIERS[tierOf(bo().paid)][2])/100)}</b> после оплаты</span></p>`:''}`};
 const DAY=864e5, dayLeft=()=>Math.max(0,bo().last+DAY-Date.now());
 const hms=t=>{const s=Math.ceil(t/1000);return[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
@@ -104,7 +104,7 @@ const FAIR=[['user','Один человек, один аккаунт','Акка
 const PEN=[['Помеха или спорная ситуация','Предупреждение'],['Второй аккаунт, чужой ID, договорной матч','Снятие с турнира, 30 дней без призовых матчей'],['Читы, макросы, изменённый клиент','Бессрочный запрет на турниры, приз уходит следующему']];
 const CHEAT=['Помогает целиться','Видит сквозь стены','Второй аккаунт или чужой ID','Играют заодно','Другое'];
 const ACST=['На рассмотрении','Ждём запись от игрока','Нарушение подтверждено','Нарушения нет'];
-const trust=()=>[['Вход подтверждён',true],['PUBG ID указан',/^\d{5,12}$/.test(S.pid.pubg||'')],['Steam привязан',!!S.ln.steam],['Есть сыгранный турнир',Object.values(S.mt).some(m=>m.s>=4)||S.x==='result'],['Нет нарушений',true]];
+const trust=()=>[['Вход подтверждён',true],['PUBG ID указан',/^\d{5,12}$/.test(S.pid.pubg||'')],...(gmOn('cs2')||gmOn('dota')?[['Steam привязан',!!S.ln.steam]]:[]),['Есть сыгранный турнир',Object.values(S.mt).some(m=>m.s>=4)||S.x==='result'],['Нет нарушений',true]];
 const acL=()=>S.ac=S.ac||[{id:'A-101',who:'Drax',why:'Необычный результат',d:'19 фрагов на карте при среднем 6. К результату не приложен снимок.',cup:'Открытый кубок RYVE ARENA',sig:['Фрагов втрое больше обычного','Нет снимка итогов','Аккаунту 4 дня'],st:0},{id:'A-100',who:'Lumen',why:'Второй аккаунт',d:'PUBG ID совпал с аккаунтом Nox, который снят с прошлого турнира.',cup:'Дуэли RYVE ARENA',sig:['Совпал игровой ID','Вход с того же устройства'],st:0}];
 function fairPage(){const t=guest()?[]:trust(),n=t.filter(x=>x[1]).length,my=guest()?[]:acL().filter(a=>a.by===me());
  return`<div class="ph"><a class="ib box" href="${U.fFrom||'#/cups'}" aria-label="Назад">${ic('l')}</a><h1>Честная игра</h1></div>

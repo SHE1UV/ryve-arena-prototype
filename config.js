@@ -17,14 +17,17 @@ window.RYVE_CONFIG={
   clips:false,   /* клипы */
   picks:false,   /* прогнозы на войны и матчи */
   medals:false,  /* медали игроков */
-  /* ждут решения */
+  /* выключены на время запуска, решит владелец */
+  bonus:false,   /* бонусы и розыгрыши: счёт, кешбэк, розыгрыши. Промокоды в корзине остаются */
+  friends:false, /* пригласи друга: награда приходит бонусами */
   services:false /* игровые услуги */
   /* перед запуском добавить demo:false: уйдут кнопки «Сценарии» и «Управление» внизу сайта */
  },
  /* игры целиком или по частям, например cs2:{on:true,shop:false,ladder:false}.
     Части: cups, teams, news, ladder, live, shop.
-    На запуске работают PUBG Mobile, CS2, Dota 2, Mobile Legends и VALORANT */
+    На запуске работает только PUBG Mobile. Чтобы вернуть игру, поставь ей on:true */
  games:{
+  cs2:{on:false},dota:{on:false},ml:{on:false},valorant:{on:false},
   so2:{on:false},lol:{on:false},fortnite:{on:false},fc:{on:false},apex:{on:false},r6:{on:false},
   ff:{on:false},brawl:{on:false},clash:{on:false},codm:{on:false},ow2:{on:false}
  },

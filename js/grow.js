@@ -16,7 +16,7 @@ const rfLink=()=>location.href.split('#')[0]+'#/i/'+encodeURIComponent(me());
 const rfOk=m=>m[1]!=='s'||secOn('wheel');
 const rfOpen=()=>RFM.map((m,i)=>i).filter(i=>rfOk(RFM[i])).filter(i=>rfN()>=RFM[i][0]&&!rf().got[i]);
 /* скидка на первую покупку. С промокодом не складывается */
-const frDsc=()=>S.fby&&!guest()&&!S.orders.some(o=>o.st>0)?Math.min(RFX,Math.floor(total()*RFD)/100):0;
+const frDsc=()=>frndOn()&&S.fby&&!guest()&&!S.orders.some(o=>o.st>0)?Math.min(RFX,Math.floor(total()*RFD)/100):0;
 const RFS={r:['Зарегистрировался','clock'],p:['Играет','ok'],b:['Сделал первую покупку','gift']};
 function friendsBlock(){const g=guest(),l=g?[]:rfL(),n=g?0:rfN(),nx=RFM.find(m=>rfOk(m)&&m[0]>n)||RFM.at(-1),link=rfLink(),msg='Играю на RYVE ARENA, присоединяйся';
  return`<section class="rfh" id="friends"><div class="rfh-t"><h2>Зови друзей играть вместе</h2><p>Другу скидка ${RFD}% на первую покупку, до ${rub(RFX)}. Тебе ${RFB}% от неё бонусами и награды за каждого, кто начал играть.</p>${g?'<button class="b go" data-a="login">Войти и получить ссылку</button>':`<div class="rfk"><span>${link.replace(/^https?:\/\//,'')}</span><button class="b go" data-a="copy" data-v="${esc(link)}">${ic('copy')}Скопировать</button></div><div class="row"><a class="b" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg)}">${ic('tg')}В Telegram</a><a class="b" href="#/i/${encodeURIComponent(me())}">${ic('eye')}Что увидит друг</a></div>`}</div></section>

@@ -98,7 +98,7 @@ function widgetPage(r){const x=LV.find(l=>l.id===r[1])||LV[0],v=WGV[U.wv]?U.wv:'
 
 /* ---------- действия ---------- */
 function momAfter(){const lt=$('.lgt h1');if(lt){const b=lt.parentNode;if(b.scrollWidth>b.clientWidth&&!b._s){b._s=1;b.scrollLeft=lt.offsetLeft-b.offsetLeft-(b.clientWidth-lt.offsetWidth)/2}}const e=$('.clp');if(!e){CL.on=0;CL.el=null}else if(e!==CL.el||CL.id!==e.dataset.cl){CL.el=e;CL.id=e.dataset.cl;CL.c=clGet(CL.id);CL.t=0;CL.k=-1;if(calm.matches&&!CL.c.src)CL.t=CL.c.ev[CL.c.k-1][0]+.2;clDraw();CL.c.src?clSet(0):clSet(!calm.matches&&!document.hidden)}
- if(!guest()&&!sheet.open&&!$('.tv'))for(const g in pmMe())if(pmN(me(),g)>=PM&&!(S.pmd&&S.pmd[g])){S.pmd=S.pmd||{};S.pmd[g]=1;setTimeout(()=>pmShow(g),350);break}}
+ if(!guest()&&!sheet.open&&!$('.tv'))for(const g in pmMe())if(gmOn(g)&&pmN(me(),g)>=PM&&!(S.pmd&&S.pmd[g])){S.pmd=S.pmd||{};S.pmd[g]=1;setTimeout(()=>pmShow(g),350);break}}
 Object.assign(A4,{
  pmgo(v){S.game=v;A.qm()}, pmok(v){closeSheet();if(route()[0]==='profile'){U.pg=v;render()}},
  pmx(v){const p=pmMe();if(p[v]==null||pmN(me(),v)>=PM)return;p[v]++;render();if(pmOn(me(),v))toast(`Матч сыгран, осталось ${PM-pmN(me(),v)}`,{ic:'swords'})},

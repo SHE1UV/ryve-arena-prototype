@@ -32,6 +32,8 @@ const LKG=[['in','Вход','Любой из них открывает один 
 const intl=()=>S.rg==='int';
 /* способы входа: в России только свои, Google и Discord предлагаем игрокам из других стран */
 const LKIN=()=>['vk','mail','tg','google','dc'].filter(k=>S.ln[k]&&(k!=='dc'||S.ln.dc.in)||(intl()?k!=='vk':['vk','mail','tg'].includes(k)));
+/* игровые сервисы нужны, пока включена хотя бы одна их игра */
+const lkFor=k=>{const g={steam:['cs2','dota'],faceit:['cs2'],dota:['dota']}[k];return!g||g.some(x=>gmOn(x))};
 const lkIns=()=>LKIN().filter(k=>S.ln[k]);
 const lkNew=k=>{const n=me(),l=n.toLowerCase();return{vk:{n},google:{n:l+'@gmail.com'},steam:{n},faceit:{n,lv:8,elo:1640},twitch:{n:l+'_play'},vkl:{n:l+'_play'},kick:{n:l+'_play'},dc:{n:l,in:1},tg:{n:'@'+l}}[k]||{n}};
 const lkOk=k=>LK[k].how!=='url'||!!(S.ln[k]&&S.ln[k].in);
@@ -39,20 +41,21 @@ const elo=n=>nf(n).replace(/[\u00a0\u202f]/g,' ');
 
 /* ---------- значки игрока ---------- */
 const lkBadge=([k,l])=>`<li>${lki(k)}<span class="g"><b>${esc(l.n)}</b><small>${k==='faceit'?`Уровень ${l.lv}, Elo ${elo(l.elo)}`:l.t?esc(l.t):LK[k].n}</small></span></li>`;
-const lkShown=()=>['steam','faceit','dota','twitch','vkl','kick','yt','dc'].filter(k=>S.ln[k]&&!S.ln[k].hid).map(k=>[k,S.ln[k]]);
+const lkShown=()=>['steam','faceit','dota','twitch','vkl','kick','yt','dc'].filter(k=>lkFor(k)&&S.ln[k]&&!S.ln[k].hid).map(k=>[k,S.ln[k]]);
 /* примеры для карточек других игроков */
 const LKP={Mirra:[['twitch',{n:'mirra_live'}]],Nova:[['steam',{n:'Nova'}],['faceit',{n:'Nova',lv:7,elo:1480}]],Drax:[['steam',{n:'Drax'}],['faceit',{n:'Drax',lv:10,elo:2140}],['vkl',{n:'drax'}]],Kite:[['steam',{n:'Kite'}]]};
-const lkOf=v=>LKP[v]?`<ul class="lkb">${LKP[v].map(lkBadge).join('')}</ul>`:'';
+const lkPx=v=>(LKP[v]||[]).filter(x=>lkFor(x[0]));
+const lkOf=v=>lkPx(v).length?`<ul class="lkb">${lkPx(v).map(lkBadge).join('')}</ul>`:'';
 
 /* блок на странице игрока */
-const lkPl=(n,mi)=>{const l=mi?lkShown():LKP[n]||[];return l.length?`<section class="card pane"><h2>Аккаунты</h2><ul class="lkb">${l.map(lkBadge).join('')}</ul></section>`:''};
+const lkPl=(n,mi)=>{const l=mi?lkShown():lkPx(n);return l.length?`<section class="card pane"><h2>Аккаунты</h2><ul class="lkb">${l.map(lkBadge).join('')}</ul></section>`:''};
 
 /* ---------- страница «Привязки» ---------- */
 const lkRow=k=>{const l=S.ln[k],dl=k==='dc'&&intl(),s=dl?{n:'Discord',g:'in',how:'win',d:'Вход в один клик'}:LK[k];return`<li data-key="lk-${k}">${lki(k)}<span class="g"><b>${s.n}</b><small>${l?(k==='faceit'?`${esc(l.n)}, уровень ${l.lv}`:esc(l.n)+(l.t?', '+esc(l.t):''))+(lkOk(k)?'':', указан вручную'):s.d}</small></span>${l?`<button class="b s lkon" data-a="lkset" data-v="${k}" aria-label="${s.n}: привязан, настроить">${ic('ok')}<span>${s.g==='in'?'Включён':'Привязан'}</span></button>`:`<button class="b s" data-a="lkadd" data-v="${k}" aria-label="${s.how==='url'?'Указать':'Привязать'} ${s.n}">${s.how==='url'?'Указать':'Привязать'}</button>`}</li>`};
-function linksPage(){if(guest())return`<div style="margin-top:26px">${empty('brand/player.webp','Войди, чтобы привязать сервисы','Steam, FACEIT, Twitch и другие','<button class="b go" data-a="login">Войти</button>')}</div>`;
+function linksPage(){if(guest())return`<div style="margin-top:26px">${empty('brand/player.webp','Войди, чтобы привязать сервисы',lkFor('steam')?'Steam, FACEIT, Twitch и другие':'Twitch, VK Видео, YouTube и Discord','<button class="b go" data-a="login">Войти</button>')}</div>`;
  const ins=LKIN(),b=lkShown();
- return`<div class="ph"><a class="ib box" href="#/profile/settings" aria-label="В настройки профиля">${ic('l')}</a><h1>Привязки</h1></div><div class="two lks" style="margin-top:0"><div>${LKG.map(([g,n,d])=>`<section class="card pane"><h2>${n}</h2>${d?`<p class="note lkd">${d}</p>`:''}<ul class="list">${(g==='in'?ins:Object.keys(LK).filter(k=>LK[k].g===g&&!ins.includes(k))).map(lkRow).join('')}${g==='game'?`<li data-key="lk-pubg"><span class="lki" style="--c:#F2A900;--k:#1A1200">${gi('pubg')}</span><span class="g"><b>PUBG Mobile</b><small>${S.pid.pubg?'ID '+esc(S.pid.pubg):'Игровой ID из профиля игры'}</small></span><button class="b s ${S.pid.pubg?'lkon':''}" data-a="lkpid">${S.pid.pubg?ic('ok')+'<span>Указан</span>':'Указать'}</button></li>`:''}</ul></section>`).join('')}</div>
- <aside><section class="card pane"><h2>Как тебя видят</h2><div class="lkme"><span class="ava ${avr()}">${pic('brand/player.webp')}</span><div><b>${me()}</b><small>${S.hid?'Профиль скрыт':inTeam()?MINE.n:'Без команды'}</small></div></div>${S.hid?`<p class="note">Сейчас профиль видишь только ты.</p>`:b.length?`<ul class="lkb">${b.map(lkBadge).join('')}</ul>`:'<p class="note">Привяжи Steam или Twitch, и они появятся здесь.</p>'}</section>
+ return`<div class="ph"><a class="ib box" href="#/profile/settings" aria-label="В настройки профиля">${ic('l')}</a><h1>Привязки</h1></div><div class="two lks" style="margin-top:0"><div>${LKG.map(([g,n,d])=>`<section class="card pane"><h2>${n}</h2>${d?`<p class="note lkd">${d}</p>`:''}<ul class="list">${(g==='in'?ins:Object.keys(LK).filter(k=>LK[k].g===g&&lkFor(k)&&!ins.includes(k))).map(lkRow).join('')}${g==='game'?`<li data-key="lk-pubg"><span class="lki" style="--c:#F2A900;--k:#1A1200">${gi('pubg')}</span><span class="g"><b>PUBG Mobile</b><small>${S.pid.pubg?'ID '+esc(S.pid.pubg):'Игровой ID из профиля игры'}</small></span><button class="b s ${S.pid.pubg?'lkon':''}" data-a="lkpid">${S.pid.pubg?ic('ok')+'<span>Указан</span>':'Указать'}</button></li>`:''}</ul></section>`).join('')}</div>
+ <aside><section class="card pane"><h2>Как тебя видят</h2><div class="lkme"><span class="ava ${avr()}">${pic('brand/player.webp')}</span><div><b>${me()}</b><small>${S.hid?'Профиль скрыт':inTeam()?MINE.n:'Без команды'}</small></div></div>${S.hid?`<p class="note">Сейчас профиль видишь только ты.</p>`:b.length?`<ul class="lkb">${b.map(lkBadge).join('')}</ul>`:'<p class="note">Привяжи '+(lkFor('steam')?'Steam или Twitch':'Twitch или YouTube')+', и они появятся здесь.</p>'}</section>
  <section class="card pane"><h2>Куда присылать уведомления</h2>${ntUI()}</section></aside></div>`}
 
 /* ---------- куда присылать уведомления ---------- */
@@ -60,7 +63,7 @@ const ntUI=()=>`<ul class="list ntc"><li>${ic('bell')}<span class="g">На са�
 const ntTo=()=>{const l=['tg','mail'].filter(k=>S.ln[k]&&S.nt[k]).map(k=>k==='tg'?'в Telegram':'на почту');return'Приходят на сайт'+(l.length>1?', '+l.join(' и '):l.length?' и '+l[0]:'')+'.'};
 
 /* ---------- профиль: краткая карточка ---------- */
-const lkCard=()=>{const l=Object.keys(LK).filter(k=>S.ln[k]);return`<section class="card pane"><h2>Привязки</h2><a class="lkc" href="#/links"><span class="lkcs">${l.slice(0,6).map(lki).join('')}</span><span class="g">${l.length>1?'Подключено: '+l.length:'Steam, FACEIT, Twitch'}</span>${ic('r')}</a></section>`};
+const lkCard=()=>{const l=Object.keys(LK).filter(k=>S.ln[k]);return`<section class="card pane"><h2>Привязки</h2><a class="lkc" href="#/links"><span class="lkcs">${l.slice(0,6).map(lki).join('')}</span><span class="g">${l.length>1?'Подключено: '+l.length:lkFor('steam')?'Steam, FACEIT, Twitch':'Twitch, YouTube, Discord'}</span>${ic('r')}</a></section>`};
 
 /* ---------- страница турнира ---------- */
 const lkCup=c=>!['cs2','dota'].includes(c.g)||c.off<0||guest()?'':`<div class="lkq">${lki('steam')}<span class="g">${S.ln.steam?`<b>${esc(S.ln.steam.n)}</b><small>Steam привязан</small>`:'<b>Привяжи Steam</b><small>Судья сверит аккаунт перед матчем</small>'}</span>${S.ln.steam?ic('ok'):'<button class="b s" data-a="lkadd" data-v="steam">Привязать</button>'}</div>`;
@@ -136,5 +139,5 @@ Object.assign(F3,{
 });
 /* сценарии для показа */
 {const all={vk:{n:'Vektor'},mail:{n:'vektor@example.com'},tg:{n:'@vektor'},steam:{n:'Vektor'},faceit:{n:'Vektor',lv:8,elo:1640},twitch:{n:'vektor_play'},vkl:{n:'vektor_play'},yt:{n:'@vektor'},dc:{n:'vektor'}};
-const i=SCN.length;SCN.push({n:'Привязки, только вход',r:'solo',cups:true,rec:true,go:'#/links',ln:{vk:{n:'Vektor'}}},{n:'Привязки, всё подключено',r:'solo',cups:true,rec:true,go:'#/links',ln:all,nt:{tg:1,mail:1}},{n:'Steam занят другим игроком',r:'solo',cups:true,rec:true,go:'#/links',ln:{vk:{n:'Vektor'}},lx:'steam'},{n:'Игрок не из России',r:'solo',cups:true,rec:true,go:'#/links',ln:{google:{n:'vektor@gmail.com'}},rg:'int'});
+const i=SCN.length;SCN.push({n:'Привязки, только вход',r:'solo',cups:true,rec:true,go:'#/links',ln:{vk:{n:'Vektor'}}},{n:'Привязки, всё подключено',r:'solo',cups:true,rec:true,go:'#/links',ln:all,nt:{tg:1,mail:1}},{n:'Steam занят другим игроком',need:()=>gmOn('cs2')||gmOn('dota'),r:'solo',cups:true,rec:true,go:'#/links',ln:{vk:{n:'Vektor'}},lx:'steam'},{n:'Игрок не из России',r:'solo',cups:true,rec:true,go:'#/links',ln:{google:{n:'vektor@gmail.com'}},rg:'int'});
 SG.push(['Вход и привязки',[i+1,i+2,i+3,i+4]])}

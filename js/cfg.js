@@ -7,6 +7,12 @@ let CFL=(()=>{try{return JSON.parse(localStorage.getItem('ryve-cfg')||'{}')||{}}
 const cfBase=p=>{const[k,a,b]=p.split('.');if(k==='s')return(CFG.sections||{})[a]!==false;if(k==='i')return(CFG.shop||{})[a]!==false;const g=(CFG.games||{})[a];return g===false?false:!g?true:b?g[b]!==false:g.on!==false};
 const cfOn=p=>p in CFL?!!CFL[p]:cfBase(p);
 const secOn=k=>!k||cfOn('s.'+k), gmOn=(g,b)=>!g||g==='ryve'||cfOn('g.'+g)&&(!b||cfOn('g.'+g+'.'+b));
+/* одна игра на весь сайт: выбор игр, переключатели и метки игр не нужны */
+const g1=()=>Object.keys(AG).filter(k=>cfOn('g.'+k)).length===1;
+/* название игры перед уточнением: с одной игрой остаётся только уточнение */
+const gPre=(g,t,s)=>g1()?t[0].toUpperCase()+t.slice(1):`${gi(g)}${s?gmO(g).s:gname(g)}, ${t}`;
+/* бонусы вместе с розыгрышами, отдельно приглашения друзей */
+const bnOn=()=>secOn('bonus'), frndOn=()=>bnOn()&&secOn('friends');
 const catOn=(g,c)=>gmOn(g,'shop')&&cfOn('i.'+g+'/'+c);
 /* разделы по группам: ключ, название, иконка и пояснение, что входит или чего раздел ждёт */
 const CFG_S=[['Соревнования',[['cups','Турниры','cup'],['create','Создание турниров','plus','Мастер по шагам и пульт организатора'],['ladder','Недельные лиги 1×1','lad'],['league','Сезонные лиги','crown','Включать, когда наберётся по 100 игроков на лигу'],['live','Прямой эфир','eye'],['clips','Клипы','play','Нужны хранилище видео и проверка роликов'],['calendar','Календарь','cal'],['orgs','Организаторы','ok'],['payouts','Выплаты','cup'],['control','Место судьи','shield','Матчи дня, споры, жалобы и фото']]],
@@ -18,7 +24,9 @@ const CFS=CFG_S.flatMap(x=>x[1]);
 const CFG_G=[['cups','Турниры'],['teams','Команды'],['news','Новости'],['ladder','Недельная лига'],['live','Эфир'],['shop','Магазин']];
 /* какой раздел отвечает за страницу */
 const SEC={payouts:'payouts',i:'friends',cups:'cups',match:'cups',org:'create',create:'create',control:'control',league:'league',ladder:'ladder',live:'live',widget:'live',clips:'clips',calendar:'calendar',orgs:'orgs',o:'orgs',invite:'orgs',teams:'teams',join:'teams',clans:'clans',player:'players',chat:'chat',news:'news',events:'events',shop:'shop',checkout:'shop',order:'shop',bonus:'bonus',services:'services',pass:'pass',help:'help'};
-const rtOn=h=>{const r=h.replace(/^#\/?/,'').split('/');if(!secOn(SEC[r[0]]))return false;if(r[0]==='clans'&&r[1]==='pick'&&!secOn('picks')||r[0]==='bonus'&&r[1]==='friends'&&!secOn('friends'))return false;if(r[0]==='doc'&&(r[1]==='rules'||r[1]==='refund')&&!secOn('rules'))return false;if(r[0]==='create'&&!secOn('cups')||r[0]==='org'&&!secOn('cups'))return false;if(r[0]==='shop'&&r[1]&&SHOP[r[1]]){if(!gmOn(r[1],'shop')||!shOn(r[1]))return false;if(r[2]&&CFR.sh[r[1]].some(c=>c.id===r[2])&&!catOn(r[1],r[2]))return false}return true};
+const rtOn=h=>{const r=h.replace(/^#\/?/,'').split('/');if(!secOn(SEC[r[0]]))return false;if(r[0]==='clans'&&r[1]==='pick'&&!secOn('picks')||r[0]==='bonus'&&r[1]==='friends'&&!secOn('friends'))return false;if(r[0]==='doc'&&(r[1]==='rules'||r[1]==='refund')&&!secOn('rules'))return false;if(r[0]==='create'&&!secOn('cups')||r[0]==='org'&&!secOn('cups'))return false;if(r[0]==='shop'&&r[1]&&SHOP[r[1]]){if(!gmOn(r[1],'shop')||!shOn(r[1]))return false;if(r[2]&&CFR.sh[r[1]].some(c=>c.id===r[2])&&!catOn(r[1],r[2]))return false}if(r[1]&&CFR.cups&&!cfHere(r[0]==='match'?'cups':r[0],r[1]))return false;return true};
+/* запись есть в полном списке, но сейчас спрятана вместе с игрой или разделом */
+const cfHere=(k,id)=>{const x={cups:['cups',CUPS],ladder:['ld',LD],events:['ev',EVENTS],news:['news',NEWS],teams:['teams',TEAMS],live:['lv',LV]}[k];return!x||!CFR[x[0]]||x[1].some(c=>c.id===id)||!CFR[x[0]].some(c=>c.id===id)};
 /* списки сайта без выключенного. Полные копии остаются здесь, поэтому всё можно включить обратно */
 const CFR={sh:{}};
 const shOn=g=>CFR.sh[g].some(c=>catOn(g,c.id));
@@ -26,7 +34,7 @@ const cfSet=(l,k,f)=>{CFR[k]=CFR[k]||[...l];l.splice(0,l.length,...CFR[k].filter
 function cfApply(){
  for(const g in SHOP){CFR.sh[g]=CFR.sh[g]||[...SHOP[g].cats];const l=CFR.sh[g].filter(c=>catOn(g,c.id));if(l.length)SHOP[g].cats.splice(0,SHOP[g].cats.length,...l)}
  cfSet(CUPS,'cups',c=>gmOn(c.g,'cups')&&(!c.org||secOn('orgs')));cfSet(TEAMS,'teams',t=>gmOn(t.g,'teams'));cfSet(PLAYERS,'pl',p=>gmOn(p.g,'teams'));
- cfSet(EVENTS,'ev',e=>gmOn(e.g||'pubg','news')&&(!e.org||secOn('orgs')));cfSet(NEWS,'news',n=>gmOn(n.rg||n.g,'news'));cfSet(SERV,'serv',s=>gmOn(s.g));cfSet(LV,'lv',x=>gmOn(x.g,'live'));cfSet(LD,'ld',x=>gmOn(x.g,'ladder'));cfSet(PROMO,'pr',p=>!p.to||rtOn(p.to))}
+ cfSet(EVENTS,'ev',e=>gmOn(e.g||'pubg','news')&&(!e.org||secOn('orgs'))&&(e.ty!=='gift'||bnOn()));cfSet(NEWS,'news',n=>gmOn(n.rg||n.g,'news')&&(n.id!=='give'||bnOn()));cfSet(SERV,'serv',s=>gmOn(s.g));cfSet(LV,'lv',x=>gmOn(x.g,'live'));cfSet(LD,'ld',x=>gmOn(x.g,'ladder'));cfSet(PROMO,'pr',p=>gmOn(p.g)&&(p.to?rtOn(p.to):!p.ev||EVENTS.some(e=>e.id===p.ev)));cfSet(FAQ,'faq',x=>!x[4]||x[4].some(g=>gmOn(g)));document.documentElement.classList.toggle('g1',g1())}
 /* после отрисовки прячем ссылки, которые ведут в выключенные места */
 function cfHide(){for(const a of document.querySelectorAll('#main a[href^="#/"],#foot a[href^="#/"],#top a[href^="#/"]'))if(!rtOn(a.getAttribute('href'))){const c=a.classList.contains('open')&&a.closest('article,.card,li')||a;c.hidden=true}}
 const cfOff=()=>`<div style="margin-top:26px">${empty('brand/store-search-empty.webp','Раздел временно закрыт','Мы скоро его откроем. Остальное работает как обычно','<a class="b go" href="#/home">На главную</a>')}</div>`;
