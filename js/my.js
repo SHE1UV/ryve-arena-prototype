@@ -6,6 +6,9 @@ const myG=()=>{const a=mgAll(),l=a.filter(k=>(S.mg&&S.mg.length?S.mg:['pubg']).i
 const isMy=g=>myG().includes(g);
 /* выбранная в разделе игра: 'my' все мои, 'all' все игры, иначе одна */
 const fgV=p=>{const g=fl(p).g,m=myG();return g&&(g==='all'||g==='my'&&m.length>1||AG[g]&&gmOn(g))?g:m.length>1?'my':m[0]};
+/* сначала свои игры, остальные отдельно под заголовком */
+const myL=l=>l.filter(x=>isMy(x.g));
+const mySec=(l,f)=>{const m=myL(l),o=l.filter(x=>!isMy(x.g));return m.length?f(m)+(o.length?`<div class="sec"><h2>Другие игры</h2></div>${f(o)}`:''):f(o)};
 const gOk=(p,g)=>{const v=fgV(p);return v==='all'||(v==='my'?isMy(g):v===g)};
 /* сколько записей в игре: считаем тем же списком, который показывает раздел */
 const cntAs=(p,k,f)=>{const o=fl(p).g;fl(p).g=k;const n=f();fl(p).g=o;return n};

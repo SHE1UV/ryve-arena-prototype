@@ -7,7 +7,7 @@
 const cupAt=c=>{const d=dayAt(c.off),[h,m]=c.at.split(':').map(Number);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),h-3,m)};
 const cdT=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=(s%86400)/3600|0,m=(s%3600)/60|0,z=n=>String(n).padStart(2,'0');return d?pl(d,'день','дня','дней')+(h?' '+h+' ч':''):h?h+' ч '+z(m)+' мин':z(m)+':'+z(s%60)};
 const cdUI=t=>`<b class="num" data-cd="${t}">${cdT(t-Date.now())}</b>`;
-const cdRow=c=>{const t=S.mrd&&S.mrd.id===c.id&&!S.mrd.demo?S.mrd.t:cupAt(c);return c.off<0||t<Date.now()?'':`<p class="cdr">${ic('clock')}<span>До старта</span>${cdUI(t)}</p>`};
+const cdRow=c=>{const t=cupSt(c);return c.off<0||t<Date.now()?'':`<p class="cdr">${ic('clock')}<span>До старта</span>${cdUI(t)}</p>`};
 
 /* ---------- 1. итоги картинкой ---------- */
 const RCF={sq:['Квадрат',1080,1080],st:['Сторис',1080,1920],wd:['Широкая',1280,720]};
@@ -81,7 +81,7 @@ function nbUI(){if(guest())nb().on=1;if(!nbOn())return'';const s=nbSt(),n=s.filt
 
 /* ---------- 3. напоминание о матче ---------- */
 /* ближайшие матчи: турниры с заявкой и решающий бой клана */
-const mrL=()=>{if(guest())return[];const l=CUPS.filter(c=>c.off>=0&&['joined','ready'].includes(S.join[c.id])).map(c=>({id:c.id,t:cupAt(c),n:c.n,img:c.img,tm:perTeam(c.f)>1&&c.g==='pubg'&&inTeam(),ok:S.join[c.id]==='ready',to:'#/match/'+c.id}));
+const mrL=()=>{if(guest())return[];const l=CUPS.filter(c=>c.off>=0&&['joined','check','ready'].includes(joined(c.id))).map(c=>({id:c.id,t:cupSt(c),n:c.n,img:c.img,tm:perTeam(c.f)>1&&c.g==='pubg'&&inTeam(),ok:joined(c.id)==='ready',to:'#/match/'+c.id}));
  const tb=inTeam()&&tbNow();if(tb&&tb.s==='ok')l.push({id:'t-'+tb.op,t:tbAt(tb),n:'Бой с '+tmBy(tb.op).n,img:'cups/squad.webp',tm:1,ok:((S.mt['t-'+tb.op]||{}).s||0)>0,to:'#/match/t-'+tb.op});
  const tn=inTeam()&&trNow();if(tn)l.push({id:'trn',t:tbAt({d:tn.d,at:avH(tn.h)}),n:'Тренировка команды',img:'cups/squad.webp',tm:1,ok:!!tn.ok,to:'#/teams/my',w:trWhen(tn)});
  if(cw().go&&myClan())l.push({id:'war',t:cwFin(),n:'Решающий бой клана',img:'cups/squad.webp',ok:cw().rdy,to:'#/clans',war:1});
@@ -92,7 +92,8 @@ const mrNow=()=>{const n=Date.now(),h=S.mr||{};let r=null;for(const x of mrL()){
 const mrTeam=(id,ok)=>{const l=(S.line&&S.line[id]||roster().map(m=>m[0])).map(n=>{const m=roster().find(r=>r[0]===n)||[n,pInfo(n).role||'',pInfo(n).c];return[n,m[2],sbOut(id)[n]?false:n===me()?!!ok:(S.sbk||{})[id+'|'+n]?true:lgR(n+id)>.35,m[1],!!(S.sbk||{})[id+'|'+n]]});return l};
 const mrTm=l=>`<span class="mrt">${l.map(p=>`<span class="${p[2]?'ok':''}" data-tip="${esc(p[0])}: ${p[2]?'готов':'ещё не отметился'}">${ini(p[0],p[1])}</span>`).join('')}<small>Готовы ${l.filter(p=>p[2]).length} из ${l.length}</small></span>`;
 let mrE=null,mrK='';
-function mrUI(){const r=route(),x=sheet.open||WEL||document.documentElement.classList.contains('intro-on')||document.documentElement.classList.contains('tvo')?null:mrNow(),hid=x&&(r[0]==='match'&&r[1]===x.id);
+function mrUI(){const r=route(),x=sheet.open||WEL||document.documentElement.classList.contains('intro-on')||document.documentElement.classList.contains('tvo')?null:mrNow(),/* на главной и на странице турнира о подтверждении уже говорит сама страница */ck=x&&x.s===30&&!x.demo&&joined(x.id)==='check'&&(r[0]==='home'||r[0]==='cups'&&r[1]===x.id),hid=ck||x&&(r[0]==='match'&&r[1]===x.id);
+ if(ck&&document.hidden&&U.ckp!==x.id){U.ckp=x.id;mrPush(x,false)}
  if(!x||hid){if(mrE&&mrK){mrK='';mrE.classList.remove('on')}return}
  const k=x.id+x.s+(x.demo?'d':'')+(x.tm?mrTeam(x.id,x.ok).map(p=>+p[2]).join(''):'');if(k===mrK)return;if(!mrE){mrE=document.createElement('section');mrE.className='mrc';mrE.setAttribute('role','alert');document.body.append(mrE)}
  const five=x.s===5,first=!mrK;mrK=k;mrE.style.setProperty('--d',Math.max(0,Math.min(1,(x.t-Date.now())/(five?3e5:18e5))));
@@ -102,7 +103,9 @@ function mrUI(){const r=route(),x=sheet.open||WEL||document.documentElement.clas
 /* уведомление браузера: только если человек сам разрешил и вкладка не на экране */
 const mrCan=()=>'Notification'in window;
 function mrPush(x,five){if(!S.push||!mrCan()||Notification.permission!=='granted'||!document.hidden)return;try{const n=new Notification(five?'Комната открыта':'Матч через '+Math.max(1,Math.round((x.t-Date.now())/6e4))+' мин',{body:x.n,icon:'assets/brand/icon-180.png',tag:x.id+x.s});n.onclick=()=>{focus();if(x.to)location.hash=x.to;n.close()}}catch(e){}}
-function mrTick(){document.querySelectorAll('[data-cd]').forEach(e=>{const t=cdT(+e.dataset.cd-Date.now());if(e.textContent!==t)e.textContent=t});if(mrE&&mrK){const x=mrNow();if(x)mrE.style.setProperty('--d',Math.max(0,Math.min(1,(x.t-Date.now())/(x.s===5?3e5:18e5))))}mrUI()}
+let ckS='';
+function mrTick(){/* подошло время подтвердить или оно вышло: страница меняется сама */const cs=S.join&&S.mt?CUPS.map(c=>joined(c.id)).join():'';if(cs!==ckS){const f=ckS;ckS=cs;if(f&&!sheet.open&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))render()}
+ document.querySelectorAll('[data-cd]').forEach(e=>{const t=cdT(+e.dataset.cd-Date.now());if(e.textContent!==t)e.textContent=t});if(mrE&&mrK){const x=mrNow();if(x)mrE.style.setProperty('--d',Math.max(0,Math.min(1,(x.t-Date.now())/(x.s===5?3e5:18e5))))}mrUI()}
 setInterval(mrTick,1000);
 /* строки в настройках напоминаний */
 const mrSet=()=>`${tgRow()}${mrCan()?`<li><span class="g">Уведомления браузера<small>${Notification.permission==='denied'?'Запрещены в настройках браузера':'Придут, пока сайт открыт в любой вкладке'}</small></span>${sw('mrpush','',S.push&&Notification.permission==='granted','Уведомления браузера')}</li>`:''}<li><span class="g">Как выглядит напоминание<small>Покажем пример прямо здесь</small></span><button class="b s" data-a="mrdemo">Показать</button></li>`;
@@ -172,7 +175,7 @@ const ANX={
  nbj(v){if(guest())return A.join(v);A.join(v)},
  nbget(){if(nbSt().includes(false)||nb().done)return;nb().done=1;boLog('Первые шаги',NBR[0],'gift');if(secOn('wheel'))bo().sp+=NBR[1];render();toast(`${bonW(NBR[0])}${secOn('wheel')?' и прокрутка колеса':''} твои`,{ic:'gift',go:secOn('bonus')?['К бонусам','#/bonus']:null})},
  mrx(v){const[i,s]=v.split('|');S.mr=S.mr||{};S.mr[i+s]=1;if(S.mrd&&S.mrd.demo){S.mrd=null;S.mr={}}save();mrUI()},
- mrok(v){if(S.mrd&&S.mrd.demo){S.mrd={id:v,t:Date.now()+3e5,demo:1,ok:1};mrUI();return toast('А так за 5 минут до старта',{ic:'bell'})}if(v==='war')cw().rdy=1;else if(v==='trn')S.trn.ok=1;else if(/^t-/.test(v))S.mt[v]={s:1};else S.join[v]='ready';render();mrUI();toast('Отметили. Позовём, когда откроется комната')},
+ mrok(v){if(S.mrd&&S.mrd.demo){S.mrd={id:v,t:Date.now()+3e5,demo:1,ok:1};mrUI();return toast('А так за 5 минут до старта',{ic:'bell'})}if(v==='war')cw().rdy=1;else if(v==='trn')S.trn.ok=1;else if(/^t-/.test(v))S.mt[v]={s:1};else{S.join[v]='ready';if(S.x==='check')S.x=''}render();mrUI();toast('Отметили. Позовём, когда откроется комната')},
  mrno(v){if(S.mrd&&S.mrd.demo){S.mrd=null;S.mr={};mrUI();return toast('Здесь можно отказаться, и место получит другой',{ic:'info'})}if(v==='war')return A.cwgo();if(v==='trn'&&S.role==='captain')return A.trx();const tm=mrL().find(x=>x.id===v&&x.tm&&!x.demo);if(v==='trn')return toast('Капитан узнает, что тебя не будет',{ic:'info'});if(tm&&secOn('subs')){if(!sbCap())return A.sbme(v);return open_('Не сможешь сыграть?',`<p class="note" style="margin-bottom:16px">${esc(tm.n)}, ${sbWhen(tm)}</p><button class="b go w" data-a="sbo" data-v="${v}|${esc(me())}">Найти замену себе</button><button class="b w bad" style="margin-top:8px" data-a="sbno" data-v="${v}">${/^t-/.test(v)?'Отменить бой':'Снять команду с турнира'}</button>`)}if(/^t-/.test(v))return S.role==='captain'?A.tbq():toast('Капитан узнает и найдёт замену',{ic:'info'});A.leave(v)},
  mrgo(v){const x=mrL().find(x=>x.id===v);if(S.mrd&&S.mrd.demo){S.mrd=null;S.mr={};mrUI();return toast('Кнопка откроет страницу матча',{ic:'info'})}S.mr=S.mr||{};S.mr[v+5]=1;if(S.join[v])S.join[v]='ready';mrUI();if(x)location.hash=x.to},
  mrdemo(){const c=CUPS[0];S.mr={};S.mrd={id:c.id,t:Date.now()+1794e3,demo:1};closeSheet();mrK='';mrUI()},
