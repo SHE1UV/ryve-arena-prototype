@@ -191,13 +191,14 @@ function calendar(){if(S.x==='calerr')return`<section class="card cal"><div clas
 /* ---------- магазин: выбор игры ---------- */
 /* в магазине одна игра: вместо её карточки сразу разделы с товарами */
 /* раздел: картинка настоящего товара и цвет мягкой подсветки под ним */
-const SHI={'uc-id':['shop/hd/uc-pack-v1-08.webp','#CEFF43'],'uc-code':['shop/hd/uc-pack-v1-08.webp','#CEFF43'],pp:['sceny/hen.webp','#FF9A3C'],sets:['shop/crate.webp','#FFB43C'],miravix:['shop/mira-crystal.webp','#B98CFF'],metro:['shop/karambit.webp','#6FE3A8'],bentley:['shop/04_crystal_cabrio.webp','#8FB2E8'],prime:['shop/hd/prime-12m.webp','#62DCEB'],home:['shop/hd/house.webp','#FFC25C']};
+/* витрина: кадр из сцены раздела и его цвет. Кадры лежат в assets/shop/vitrina */
+const SHI={'uc-id':['uc','#FFB45C'],'uc-code':['uc','#FFB45C'],pp:['pp','#FF9A3C'],sets:['sets','#FFB43C'],miravix:['miravix','#C78CFF'],metro:['metro','#6FE3A8'],bentley:['bentley','#A9BEE8'],prime:['prime','#62DCEB'],home:['home','#FFC25C']};
 const SHO=['uc-id','uc-code','bentley','miravix','pp','metro','sets','prime','home'];
 /* быстрая покупка: по одному ходовому товару из раздела */
 const SHQ=['uc-id/i660','pp/p100','prime/prime1m','sets/first','home/h100','uc-code/c1800'];
 const shQuick=()=>{const l=SHQ.map(k=>'pubg/'+k).filter(k=>rtOn('#/shop/'+k.split('/').slice(0,2).join('/'))).map(itemOf).filter(Boolean);return l.length<3?'':`<div class="sec"><h2>Купить сразу</h2></div><div class="shq">${l.map(i=>{const q=S.cart[i.k]||0;return`<article class="card shq1" data-key="q-${i.k}">${pic(HD.has(i.img)?i.img.replace('shop/','shop/hd/'):i.img)}<b>${i.name}</b><small>${i.C.way?i.C.n.replace('UC ','').replace(/^./,x=>x.toUpperCase()):i.C.n}</small><div><span class="num">${rub(i.p)}</span>${q?qtyUI(q,i.k):`<button class="ib" data-a="add" data-v="${i.k}" aria-label="Добавить ${i.name}">${ic('plus')}</button>`}</div></article>`}).join('')}</div>`};
 function gc1(){const l=GC.filter(x=>gcOn(x[0]));if(l.length!==1||l[0][0]!=='pubg')return'';const C=SHOP.pubg.cats.filter((x,j,a)=>SHI[x.id]&&(!x.way||a.find(y=>y.way)===x)).sort((a,b)=>SHO.indexOf(a.id)-SHO.indexOf(b.id));
- return`<div class="sct n${C.length}">${C.map(c=>{const[i,a]=SHI[c.id];return`<a class="sc1 ${c.way?'uc':c.id}" style="--a:${a}" href="#/shop/pubg/${c.id}" data-key="sc-${c.id}">${pic(i)}<b>${c.way?'UC':c.id==='pp'?'Популярность':c.n}</b><span class="num">от ${rub(Math.min(...all(c).map(x=>x.p)))}</span></a>`}).join('')}</div>${shQuick()}`}
+ return`<div class="sct n${C.length}">${C.map(c=>{const[i,a]=SHI[c.id];return`<a class="sc1 ${c.way?'uc':c.id}" style="--a:${a}" href="#/shop/pubg/${c.id}" data-key="sc-${c.id}">${pic('shop/vitrina/'+i+'.webp')}<b>${c.way?'UC':c.id==='pp'?'Популярность':c.n}</b><span class="num">от ${rub(Math.min(...all(c).map(x=>x.p)))}</span></a>`}).join('')}</div>${shQuick()}`}
 const GC=[['pubg','hero/card-pubg.webp','PUBG Mobile','UC, ПП и предметы','60% 8%'],['valorant','hero/card-val.webp','VALORANT','VP и подарочные коды','50% 30%'],['ml','hero/card-ml.webp','Mobile Legends','Алмазы и пропуски','50% 40%']];
 const shopFrom=g=>Math.min(...SHOP[g].cats.flatMap(all).map(i=>i.p));
 const gcOn=k=>gmOn(k,'shop')&&shOn(k);

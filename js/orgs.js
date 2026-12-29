@@ -15,7 +15,7 @@ const ORGS={
   clans:[{id:'c-inv',n:'Invisible Squad',m:31,max:40,lv:'Средний и выше',c:['#FFF38A','#3A3400'],k:0,d:'Собираемся по выходным, играем без токсичности.'}],teams:['night'],air:[['Пятница','20:00','Invisible Cup, прямой эфир','pubg']]}};
 CUPS.push(
  {id:'gn1',org:'genesis',g:'pubg',n:'Genesis Night',f:'Сквад',off:1,at:'21:00',c:14,max:16,prize:'6 000 UC',map:'Erangel, Miramar',len:'3 карты',img:'cups/squad.webp'},
- {id:'gn2',org:'genesis',g:'pubg',n:'Genesis Duo',f:'Дуо',off:5,at:'20:00',c:21,max:50,prize:'3 000 UC',own:1,map:'Vikendi',len:'2 карты',img:'cups/duo.webp'},
+ {id:'gn2',org:'genesis',g:'pubg',n:'Genesis Duo',f:'Дуо',off:5,at:'20:00',c:21,max:50,prize:'3 000 UC',own:1,map:'Vikendi',len:'2 карты',img:'cups/duo-3.webp'},
  {id:'gn0',org:'genesis',g:'pubg',n:'Genesis Night, выпуск 11',f:'Сквад',off:-3,at:'21:00',c:16,max:16,prize:'6 000 UC',map:'Erangel',len:'3 карты',img:'cups/miramar.webp',win:'Midnight Four'},
  {id:'iv1',org:'invisible',g:'pubg',n:'Invisible Cup',f:'Сквад',off:2,at:'20:00',c:7,max:12,prize:'9 000 UC',map:'Miramar, Vikendi',len:'2 карты',img:'cups/night.webp'},
  {id:'iv2',org:'invisible',g:'cs2',n:'Тёмная дуэль',f:'1×1',off:3,at:'21:30',c:18,max:32,prize:'4 000 ₽',map:'Mirage',len:'BO1',img:'cups/cs-map.webp'},

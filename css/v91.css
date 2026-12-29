@@ -52,17 +52,9 @@ aside>.nwj{margin-top:16px}
 /* общение стоит по ширине страницы, вровень с шапкой */
 @media(min-width:1500px){body.inchat main{max-width:var(--max,1440px)}.cx,.cx.thr,.cx.thr:not(.wi){margin:16px 0 0;height:calc(100svh - var(--hh,69px) - 32px);border-radius:var(--r3);border-width:1px;overflow:hidden}}
 /* магазин: настоящие товары на одинаковых спокойных карточках */
-.sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(156px,13vw,220px);grid-auto-flow:dense;gap:14px}
-.sc1{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:radial-gradient(70% 78% at 50% 44%,color-mix(in srgb,var(--a) 17%,#0000),#0000) #0d0e12;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:16px 18px}
-.sc1::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff17;transition:box-shadow .2s}
-.sc1>img{position:absolute;z-index:-1;left:10%;top:7%;width:80%;height:61%;object-fit:contain;filter:drop-shadow(0 10px 12px #0009);transition:scale .45s var(--ease)}
-.sc1 b{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.15}.sc1 span{font-size:14px;color:var(--t2)}
-.sc1.uc{grid-column:span 2;grid-row:span 2;padding:26px 28px}.sc1.uc b{font-size:clamp(34px,2.6vw,48px)}.sc1.uc span{font-size:17px}.sc1.uc>img{height:70%}.sc1.bentley{grid-column:span 2}.sc1.bentley>img{top:5%;height:68%}
-.sc1.miravix>img{height:80%;top:4%;-webkit-mask:linear-gradient(#000 62%,#0000 96%);mask:linear-gradient(#000 62%,#0000 96%);filter:none}
-@media(hover:hover){.sc1:hover>img{scale:1.05}.sc1:hover::after{box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--a) 60%,#0000)}}
 .shq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.shq1{padding:14px 16px 14px;display:flex;flex-direction:column}.shq1>img{width:100%;height:clamp(84px,7vw,120px);object-fit:contain;margin-bottom:12px}.shq1 b{font-size:16px;line-height:1.25;font-weight:600}.shq1 small{color:var(--t2);font-size:13px;margin-top:2px}.shq1>div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;min-height:56px}.shq1>div>span{font-size:17px;font-weight:700}.shq1 .ib{width:44px;height:44px;border-radius:13px;background:var(--lime);color:var(--limeink)}
 @media(max-width:1300px){.shq{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.sct{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:10px}.sc1{border-radius:18px;padding:12px 14px}.sc1 b{font-size:16px}.sc1 span{font-size:13px}.sc1.uc{grid-row:auto;padding:16px}.sc1.uc b{font-size:26px}.sc1.uc span{font-size:14px}.sc1.uc>img{left:auto;right:4%;top:8%;width:56%;height:84%}
+@media(max-width:700px){
  .shq{display:flex;overflow-x:auto;gap:10px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 var(--pad)}.shq::-webkit-scrollbar{display:none}.shq1{flex:0 0 168px;scroll-snap-align:start}}
 /* сцены v91 */
 .svd{pointer-events:auto;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}.svd.hold{cursor:grabbing}

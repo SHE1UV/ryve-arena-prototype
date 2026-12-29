@@ -74,7 +74,7 @@ function gFacts(g){const l=nextOf(g);if(!l.length)return'';const uc=gSum(l,'UC')
 let gmAt='',gmEl=null;
 function gmRow(){const t=$('.many .games');if(!t)return;const a=[...t.children].filter(x=>x.matches('button'));if(!a.length)return;const i=Math.max(0,a.findIndex(x=>x.getAttribute('aria-pressed')==='true')),m=Math.min(3,a.length),s=Math.max(0,Math.min(Math.max(0,i-1),a.length-m)),x0=a[0].offsetLeft;
  t.style.setProperty('--three',a[s+m-1].offsetLeft+a[s+m-1].offsetWidth-a[s].offsetLeft+'px');const k=S.game+innerWidth;if(gmAt!==k||gmEl!==t){gmAt=k;gmEl=t;t.scrollLeft=a[s].offsetLeft-x0}rowMark(t)}
-addEventListener('resize',gmRow);
+addEventListener('resize',()=>typeof $==='function'&&gmRow());
 /* ---------- регионы магазина ---------- */
 const FLG={
  ru:'<path fill="#fff" d="M0 0h24v8H0z"/><path fill="#1C57C4" d="M0 8h24v8H0z"/><path fill="#E0322F" d="M0 16h24v8H0z"/>',
