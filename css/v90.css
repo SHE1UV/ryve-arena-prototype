@@ -3,21 +3,5 @@
 .g1 .duo{margin-top:64px}.g1 .hw>.hero{flex:1 0 auto}
 @media(max-width:1000px){.g1 .duo{margin-top:52px}.g1 .hw>.hero{flex:none}}
 @media(max-width:600px){.g1 .duo{margin-top:40px}}
-/* магазин: разделы одной игры */
-.sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,13vw,196px);grid-auto-flow:dense;gap:14px}
-.sc1{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:#07080b;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:16px 18px}
-.sc1::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff1a;transition:box-shadow .2s}
-.sc1::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 36%,#05060ad9)}
-.sc1>img{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;transition:scale .6s var(--ease)}
-.sc1>.sc1-o{z-index:-2;inset:auto 0 24% 0;margin:auto;width:auto;height:46%;object-fit:contain;filter:drop-shadow(0 10px 10px #000a)}
-.sc1 b{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.15}.sc1 span{font-size:14px;color:#ffffffc9}
-.sc1.uc{grid-column:span 2;grid-row:span 2;padding:24px 26px}.sc1.uc b{font-size:34px}.sc1.uc span{font-size:16px}.sc1.bentley{grid-column:span 2}
-@media(hover:hover){.sc1:hover>img:not(.sc1-o){scale:1.04}.sc1:hover::after{box-shadow:inset 0 0 0 1.500px #ffffff52}}
-@media(max-width:700px){.sct{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:138px;gap:10px}.sc1{border-radius:18px;padding:12px 14px}.sc1 b{font-size:16px}.sc1 span{font-size:13px}.sc1.uc{grid-row:auto;grid-row-end:span 1;min-height:0;padding:14px 16px}.sc1.uc b{font-size:24px}.sc1.uc span{font-size:14px}}
-/* снимок стоит выше подписи, чтобы текст не ложился на товар */
-.sc1:not(.uc):not(.bentley)>img:not(.sc1-o){height:86%;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
-.sc1:not(.uc):not(.bentley)::before{background:linear-gradient(#0000 56%,#05060acc 82%)}
-.sc1>.sc1-o{bottom:34%;height:44%}
-@media(max-width:700px){.sc1.uc>img{left:auto;right:0;width:66%;-webkit-mask:linear-gradient(90deg,#0000,#000 42%);mask:linear-gradient(90deg,#0000,#000 42%)}.sc1.uc{background:#0d0e10}}
 /* одна карточка в ряду: на планшете тоже во всю ширину */
 @media(min-width:601px) and (max-width:860px){.ld3.n1,.lvg.n1{grid-template-columns:minmax(0,1fr)}.ld3.n1>.tc,.lvg.n1>.tc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto}.ld3.n1>.tc>.tc-i,.lvg.n1>.tc>.lvc-i{grid-row:1/-1;aspect-ratio:auto;height:100%;min-height:210px}.ld3.n1>.tc>:not(.tc-i):not(.open),.lvg.n1>.tc>:not(.lvc-i):not(.open){grid-column:2}.ld3.n1>.tc>.tc-b,.lvg.n1>.tc>.tc-b{align-self:center;padding:22px 24px}.ld3.n1>.tc>.tc-f,.lvg.n1>.tc>.tc-f{padding:0 24px 22px}}

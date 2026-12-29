@@ -65,10 +65,10 @@
 /* ---------- стрелка у края любой строки, которую можно листать ---------- */
 .rwx:not(:has(>.rwn)){--rb:var(--bg);-webkit-mask:none;mask:none;animation:none}.card .rwx:not(:has(>.rwn)),.cx .rwx{--rb:var(--p1)}
 .gw .rwx::before,.gw .rwx::after{content:none!important}.gm svg{color:var(--lime);stroke-width:2.6}
-.rwx:not(:has(>.rwn)).mr::after,.rwx:not(:has(>.rwn)).ml::before{content:"";position:sticky;z-index:4;flex:none;align-self:stretch;width:52px;min-height:36px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CEFF43' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") no-repeat calc(100% - 4px) 50%/20px,linear-gradient(90deg,#0000,var(--rb) 68%)}
+.rwx:not(:has(>.rwn)).mr::after,.rwx:not(:has(>.rwn)).ml::before{content:"";position:sticky;z-index:4;flex:none;align-self:stretch;width:52px;min-height:36px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CEFF43' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") no-repeat calc(100% - 8px) 50%/18px,linear-gradient(90deg,#0000,var(--rb) 55%)}
 .rwx:not(:has(>.rwn)).mr::after{right:calc(var(--rp,0px)*-1 - 3px);margin:0 0 0 calc(-52px - var(--rg,0px))}
 .rwx:not(:has(>.rwn)).ml::before{left:calc(var(--rp,0px)*-1 - 3px);margin:0 calc(-52px - var(--rg,0px)) 0 0;transform:scaleX(-1)}
-@media(prefers-reduced-motion:no-preference){.rwx:not(:has(>.rwn)).mr::after{animation:rwa 1.6s ease-in-out infinite}@keyframes rwa{50%{background-position:calc(100% - 9px) 50%,0 0}}}
+@media(prefers-reduced-motion:no-preference){.rwx:not(:has(>.rwn)).mr::after{animation:rwa 1.6s ease-in-out infinite}@keyframes rwa{50%{background-position:calc(100% - 4px) 50%,0 0}}}
 
 /* знак RYVE рядом с именем */
 

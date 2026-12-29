@@ -127,7 +127,7 @@ const A3={
  snd(){U.snp=!U.snp;render()}, sndm(){S.snd=S.snd?0:1;volSet();render()},
  cheat(v){need(()=>open_('Сообщить о нарушении',`<form data-f="cheat" data-v="${v||''}"><label class="f">Ник игрока<input class="inp" name="w" required maxlength="24" autocomplete="off" placeholder="Например, Kite"></label><label class="f">Что случилось<select class="inp" name="r">${CHEAT.map(c=>`<option>${c}</option>`).join('')}</select></label><label class="f">Когда и как<textarea class="inp" name="d" rows="3" required maxlength="600" placeholder="Карта, минута, что заметил"></textarea></label>${attUI()}<button class="b go w">Отправить судье</button></form>`))},
  acset(v){const[i,s]=v.split('|'),a=acL().find(x=>x.id===i);a.st=+s;render();toast(ACST[a.st])},
- mset(v){const[i,s]=v.split('|');S.mq.find(x=>x.id===i).st=+s;render();toast(MST[s])}, msee(v){U.see=U.see===v?'':v;render()}
+ mset(v){const[i,s]=v.split('|');S.mq.find(x=>x.id===i).st=+s;emUse();render();toast(MST[s])}, msee(v){U.see=U.see===v?'':v;render()}
 };
 const F3={
  promo(f){const c=f.c.value.trim().toUpperCase(),b=bo(),o=secOn('orgs')&&Object.keys(ORGS).find(k=>ORGS[k].code===c);if(o){if(!canBy())return toast('Код организатора вводится один раз, до первой покупки',{ic:'info'});S.by=o;render();return toast('Готово, тебя пригласил '+ORGS[o].n)}if(c!=='RYVE2026')return toast('Такого кода нет');if(b.code[c])return toast('Этот промокод уже применён');b.code[c]=1;const p=wheelL()[0];if(p){b.got.push(p[0]);toast('Открыто: '+p[1])}else toast('Всё оформление уже открыто');f.reset();render()},
