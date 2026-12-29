@@ -12,12 +12,6 @@
 .svv .svl{height:16px;border-radius:9px;background:linear-gradient(90deg,#1E7FD0,#53C4FF);position:relative;overflow:hidden}.svv .svl i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#FF7A1A,#FFC45C);width:40%;box-shadow:3px 0 0 #fff}.svv p{margin-top:10px;text-align:center;font-weight:600;font-size:15px}
 .svx .svp3{aspect-ratio:1}
 .svsb{display:flex;align-items:center;gap:7px;margin:8px auto 0;min-height:34px;padding:0 14px;border:1px solid #ffffff2e;border-radius:11px;background:rgb(12 13 17/.72);color:#fff;font:600 13.5px Onest,system-ui,sans-serif;cursor:pointer;position:relative}.svsb::after{content:'';position:absolute;inset:-5px}.svsb svg{width:15px;height:15px;color:#FFC27A}.svsb:hover{border-color:#FFC27A99}.svsb:focus-visible{outline:2px solid #FFC27A;outline-offset:2px}
-/* машины: отражение под колёсами, кузов поверх */
-.svc{left:50%;translate:-50% 0;top:0;transition:opacity .2s;display:flex;align-items:flex-end}.svc img{width:100%;height:auto;display:block}.svk{position:relative}
-.svz{position:relative;width:100%}
-.svc .svm{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
-
-.svt{mix-blend-mode:color;opacity:.12;transition:opacity .6s}
 .stg.sv .swh{z-index:2}
 @media(max-width:860px){.svb{--sh:var(--fit);height:var(--sh);width:calc(var(--sh)*1.7775);top:calc(var(--top) + (var(--vh) - var(--top) - var(--low) - var(--sh)*.82)/2 - var(--sh)*.092)}
  .svr{-webkit-mask:linear-gradient(#0000,#000 9% 90%,#0000);mask:linear-gradient(#0000,#000 9% 90%,#0000)}.svx .svv{top:17%;width:min(44%,calc(100vw - 124px))}.svv b{font-size:22px}.svv p{white-space:nowrap}}

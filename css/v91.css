@@ -58,7 +58,6 @@ aside>.nwj{margin-top:16px}
  .shq{display:flex;overflow-x:auto;gap:10px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 var(--pad)}.shq::-webkit-scrollbar{display:none}.shq1{flex:0 0 168px;scroll-snap-align:start}}
 /* сцены v91 */
 .svd{pointer-events:auto;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}.svd.hold{cursor:grabbing}
-.svx .svhit{display:block;aspect-ratio:1.15}
 .svtn{background:var(--sc);mix-blend-mode:color;opacity:.55;transition:background .6s}
 .svx[data-s=prime]{scale:var(--mz,1);transform-origin:50% 46%}
 .svdm{transform:scale(var(--z,1));transform-origin:50% 71%;transition:opacity .7s,transform .9s var(--ease)!important}

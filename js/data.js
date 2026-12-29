@@ -186,7 +186,7 @@ const SHOP={
  pubg:{n:'PUBG Mobile',idl:'PUBG ID',cats:[
   {id:'uc-id',n:'UC по ID',way:'По ID',ic:'nav-uc.webp?v=75',stage:'uc',cond:'id',flt:UCF,build:1,items:UCID.map(([v,p])=>it('i'+v,nf(v)+' UC',p,uc(v),{v}))},
   {id:'uc-code',n:'UC кодом',way:'Кодом',ic:'uc-pack-v1-03',stage:'uc',cond:'code',noid:1,build:1,items:UCCODE.map(([v,p])=>it('c'+v,nf(v)+' UC',p,uc(v),{v,sub:'Код'}))},
-  {id:'pp',n:'ПП',al:'популярность',ic:'pp-10k',cond:'gift',extra:'pp',modes:[['Сразу',PP.filter(x=>x[0]!==125).map(([v,p])=>it('p'+v,nf(v*1000)+' ПП',p,v===1000?'pp-1m':'pp-'+v+'k',{v,full:nf(v*1000)+' популярности'})),[['Все',()=>1],['До 100 000',i=>i.v<100],['От 100 000',i=>i.v>=100]]],
+  {id:'pp',n:'ПП',al:'популярность',ic:'pp-10k',cond:'gift',extra:'pp',modes:[['Сразу',PP.filter(x=>x[0]!==125).map(([v,p])=>it('p'+v,nf(v*1000)+' ПП',p,v===1000?'pp-1m':'pp-'+v+'k',{v,full:nf(v*1000)+' популярности'})),[['До 100 000',i=>i.v<100],['От 100 000',i=>i.v>=100],['Все',()=>1]]],
     ['К концу битвы',BATTLE.map(([n,p],i)=>it('battle@'+i,n,p,'pp-50k',{v:50,full:'50 000 ПП '+n.toLowerCase()}))],
     ['Подарки',[it('moto','Мотоцикл',303.3,'pp-moto',{sub:'20 000 ПП'}),it('plane','Обычный самолёт',520.2,'pp-plane',{sub:'25 000 ПП'}),it('air','Дирижабль',518.3,'pp-airship',{sub:'50 000 ПП'}),it('p125','Вертолёт',PP.find(x=>x[0]===125)[1],'pp-heli',{sub:'125 000 ПП'})]]]},
   {id:'sets',n:'Наборы',ic:'set-first',cond:'gift',items:[it('ice','Кейс «Ледник»',137,'crate',{qv:[['×10',137],['×100',1356],['×1 000',13550]]}),it('first','Набор первой покупки',120.6,'set-first'),it('mat','Набор материалов',301.4,'set-materials'),it('emb','Мифическая эмблема',386.5,'set-emblem'),it('myth','Набор миф. эмблем',430.2,'set-mythic')]},

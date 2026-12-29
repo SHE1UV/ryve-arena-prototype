@@ -1,0 +1,36 @@
+/* магазин: блок игры на всю ширину, внутри разделы с ценой */
+.gm1{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;min-height:clamp(330px,27vw,480px);display:flex;align-items:stretch;background:#0a0b0d}
+.gm1 picture{position:absolute;inset:0;z-index:-2}.gm1 picture img{width:100%;height:100%;object-fit:cover;object-position:100% 62%;display:block}
+.gm1::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08090bf2 0,#08090bc4 40%,#08090b00 66%)}
+.gm1::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff1c;pointer-events:none}
+.gm1-b{width:min(62%,860px);padding:clamp(22px,2.3vw,40px);display:flex;flex-direction:column}
+.gm1 h2{font-size:clamp(28px,2.7vw,46px);font-weight:760;letter-spacing:-.025em;line-height:1.05}.gm1 p{color:#ffffffc7;margin-top:8px;font-size:16px}
+.gm1-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:auto;padding-top:24px}
+.gm1-c a{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgb(16 17 20/.74);border:1px solid #ffffff17;transition:background .18s,border-color .18s}
+.gm1-c img{height:clamp(36px,3.1vw,52px);width:100%;object-fit:contain;object-position:0 50%}
+.gm1-c b{display:block;font-size:16px;font-weight:650;line-height:1.2}.gm1-c small{display:block;color:var(--t2);font-size:13px;margin-top:3px;white-space:nowrap}
+@media(hover:hover){.gm1-c a:hover{background:rgb(34 36 41/.9);border-color:var(--limeline)}}
+.gm1-c a:active{background:rgb(40 42 48/.95)}
+.gm1+.rep{margin-top:16px}
+@media(max-width:1180px) and (min-width:1001px){.gm1-b{width:70%}.gm1-c a{padding:12px}.gm1-c b{font-size:15px}}
+@media(max-width:1000px){.gm1{display:block;border-radius:22px;background:#101114}.gm1 picture{position:relative;display:block;height:clamp(180px,48vw,300px);inset:auto}.gm1 picture img{object-position:50% 12%}
+ .gm1::before{inset:0 0 auto;height:clamp(180px,48vw,300px);background:linear-gradient(#10111400 30%,#101114b8 74%,#101114)}
+ .gm1-b{width:auto;padding:0 12px 12px;margin-top:-62px}.gm1 h2,.gm1 p{padding:0 4px}.gm1 h2{font-size:27px}.gm1 p{font-size:14.500px;margin-top:4px}
+ .gm1-c{gap:8px;padding-top:16px}.gm1-c a{align-items:center;gap:8px;padding:11px 4px 10px;border-radius:15px;background:#1a1c20;text-align:center}.gm1-c img{height:34px;object-position:50% 50%}.gm1-c b{font-size:13px}.gm1-c small{font-size:12px;margin-top:2px}.gm1-c span{max-width:100%}}
+@media(max-width:360px){.gm1-c b{font-size:12px;letter-spacing:-.01em}.gm1-c small{font-size:11.500px;letter-spacing:-.02em}}
+
+/* битва: отметка добегает до момента, очки уходят курице, остаток шкалы догорает до финиша */
+.pbl::after{content:"";position:absolute;inset:0 100% 0 var(--p);border-radius:6px;background:linear-gradient(90deg,var(--hc,#FFC45C),#FF4A36);opacity:0}
+.pbt.end .pbl::after{right:0;opacity:.85;transition:right .55s cubic-bezier(.3,0,.5,1),opacity .15s}
+.pbl i{background:linear-gradient(90deg,#FF7A1A,var(--hc,#FFC45C))}.pbl s{background:var(--hc,#FFC45C);box-shadow:0 0 0 2px var(--hc,#FFC45C)}
+.pbt.hit .pbl s{animation:pbh .5s ease-out}@keyframes pbh{0%{scale:1}35%{scale:1.45}100%{scale:1}}
+.pbl u:last-of-type{z-index:1;transition:border-color .2s .45s,background .2s .45s}.pbt.end .pbl u:last-of-type{border-color:#FF6A44;background:#fff}
+.pbr span{opacity:0;transition:opacity .25s}.pbt.hit .pbr span{opacity:1}
+@media(prefers-reduced-motion:reduce){.pbl *,.pbl::after,.pbr span{transition:none!important;animation:none!important}}
+.svx[data-s=sets]{scale:var(--mz,1);transform-origin:50% 62%}.svx[data-s=bentley]{scale:var(--mz,1);transform-origin:50% 66%}
+@media(max-width:1000px){.svx[data-s=sets]{-webkit-mask:linear-gradient(#0000,#000 12% 88%,#0000);mask:linear-gradient(#0000,#000 12% 88%,#0000)}.svx[data-s=bentley]{-webkit-mask:linear-gradient(#0000 2%,#000 22% 86%,#0000);mask:linear-gradient(#0000 2%,#000 22% 86%,#0000)}}
+/* лампы ангара холодные: лёгкий оттенок на весь кадр */
+.svcl{background:#7FA6EA;mix-blend-mode:color;opacity:.15}
+/* телефон: игровой ID в настройках первым, подвал в две колонки */
+@media(max-width:860px){.psetg>div,.psetg>aside{display:contents}.psetg .card.pane{margin:0;min-width:0}.psetg .psid{order:-1}}
+@media(max-width:600px){.fdocs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}.fdocs a{line-height:1.25}}
