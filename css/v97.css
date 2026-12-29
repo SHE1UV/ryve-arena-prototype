@@ -1,5 +1,4 @@
-/* отдельная версия: подбор турнира и путь по времени */
-/* турниры */
+/* подбор турнира, путь по времени, строка матча, иконки разделов */
 .nqs{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:16px 0 18px}.nq{min-width:0}.nq h3{font-size:16px;font-weight:660;margin-bottom:9px}.nq .seg{width:100%;display:flex}.nq .seg button{flex:1;justify-content:center;text-align:center;padding:0 8px;min-height:44px}
 .nb{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:0}.nb>img{width:100%;height:100%;min-height:330px;max-height:400px;object-fit:cover}
 .nb-b{padding:clamp(18px,2.2vw,34px);display:flex;flex-direction:column;align-items:flex-start}.nb-b>small{color:var(--lime);font-size:13px;font-weight:600}.nb h2{font-size:clamp(24px,2.2vw,34px);line-height:1.1;letter-spacing:-.02em;margin-top:6px}.nb-b>p{color:var(--t2);font-size:15px;margin-top:8px}
@@ -15,3 +14,22 @@
 .nst0{background:var(--limebg);border-bottom:1px solid var(--limeline)}.nst0>div{max-width:1440px;margin:0 auto;padding:7px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:14px}.nst0 span{min-width:0;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}.nst0 b{font-weight:650}.nst0 small{color:var(--t2);font-size:13px}.nst0 .b{flex:none}
 @media(max-width:760px){.nqs{grid-template-columns:minmax(0,1fr)}.nb{grid-template-columns:minmax(0,1fr)}.nb>img{height:190px;min-height:0}.nb dl{gap:10px 20px;margin:18px 0}.nb-a,.nb-a .b{width:100%}.nb-a .b{justify-content:center}.nb-a{gap:8px}}
 @media(max-width:600px){.nq .seg button{font-size:13px;padding:0 4px}}
+/* иконки разделов: файлы 3:2 из assets/shop/nav, товар в них уже по центру и одного видимого размера */
+.gm1-c a{position:relative;overflow:hidden;justify-content:center;background:radial-gradient(86% 58% at 50% 34%,#3a3f49 0,#23262d 52%,#15171b 100%)!important;border-color:#ffffff1f}
+.gm1-c i{height:auto;aspect-ratio:3/2;max-height:150px;margin:0 auto}
+.gm1-c span{width:100%}.gm1-c b{white-space:nowrap}
+@media(min-width:1001px){.gm1-c a{padding:10px 8px 13px;gap:4px}.gm1-c i{max-width:clamp(112px,10vw,196px)}}
+@media(max-width:1000px){.gm1-c a{padding:7px 3px 10px;gap:3px;border-radius:16px}.gm1-c i{max-width:170px}}
+@media(max-width:430px){.gm1-c{gap:7px}.gm1-c b{font-size:13px}.gm1-c small{font-size:12px;letter-spacing:0}}
+@media(max-width:360px){.gm1-c b{font-size:12px}.gm1-c small{font-size:11.500px}}
+/* меню разделов в сценах: те же товары, что на странице магазина */
+.shead .cats a img[src*="/nav/"]{scale:1.22}.shead .cats a[aria-current] img[src*="/nav/"]{scale:1.3}
+/* телефон и планшет: боец по центру, картинка видна целиком, название под ней */
+@media(max-width:1000px){.gm1[data-g=pubg] picture{height:auto;aspect-ratio:2/1}.gm1[data-g=pubg] picture img{object-position:50% 50%}.gm1[data-g=pubg]::before{display:none}.gm1[data-g=pubg] .gm1-b{margin-top:-6px;text-align:center}.gm1[data-g=pubg] .gm1-c{padding-top:14px}}
+@media(min-width:601px) and (max-width:1000px){.gm1[data-g=pubg] picture{aspect-ratio:2.3/1}.gm1[data-g=pubg] picture img{object-position:50% 40%}.gm1-b{padding:0 16px 16px}}
+/* на телефоне подходящий турнир виден целиком вместе с кнопкой */
+.nb h2{text-wrap:balance}
+@media(max-width:600px){.nqs{gap:9px;margin:10px 0 12px}.nq h3{font-size:14px;margin-bottom:6px;color:var(--t2)}.nb>img{height:128px}.nb-b{padding:13px 16px 12px}.nb h2{font-size:22px;margin-top:4px}.nb-b>p{margin-top:5px;font-size:14px}.nb dl{margin:12px 0 13px}.nb dd{font-size:16px;margin-top:1px}}
+@media(max-width:360px){.gm1-c{gap:6px}.gm1[data-g=pubg] .gm1-b{padding:0 9px 10px}.gm1-c a{padding-left:0;padding-right:0}.gm1-c small{letter-spacing:-.03em}}
+.slv .sring i{font-style:normal}
+.nb+:not(.sec){margin-top:14px}
