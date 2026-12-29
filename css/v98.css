@@ -1,0 +1,12 @@
+/* v98: пустые места, путь до матча, порядок в командах */
+.nbp.n2 ol{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:860px){.nbp.n2 ol{grid-template-columns:minmax(0,1fr)}}
+.tmq{display:flex;justify-content:center;width:100%;min-height:44px;margin-top:10px;color:var(--t2)}@media(hover:hover){.tmq:hover{color:#ff7a72}}
+.evr .b{flex:1;justify-content:center}
+/* заготовки турнира: картинка сверху, у чистого листа крупный плюс */
+.nct .card{padding:0 0 18px;overflow:hidden;min-height:0;gap:5px}.nct .card>img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:12px;transition:scale .5s var(--ease)}.nct .card>span{width:100%;height:auto;aspect-ratio:16/9;border-radius:0;margin:0 0 12px;display:grid;place-items:center;background:radial-gradient(70% 90% at 50% 40%,#2b3a12,#14170f)}.nct .card>span svg{width:40px;height:40px}
+.nct .card b,.nct .card small{padding:0 18px}@media(hover:hover){.nct .card:hover>img{scale:1.03}}
+@media(max-width:600px){.nct .card{padding-bottom:14px}.nct .card b,.nct .card small{padding:0 13px}.nct .card>img,.nct .card>span{margin-bottom:9px}}
+.cals .crs,.cals .nxt .cr{margin-left:0;margin-right:0;width:100%}.cals .cr{padding-left:0;padding-right:0}
+@media(max-width:430px){.oseg a{padding-left:9px!important;padding-right:9px!important;font-size:13.500px}}
+.cals .cr .g{flex:1;min-width:0}.cals .cr .g b,.cals .cr .g small{display:block;white-space:normal;overflow-wrap:anywhere}.cals .cr>svg{flex:none}
+@media(max-width:430px){.oseg a small{display:none}}@media(max-width:370px){.oseg a{padding-left:7px!important;padding-right:7px!important;font-size:13px}}

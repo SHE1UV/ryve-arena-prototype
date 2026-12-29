@@ -3,9 +3,9 @@
    Выключатель: sections.create */
 'use strict';
 const NCT=[
- {id:'fast',ic:'fire',n:'Быстрый на вечер',d:'Один на один, три часа',o:{f:'1×1',sys:'Сетка на вылет',max:32,at:'20:00',in:0}},
- {id:'team',ic:'team',n:'Командный на выходных',d:'Сетка на 16 команд',o:{f:'T',sys:'Сетка на вылет',max:16,at:'17:00',in:6}},
- {id:'maps',ic:'pad',n:'Серия карт',d:'Одно лобби, очки за каждую карту',o:{g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',in:3,maps:3}},
+ {id:'fast',img:'cups/night.webp',n:'Быстрый на вечер',d:'Один на один, 32 места, около трёх часов',o:{f:'1×1',sys:'Сетка на вылет',max:32,at:'20:00',in:0}},
+ {id:'team',img:'cups/squad.webp',n:'Командный на выходных',d:'Сетка на вылет, 16 команд',o:{f:'T',sys:'Сетка на вылет',max:16,at:'17:00',in:6}},
+ {id:'maps',img:'cups/miramar.webp',n:'Серия карт',d:'Одно лобби, три карты, очки за каждую',o:{g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',in:3,maps:3}},
  {id:'new',ic:'plus',n:'С чистого листа',d:'Выберешь всё сам',o:{}}];
 const NCF={pubg:['Соло','Дуо','Сквад','1×1'],cs2:['1×1','2×2','5×5'],dota:['1×1','5×5'],ml:['1×1','5×5'],valorant:['1×1','2×2','5×5']}, ncF=g=>NCF[g]||['Соло','1×1','Дуо','2×2','Трио','3×3','Сквад','5×5'];
 const NCS=[['Сетка на вылет','Проиграл, значит выбыл'],['Швейцарка','Все играют поровну, места по очкам'],['Серия карт','Одно лобби, сумма очков за карты']];
@@ -43,7 +43,7 @@ function ncStep(o){const s=o.step;
 const ncCard=o=>{const x=ncPlan(o);return`<article class="tc ncc"><div class="tc-i">${pic(o.img)}</div><div class="tc-b"><h3>${esc(o.n)||'Твой турнир'}</h3><p class="tcx"><span>${ncDay(o)}, ${o.at} МСК</span>${ncPr(o)?`<b class="num">${ic('cup')}${ncPr(o)}</b>`:''}</p><ul class="fxs">${g1()?'':`<li>${gi(o.g)}${gmO(o.g).s}</li>`}<li>${o.f}</li><li>${o.sys}</li></ul><div class="pl num"><span>${x.t}</span><span>${x.r}, ${x.h}</span></div></div></article>`};
 function createPage(){if(guest())return`<div style="margin-top:26px">${empty('brand/guest-matches.webp','Создай свой турнир','Войди, и мы проведём по шагам','<button class="b go" data-a="login">Войти</button>')}</div>`;
  const o=S.nc,head=(t,d)=>`<div class="ph"><button class="ib box" data-a="ncx" aria-label="Назад">${ic('l')}</button><div><h1>${t}</h1><p class="note">${d}</p></div>${o?`<span class="sp"></span><button class="b" data-a="ncdrop">${o.i!=null?'Не сохранять':'Начать заново'}</button>`:''}</div>`;
- if(!o){const l=ncPast();return head('Новый турнир','Выбери заготовку, её можно поменять на любом шаге')+`<div class="nct">${NCT.filter(t=>!t.o.g||gmOn(t.o.g,'cups')).map(t=>`<button class="card" data-a="nctp" data-v="${t.id}"><span>${ic(t.ic)}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>${l.length?`<div class="sec"><h2>Повторить прошлый</h2></div><div class="ncr">${l.map(x=>`<button class="card orgr" data-a="ncrep" data-v="${x.v}">${gt(x.g)}<span class="g"><b>${esc(x.n)}</b><small>${x.t}</small></span>${ic('reply')}</button>`).join('')}</div>`:''}`}
+ if(!o){const l=ncPast();return head('Новый турнир','Выбери заготовку, её можно поменять на любом шаге')+`<div class="nct">${NCT.filter(t=>!t.o.g||gmOn(t.o.g,'cups')).map(t=>`<button class="card" data-a="nctp" data-v="${t.id}">${t.img?pic(t.img):`<span>${ic(t.ic)}</span>`}<b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>${l.length?`<div class="sec"><h2>Повторить прошлый</h2></div><div class="ncr">${l.map(x=>`<button class="card orgr" data-a="ncrep" data-v="${x.v}">${gt(x.g)}<span class="g"><b>${esc(x.n)}</b><small>${x.t}</small></span>${ic('reply')}</button>`).join('')}</div>`:''}`}
  const e=U.nce?ncErr(o,o.step):'';
  return head(o.i!=null?'Изменить турнир':'Новый турнир',`Шаг ${o.step} из 4: ${NCP[o.step-1].toLowerCase()}`)+`<ol class="steps eq ncst">${NCP.map((n,i)=>`<li class="${i+1<o.step?'d':i+1===o.step?'c':''}">${i+1<o.step?`<button data-a="ncst" data-v="${i+1}">${n}</button>`:n}</li>`).join('')}</ol>
  <div class="two ncw" style="margin-top:0"><section class="card pane" data-key="nc-${o.step}">${ncStep(o)}<span class="err" role="alert">${e}</span><div class="row ncn">${o.step>1?'<button class="b" data-a="ncgo" data-v="-1">Назад</button>':''}<button class="b go" data-a="ncgo" data-v="1">${o.step<4?'Дальше':o.i!=null?'Сохранить изменения':'Сохранить черновик'}</button></div></section>
