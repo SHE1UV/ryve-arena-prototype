@@ -252,6 +252,10 @@ if(toast){save();alpha(toast);shape('M92 101 L101 95 L98 106 L90 111 L94 105 L88
 if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40352d','#362a26','#160f10'));edge('M78 109 L86 108 L91 99 L98 98 L102 91',1);edge('M85 106 L90 101 M98 110 L101 107',1,'#ef713f');pop()}texture(72,85,41,41,.70+.13*toast);pop();
 shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);pop()
 }
+/* пиксельные очки: от 100 000 до 400 000. Опускаются сверху и садятся на глаза */
+function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g),u=4.06;save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);move(-12*u,-2.9*u);
+const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
+for(const n of[0,13]){b(n,1,11.5);b(n,2,11.5);b(n+1,3,10);b(n+2,4,8.2);b(n+3,5,6.2);for(const[x,y]of[[1,1],[3,1],[2,2],[4,2],[3,3],[5,3],[4,4]])b(n+x,y,1,'#fff')}pop()}
 /* корона на миллион: сидит на гребне и качается вместе с головой */
 function crown(){save();alpha(o.cr*4);move(76+crane*1.15,33-1.14*alert-(o.cy||0));turn(.10+.02*sin(t*4.8));scale(1.35);
 shape('M-18 0 L-21 -21 L-11 -11 L-1 -27 L9 -12 L20 -22 L18 0 Q0 6 -18 0Z',grad(-20,-24,18,2,'#fff3a6','#ffc62e','#f08a10'),2);
@@ -295,6 +299,7 @@ save();move(0,open*.79);shape('M-10 -.4 L10 -4 L1 4.7Z',grad(-3,-2,1,6,mix(0xffd
 shape('M-12.1 0 L-.4 -8.7 L13.2 -5.8 L9 -3 L-1 -.8Z',grad(0,-8,1,0,mix(0xffdd52,0x524438,scorch),mix(0xffee8e,0x453e30,scorch),mix(0xfbd253,0x312c29,scorch)),1.65);
 edge('M-6 -4 L-.4 -7.4 L9 -5.5',.96,mix(0xfffee6,0x675648,scorch));if(toast){save();alpha(toast);shape('M-7 -2 L-2 -6 L-1 -3 L4 -6 L11 -5 L7 -3 L5 -4 L3 -2 L3 1 L-3 2Z','#3529209e');pop()}pop();
 save();c.clip(new Path2D('M57 66.3 L68.6 58.55 L80.5 61.55 L77.8 63.6 L68 65.8Z'));texture(54,56,31,15,.8);pop();
+if(o.gl>.002)specs();
 pop();wing();pop()
 }
 const clock=time;
@@ -377,7 +382,7 @@ pop()}
 
 const SRC=['assets/sceny/hen-detali.webp','assets/sceny/hen.webp'];let IM=null;
 const load=()=>IM||(IM=Promise.all(SRC.map(s=>{const i=new Image;i.src=s;return i.decode().then(()=>i)})).then(a=>{const r=[a[0]];r[18]=a[1];return r}).catch(e=>{IM=null;throw e}));
-const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,Ps:-.45,st:0,F:0,cr:0,o:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0},T={Ps:-.45,st:0,ml:0};let im=null,sp=1,v=0,hold=0,J=-1,JA=8,sv=0,ct=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
+const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,Ps:-.45,st:0,F:0,cr:0,gl:0,o:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0},T={Ps:-.45,st:0,ml:0};let im=null,sp=1,v=0,hold=0,J=-1,JA=8,sv=0,ct=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
  const near=(a,b,s)=>a<b?Math.min(b,a+s):Math.max(b,a-s);
  /* прыжок: присела, взлетела, приземлилась и спружинила. Корона падает сверху и дважды подскакивает */
  const body=d=>{if(J>=0){J+=d;const u=(J-.10)/.40;if(u<0)o.sq=.11*Math.sin(J/.10*Math.PI/2);else if(u<1){o.hy=JA*4*u*(1-u);o.sq=.11*(1-u*9)*(u<.11)-.05*Math.sin(Math.PI*u);o.fl=.62*Math.sin(Math.PI*Math.min(1,u*1.05))*(.65+.35*Math.cos(u*19))}else{J=-1;o.hy=o.fl=0;sv=2.7}}
@@ -386,15 +391,16 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,Ps:-.45,st:0,F:0,cr:0,o:0,h
  return{rdy:load,on(f){ev=f},get film(){return o.F>0},get up(){return o.hy},hop(a=7){if(!o.F&&J<0){JA=a;J=0}},
   /* взгляд: x и y от -1 до 1, w насколько курица увлечена */
   look(x,y,w){o.lx=x;o.ly=y;o.lw=w},
-  set(k,now){const w=v;v=k;T.ml=k>=1000;T.st=k>=1000?9:k>=100?Math.min(8.6,k/100*.955):0;T.Ps=k>=100?5.2:(k/10-1)*.515+.12;hold=0;sp=1;
+  set(k,now){const w=v;v=k;T.ml=k>=1000;T.st=k>=1000?9:k>=100?Math.min(8.6,k/100*.955):0;T.Ps=k>=100?5.2:(k/10-1)*.515+.12;T.gl=k>=100&&k<500?1:0;hold=0;sp=1;
    if(o.F){o.F=0;o.st=0;o.Ps=-.45;hen.dust=null}if(!T.ml||o.cr)o.cr=0;ct=0;o.cy=0;if(T.ml&&T.dn)o.Ps=4.21;
-   if(now){Object.assign(o,{Ps:T.ml?4.21:T.Ps,st:T.ml?0:T.st,cr:T.ml?1:0,hy:0,sq:0});ct=9;T.dn=T.ml}else{T.dn=0;if(w)this.hop(k>w?9:6)}},
+   if(now){Object.assign(o,{gl:T.gl,Ps:T.ml?4.21:T.Ps,st:T.ml?0:T.st,cr:T.ml?1:0,hy:0,sq:0});ct=9;T.dn=T.ml}else{T.dn=0;if(w)this.hop(k>w?9:6)}},
   size(px){const S=Math.max(300,Math.min(1200,Math.round(px)));if(cv.width!==S||cv.height!==S){cv.width=cv.height=S}},
   tick(dt){if(!im)return;const d=Math.min(dt,.05);
    if(o.F){o.F+=d*(o.F>13.4&&o.F<14.5?1.6:1);sp=o.F<14.5?Math.max(0,sp-d*4):smooth(17.05,17.7,o.F);if(o.F>=17.75){o.F=0;o.st=0;o.Ps=-.4;T.dn=1;sp=1;hen.dust=null}}
    else if(T.dn){if(d)cap(d);if(ct>.7)o.Ps=near(o.Ps,4.21,d*3)}
    else{const up=T.st>0;if(up){o.Ps=near(o.Ps,5.2,d*4.4);if(o.Ps>4.5){const a=o.st;o.st=near(o.st,T.st,d*3.2);if(Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}}else{o.st=near(o.st,0,d*9);if(!o.st){const a=Math.ceil((o.Ps-.07)/.515);o.Ps=o.Ps>T.Ps+1?near(o.Ps,T.Ps,d*9):near(o.Ps,T.Ps,d*2.6);const b=Math.ceil((o.Ps-.07)/.515);if(b>a)ev('star',b)}}
     if(T.ml&&o.st>=9){hold+=d;if(hold>.7)sp=Math.max(0,sp-d*2.4);if(sp<=0){hen.dust=null;o.F=12;ev('ash')}}}
+   if(!T.gl||o.st>.6)o.gl=near(o.gl,T.gl||0,d*(T.gl?1.7:4));
    if(!o.F)body(d);else o.hy=o.sq=o.fl=0;
    o.m+=d*sp;o.o+=d*.42;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
 Hen_.load=load;return Hen_})();

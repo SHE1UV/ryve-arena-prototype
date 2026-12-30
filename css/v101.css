@@ -1,0 +1,60 @@
+/* v101: магазин. Боец стоит на месте и всегда виден целиком, у Bentley и Metro только знаки */
+@media(min-width:1001px){
+ .gm1 picture{inset:0;transform:none}.gm1 picture img{scale:1;object-position:100% 40%}
+ .gm1-f{inset:auto 0 -2% auto;width:auto;height:104%;max-width:none;aspect-ratio:1942/809;object-fit:fill;scale:1;transform:none;-webkit-mask:linear-gradient(90deg,#0000 26%,#000 50%);mask:linear-gradient(90deg,#0000 26%,#000 50%)}
+ .gm1-b{justify-content:center}.gm1-c{margin-top:clamp(18px,1.8vw,34px);padding-top:0}
+}
+@media(min-width:1500px){.gm1-b{width:min(54%,1120px)}}
+.gm1-c i.lgo .gl{inset:0;margin:auto;height:auto;width:84%;max-height:64%;object-fit:contain;filter:drop-shadow(0 4px 10px #0009)}
+.gm1-c i.lgo .gl-metro{height:74%;max-height:none}
+/* купить сразу: всё по центру, цена и плюс на одной кнопке */
+.shq1{align-items:stretch;text-align:center}.shq1 .dlt{position:absolute!important;right:12px;top:12px;padding:4px 9px;border-radius:9px;background:var(--limebg);font-weight:600;font-size:12px!important;line-height:1.2}
+.shq1>div{padding-top:14px;min-height:0;justify-content:center}.shb{width:100%;height:46px;justify-content:space-between;padding:0 8px 0 16px;font-size:16px;font-weight:700}
+.shb svg{width:32px;height:32px;padding:7px;border-radius:10px;background:var(--lime);color:var(--limeink)}.shb:hover{border-color:var(--limeline)}
+.shq1 .qty{width:100%;height:46px;justify-content:space-between}
+/* турнир под магазином: ниже, груз целиком в кадре */
+@media(min-width:601px){.wcp{min-height:clamp(136px,11vw,176px)}.wcp>img[src*="w-cup"]{object-position:100% 72%}}
+/* подходит тебе: одна строка вместо большого блока */
+.nb{grid-template-columns:clamp(200px,21vw,320px) minmax(0,1fr) auto;align-items:stretch}.nb>img{height:100%;min-height:0;max-height:none;position:absolute;left:0;top:0;width:clamp(200px,21vw,320px)}
+.nb-b{grid-column:2;padding:20px 24px}.nb h2{font-size:clamp(21px,1.7vw,26px);margin-top:3px}.nb-b>p{margin-top:5px}.nb dl{margin:14px 0 0;gap:8px 30px}.nb dd{font-size:16px;margin-top:1px}
+.nb-a{grid-column:3;flex-direction:column;justify-content:center;margin:0;padding:20px 24px 20px 0;gap:8px;pointer-events:none}.nb-a .b{pointer-events:auto;position:relative;width:100%;min-width:190px;justify-content:center}.nb-a .note{font-size:13px;white-space:nowrap}
+.nb:hover{border-color:var(--line2)}
+@media(max-width:900px){.nb{grid-template-columns:clamp(96px,26vw,230px) minmax(0,1fr)}.nb>img{width:clamp(96px,26vw,230px);height:auto;bottom:74px;top:0;height:calc(100% - 74px)}.nb-b{padding:14px 16px 12px}.nb dl{gap:6px 18px;margin-top:10px}.nb dd{font-size:15px}.nb-a{grid-column:1/-1;flex-direction:row;padding:12px 14px;border-top:1px solid var(--line);height:74px}.nb-a .b{flex:1;min-width:0}.nb-a .note{display:none}}
+@media(max-width:600px){.nb h2{font-size:19px}.nb-b>p{font-size:13.5px}.nb dt{font-size:12px}.nb dd{font-size:14px}.nb dl{gap:6px 14px}.nb-b>small{font-size:12px}}
+/* календарь на главной */
+.cal-w{color:var(--t2);font-weight:500;font-size:15px;white-space:nowrap;margin-right:4px}.cal .ib[disabled]{opacity:.35;pointer-events:none}
+.cal .week .day{height:68px;gap:0;background:var(--p2);border-radius:15px}.cal .day.we small{color:#ff9d8f}.cal .day:not(.has) b{color:var(--t2);font-weight:500}.cal .day.now{border-color:var(--limeline)}.cal .day i{bottom:7px;height:10px;align-items:center}.cal .day i svg{width:12px;height:12px;color:var(--lime);stroke-width:3}.cal .day[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}.cal .day[aria-pressed=true] small,.cal .day[aria-pressed=true] b,.cal .day[aria-pressed=true] i svg{color:var(--limeink)}
+.cal-l{border-top:0;margin-top:6px;padding-top:0;display:flex;flex-direction:column;gap:2px}.cal-l h3{font-size:14px;font-weight:600;color:var(--tx);margin:8px 0 3px;display:flex;gap:8px}.cal-l h3 span{color:var(--t3);font-weight:400}
+.clr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 8px 6px 6px;margin:0 -6px;border-radius:14px;min-height:56px}.clr>img{width:64px;height:44px;border-radius:10px;object-fit:cover}.clr-n b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clr-n small,.clr-t small{display:block;font-size:13px;color:var(--t2);margin-top:1px;white-space:nowrap}.clr-n small{overflow:hidden;text-overflow:ellipsis}
+.clr-t{text-align:right}.clr-t time{font-size:16px;font-weight:700}.clr-t .few{color:var(--gold)}.clr.on .clr-t small{color:var(--lime);display:flex;align-items:center;gap:4px;justify-content:flex-end}.clr-t svg{width:13px;height:13px}
+@media(hover:hover){.clr:hover{background:var(--p2)}}
+.cal-a{margin-top:auto;padding-top:10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--t2);font-weight:500;font-size:15px}.cal-a svg{width:16px}.cal-a:hover{color:var(--lime)}
+/* сейчас: узкие строки */
+.fyl{margin-top:18px;gap:14px}.fyc{flex-direction:row;align-items:center;gap:14px;padding:12px 14px}.fyb{display:block;flex:1;min-width:0}.fyt{font-size:12.5px;gap:4px}.fyt.lvx i{margin:0 4px 0 1px}.fyb h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}.fyb p{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fyc .b{align-self:center!important;flex:none}
+.fyl.n3 .fya{width:44px;height:44px}.fya .crest{width:44px;height:44px}
+@media(max-width:1100px){.fyl,.fyl.n2,.fyl.n3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0;padding:0;overflow:visible}.fyl.n1{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.fyl,.fyl.n2,.fyl.n3{grid-template-columns:minmax(0,1fr);gap:9px}.fyc{padding:10px 12px}}
+/* команды ищут игроков: коротко */
+.tmq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tq{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--a) 20%,var(--p1)),var(--p1) 46%)}.tq .crest{width:50px;height:50px;flex:none}.tq>div{flex:1;min-width:0}.tq h3{font-size:16px;font-weight:700}.tq p{font-size:14px;margin-top:1px}.tq small{display:block;color:var(--t2);font-size:13px;margin-top:1px}.tq p,.tq small,.tq h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tq .b{position:relative;flex:none}.tq:hover{border-color:var(--line2)}
+@media(max-width:1150px){.tmq{grid-template-columns:repeat(2,minmax(0,1fr))}.tmq>:nth-child(3){display:none}}
+@media(max-width:760px){.tmq{grid-template-columns:minmax(0,1fr);gap:9px}.tmq>:nth-child(3){display:flex}.tq{padding:12px 14px}}
+/* таблица турнира */
+.brt-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.brt .chips{margin:2px 0 12px}.brt .chip[disabled]{opacity:.4;pointer-events:none}
+.brt table{width:100%;border-collapse:collapse;font-size:15px}.brt thead th{color:var(--t2);font-weight:500;font-size:13px;padding:6px 10px;text-align:right;white-space:nowrap}.brt thead th:nth-child(-n+2){text-align:left}
+.brt td,.brt tbody th{padding:7px 10px;border-top:1px solid var(--line);text-align:right;font-weight:500;height:54px}.brt td:first-child{text-align:left;width:56px;color:var(--t2);font-weight:700}.brt tbody th{text-align:left}.brt tbody th>span{display:flex;align-items:center;gap:11px;min-width:0}.brt tbody th b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brt .crest,.brt .in{width:34px;height:34px;flex:none;font-size:14px}
+.brt em{font-style:normal;font-size:12px;font-weight:600;color:var(--lime);background:var(--limebg);padding:2px 8px;border-radius:8px}.brt .tot{font-weight:800;font-size:17px;color:var(--tx)}.brt .me{background:var(--limebg)}.brt .t1 td:first-child{color:var(--gold)}.brt .t2 td:first-child{color:#d5dae3}.brt .t3 td:first-child{color:#d69a6a}
+.brt-n{margin-top:12px}.brt .b.w{margin-top:12px}.bs{display:none}
+@media(max-width:600px){.brt td,.brt tbody th{padding:6px 5px}.brt thead th{padding:6px 5px;font-size:12px}.brt td:first-child{width:36px}.brt .crest,.brt .in{width:28px;height:28px}.brt tbody th>span{gap:8px;max-width:38vw}.bl{display:none}.bs{display:inline}.brt .bw{display:none}.brt table{font-size:14px}.brt tbody th em{display:none}}
+/* как считаются очки */
+.brs2 ol{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:4px 0 12px}.brs2 li{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:96px;padding-bottom:9px;border-radius:13px;background:var(--p2);text-align:center}.brs2 li::before{content:"";position:absolute;inset:auto 0 0;height:var(--h,0);background:linear-gradient(#c9ff3b33,#c9ff3b12);z-index:-1}.brs2 li b{font-size:19px;font-weight:800}.brs2 li small{color:var(--t2);font-size:12px}.brs2 .el{background:#33230c}.brs2 .el b{color:var(--gold)}
+@media(max-width:600px){.brs2 ol{grid-template-columns:repeat(4,minmax(0,1fr))}.brs2 li{height:74px}}
+/* перенос старта */
+.dly{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#33230c;border:1px solid #6b4a17;color:#f3dfbd;font-size:15px;line-height:1.45}.dly svg{color:var(--gold);flex:none;margin-top:1px}.dly b{display:block;color:#fff;font-weight:650}
+.dlf{border:0;padding:0;margin:0 0 14px}.dlf legend{font-size:14px;color:var(--t2);margin-bottom:8px;padding:0}.dlf .seg{display:flex}.dlf label{flex:1;position:relative}.dlf input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.dlf label span{display:grid;place-items:center;min-height:44px;border-radius:12px;color:var(--t2);font-weight:550}.dlf input:checked+span{background:var(--p3);color:var(--tx)}.dlf input:focus-visible+span{outline:2px solid var(--lime)}
+/* телефон: кнопка не должна съедать название */
+@media(max-width:600px){.fyb h3,.fyb p{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fyc .b{padding:0 12px}}
+@media(max-width:860px){.dly{margin-top:16px}}
+/* на телефоне во вкладке с таблицей сначала таблица, потом шаги участия */
+@media(max-width:860px){.tb-b>div:first-child{order:-2}}
+/* значок выгоды не ложится на товар */
+.shq:has(.dlt) .shq1{padding-top:34px}
