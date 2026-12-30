@@ -17,15 +17,15 @@ function pReal(g){const o=[];if(guest())return o;const m=ldMy(g);if(m)m.log.forE
  Object.entries(S.mt).forEach(([id,x])=>{const c=x&&x.s===4&&CUPS.find(c=>c.id===id&&c.g===g);if(c)o.push(/^\d×\d$/.test(c.f)?{op:'Kite',a:+x.a,b:+x.b,w:+x.a>+x.b,cup:c.n,s:id}:{p:+x.a,k:+x.b,cup:c.n,s:id})});return o}
 const pRealN=()=>['pubg','cs2','dota'].reduce((s,g)=>s+pReal(g).length,0), pRealW=()=>['pubg','cs2','dota'].reduce((s,g)=>s+pReal(g).filter(x=>x.w||x.p===1).length,0);
 /* двадцать четыре последних матча, самый свежий первым */
-function pHist(n,g){const sk=pSk(n,g),mx=n===me()?pReal(g):[],o=[],pc=pmN(n,g),N=pc==null?24:Math.min(24,pc);
+function pHist(n,g){const sk=pSk(n,g),mx=n===me()?pReal(g):[],md=mx.length?rtRun(g).d:[],o=[],pc=pmN(n,g),N=pc==null?24:Math.min(24,pc);
  for(let i=0;i<N;i++){const re=mx[i],j=pc==null?i-mx.length:PM-pc+i,k=n+g+(re?'r'+re.s:j),r=t=>lgR(k+t),x={i,map:PMAP[g][lgH(k+'m')%PMAP[g].length],cup:PCUP[g][lgH(k+'c')%PCUP[g].length],off:re?0:-Math.floor(1+(pc==null?j:i)*1.35+r('d'))};
   if(g==='pubg'&&!(re&&re.op)){x.p=re&&re.p||1+Math.floor(Math.pow(r('p'),1.1+sk)*30);x.k=re&&re.p?re.k:Math.floor(r('k')*(4+sk*6))+(x.p<4?2:0);x.dmg=x.k*92+Math.floor(r('g')*190);x.w=x.p===1;x.ok=x.p<=3;x.d=x.p<=3?16+Math.floor(r('e')*9):x.p<=10?3+Math.floor(r('e')*6):-(7+Math.floor(r('e')*9))}
   else{x.op=re?re.op:LDN[lgH(k+'o')%LDN.length];if(x.op===n)x.op='Kite';x.w=re?!!re.w:r('w')<.3+sk*.42;const z=g==='dota'?2:13,l=g==='dota'?(r('l')<.5?1:0):3+Math.floor(r('l')*9);x.a=re?re.a:x.w?z:l;x.b=re?re.b:x.w?l:z;x.ok=x.w;
    x.k=g==='dota'?3+Math.floor(r('k')*9*(.7+sk)):8+Math.floor(r('k')*9+sk*5)+(x.w?4:0);x.de=g==='dota'?2+Math.floor(r('q')*6):8+Math.floor(r('q')*8)+(x.w?0:3);x.as=2+Math.floor(r('s')*9);x.hs=.34+sk*.2+r('h')*.12;x.d=x.w?15+Math.floor(r('e')*10):-(12+Math.floor(r('e')*10))}
-  if(re){x.cup=re.cup||x.cup;x.d=rtReal(re,g)}o.push(x)}
+  if(re){x.cup=re.cup||x.cup;x.d=md[i]}o.push(x)}
  return o}
 const avg=(l,f)=>l.reduce((s,x)=>s+f(x),0)/(l.length||1), dc=(n,k=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:k,maximumFractionDigits:k});
-const pRate=(n,g)=>Math.round(1040+pSk(n,g)*760+(n===me()?pReal(g).reduce((s,x)=>s+rtReal(x,g),0):0));
+const pRate=(n,g)=>Math.round(1040+pSk(n,g)*760+(n===me()?rtRun(g).r-rBase(n,g):0));
 /* четыре главных числа: у каждой игры свои */
 function pKpi(n,g){const h=pHist(n,g);if(!h.length)return[];const w=h.filter(x=>x.w).length;
  if(g==='pubg')return[['В тройке',Math.round(h.filter(x=>x.p<=3).length/h.length*100),'%'],['Устранений за матч',+avg(h,x=>x.k||0).toFixed(1),''],['Урон за матч',Math.round(avg(h,x=>x.dmg||0)),''],['Среднее место',+avg(h,x=>x.p||10).toFixed(1),'',1]];
@@ -40,7 +40,7 @@ function pChart(n,g){const h=pHist(n,g).slice(0,20),now_=pRate(n,g),v=[now_];h.s
  return`<div class="rch" data-key="rc-${esc(n)}-${g}" data-p="${esc(JSON.stringify(d))}" role="img" aria-label="Рейтинг за последние матчи: от ${v[0]} до ${now_}"><div class="rch-g">${[hi,mid,lo].map(y=>`<i style="top:${Y(y)}%"><span class="num">${nf(y)}</span></i>`).join('')}</div><div class="rch-p"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pt} 100,100"/><polyline points="${pt}"/></svg><u style="left:100%;top:${Y(now_)}%"></u><div class="rch-t" hidden data-keep></div></div></div>`}
 function chMove(e){const c=e.target.closest&&e.target.closest('.rch');$$('.rch.on').forEach(x=>{if(x!==c){x.classList.remove('on');$('.rch-t',x).hidden=true;const l=JSON.parse(x.dataset.p).at(-1),u=$('u',x);u.style.left=l[0]+'%';u.style.top=l[1]+'%'}});if(!c)return;
  const p=$('.rch-p',c),r=p.getBoundingClientRect(),d=JSON.parse(c.dataset.p),i=Math.max(0,Math.min(d.length-1,Math.round((e.clientX-r.left)/r.width*(d.length-1)))),q=d[i],t=$('.rch-t',c),u=$('u',c);c.classList.add('on');u.style.left=q[0]+'%';u.style.top=q[1]+'%';
- t.hidden=false;t.innerHTML=`<b class="num">${nf(q[2])}</b><span class="num">${q[5]>0?'+':'−'}${Math.abs(q[5])}</span><small>${q[4]}, ${q[3].toLowerCase()}</small>`;const w=t.offsetWidth/2,x=q[0]/100*r.width;t.style.left=Math.max(w-6,Math.min(r.width-w+6,x))+'px'}
+ t.hidden=false;t.innerHTML=`<b class="num">${nf(q[2])}</b><span class="num">${sg(q[5])}</span><small>${q[4]}, ${q[3].toLowerCase()}</small>`;const w=t.offsetWidth/2,x=q[0]/100*r.width;t.style.left=Math.max(w-6,Math.min(r.width-w+6,x))+'px'}
 document.addEventListener('pointermove',chMove);document.addEventListener('pointerdown',chMove);
 
 /* ---------- награды ---------- */
@@ -56,7 +56,7 @@ const med=(a,c='')=>`<span class="mdl t${a.t} ${a.on?'':'off'} ${c}"><svg viewBo
 /* ---------- страница игрока ---------- */
 const pGame=()=>GAMES[U.pg]?U.pg:GAMES[S.game]?S.game:'pubg';
 const pForm=(h,g)=>`<div class="pfm" role="img" aria-label="Последние десять матчей: ${h.slice(0,10).map(x=>x.p||(x.w?'победа':'поражение')).join(', ')}">${h.slice(0,10).reverse().map(x=>`<i class="num ${x.ok?'w':''}">${x.p||(x.w?'В':'П')}</i>`).join('')}</div>`;
-const pRow=(x,g)=>`<li data-key="h${x.i}"><span class="pr0 num ${x.ok?'w':''}">${x.p?'#'+x.p:x.a+':'+x.b}</span><span class="g"><b>${x.op?`${x.w?'Победа над':'Поражение от'} ${pn(x.op,g)}`:x.p===1?'Победа':x.p+'-е место'}</b><small>${x.cup},<i class="d-only"> ${x.map},</i> ${x.off===0?'сегодня':dm(x.off)}</small></span><span class="pr1 num">${x.p?`${x.k}<small>устр.</small>`:`${x.k}/${x.de}<small>K/D</small>`}</span><span class="pr2 num ${x.d>0?'up':''}">${x.d>0?'+':'−'}${Math.abs(x.d)}</span></li>`;
+const pRow=(x,g)=>`<li data-key="h${x.i}"><span class="pr0 num ${x.ok?'w':''}">${x.p?'#'+x.p:x.a+':'+x.b}</span><span class="g"><b>${x.op?`${x.w?'Победа над':'Поражение от'} ${pn(x.op,g)}`:x.p===1?'Победа':x.p+'-е место'}</b><small>${x.cup},<i class="d-only"> ${x.map},</i> ${x.off===0?'сегодня':dm(x.off)}</small></span><span class="pr1 num">${x.p?`${x.k}<small>устр.</small>`:`${x.k}/${x.de}<small>K/D</small>`}</span><span class="pr2 num ${x.d>0?'up':''}">${sg(x.d)}</span></li>`;
 function pView(n,g,mi){const h=pHist(n,g),k=pKpi(n,g),aw=pAw(n),got=aw.filter(a=>a.on).length,al=U.awA||0,mp=[...new Set(h.map(x=>x.map))].map(m=>{const l=h.filter(x=>x.map===m);return[m,l.length,Math.round(l.filter(x=>x.ok).length/l.length*100)]}).sort((a,b)=>b[2]-a[2]),L=U.hsA?h:h.slice(0,6),d10=h.slice(0,10).reduce((s,x)=>s+x.d,0),lp=ldOrd(g).indexOf(n)+1;
  return`<div class="two pfw"><div>${pmOn(n,g)?pmPane(n,g,mi,h,k):`<section class="card pane">${lvHead(n,g,mi,d10)}${pChart(n,g)}<div class="pfr-f lvf"><small>Последние матчи</small>${pForm(h,g)}</div><dl class="pkp">${k.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${kv(x)}</dd></div>`).join('')}</dl></section>`}
  ${clPane(n,g,mi)}<section class="card pane"><h2>История матчей</h2><ul class="list phl">${L.map(x=>pRow(x,g)).join('')}</ul>${h.length>6?`<button class="b w" style="margin-top:14px" data-a="hsa">${U.hsA?'Свернуть':'Показать все '+h.length}</button>`:''}</section></div>

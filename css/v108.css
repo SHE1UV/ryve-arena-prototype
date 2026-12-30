@@ -1,0 +1,63 @@
+/* v108 */
+/* рейтинг: десять ступеней */
+.lv10{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:12px}
+.lv10>i{position:relative;border-radius:4px;background:#ffffff12;overflow:hidden;transform:skewX(-14deg)}
+.lv10>i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c)}
+.lv10>i:not(.on)::before{opacity:.62}
+.lv10>i.on{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,#0000)}
+.rfc-m .rfc-x{justify-content:center;margin-top:4px;color:var(--tx);font-weight:600;text-align:center}
+/* наборы: ящик на роликах */
+.svx .stc{left:50%;top:var(--ny,77.5%);width:var(--w);margin-left:calc(var(--w)/-2);visibility:hidden;will-change:transform}
+.stc.on{visibility:visible}
+.stc>div{container-type:inline-size;position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%}
+.stc img{display:block;width:100%}
+.stc img{filter:brightness(.90) saturate(.96)}
+.stc>i{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1.48;filter:blur(9px)}
+.stc>i::before{content:"";position:absolute;inset:0 -3% -3%;background:#000;opacity:.92;clip-path:polygon(2% 80%,16% 76%,60% 70%,99% 80%,83% 100%,78% 100.500%)}
+@media(max-width:860px){.stc>i{filter:blur(6px)}}
+.stc.hv>div{bottom:auto;transform:translateY(-118%);animation:hvr 4.4s ease-in-out infinite alternate}
+.stc.hv>i::before{inset:auto 0 -14%;height:22%;clip-path:none;border-radius:50%;opacity:.6}
+@keyframes hvr{to{transform:translateY(-121%)}}
+.stc b{position:absolute;left:23%;top:49%;width:36%;text-align:center;font:800 1em/1 Onest,sans-serif;font-size:15.5cqw;letter-spacing:-.02em;color:#fff3dc;opacity:.92;transform:skewY(6.2deg);transform-origin:0 0;white-space:nowrap}
+.stc b.l{font-size:12.6cqw}
+/* пп: съёмка */
+.svx .pek{border-radius:3px;pointer-events:none}
+.svx .vsp{width:22%;aspect-ratio:1;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#fff 0 7%,#fff9 12%,#dfe9ff40 32%,#dfe9ff00 72%)}
+.svx .vsl{opacity:0;background:radial-gradient(42% 60% at 50% 55%,#fff6 0,#fff1 60%,#fff0)}
+.svr.gift .pek,.svr.gift .vsp,.svr.gift .vsl{display:none}
+/* сейф: открытая дверь */
+.svx .sjo{inset:0;visibility:hidden;perspective:120vw;perspective-origin:50% 47%}
+.opn .sjo{visibility:visible}
+.sjv{position:absolute;inset:0;background:url(../assets/sceny/sejf-vnutri.webp) 50%/100% 100%}
+.sjd{position:absolute;left:29.860%;top:10.900%;width:40.260%;height:71.570%;transform-origin:3% 50%;transform-style:preserve-3d;font-size:.9vw}
+.sjd i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,#33474b,#0c1416 60%,#1d2b2e)}
+.sjd i:first-child{background:url(../assets/sceny/sejf.webp);background-size:248.400% 139.700%;background-position:50% 38.300%}
+.opn>.sf:not(.bg),.opn>.shd{opacity:0;transition:opacity .25s}
+/* баннер ближайшего турнира: пейзаж тянется, ящик стоит отдельно и всегда виден целиком */
+.wcp .wcd{position:absolute;z-index:-1;right:7%;bottom:6%;height:92%;aspect-ratio:1;pointer-events:none}
+.wcp .wcd img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px #000a)}
+@media(min-width:601px){.wcp:has(.wcd){min-height:clamp(150px,11vw,190px)}.wcp:has(.wcd)>img{object-position:100% 60%;width:100%;right:0}}
+@media(max-width:600px){.wcp:has(.wcd){padding-top:16px}.wcp:has(.wcd)>div{max-width:62%}.wcp:has(.wcd)>img{object-position:92% 60%}.wcp .wcd{right:8px;top:14px;bottom:auto;height:auto;width:33%}.wcp:has(.wcd)::before{background:linear-gradient(90deg,#07080be0 0,#07080b80 60%,#07080b1a),linear-gradient(#0000 50%,#07080bcc)}}
+/* дом: на узком экране кадр меньше, края уходят в ночь */
+.svx[data-s=home]{background:#050914;scale:var(--mz,1);transform-origin:50% 64%}
+.svx[data-s=home]>.sf{-webkit-mask:linear-gradient(#0000,#000 12% 88%,#0000);mask:linear-gradient(#0000,#000 12% 88%,#0000)}
+.stc.hv>div{margin-bottom:4%}
+.svx .vfd{display:none;top:23%;bottom:15%;pointer-events:none}
+.svr.vfn:not(.gift) .vfd{display:block}
+.svr.vfn .pek{display:none}
+.vfd>i{position:absolute;width:26px;height:26px;border:solid #ffffffb0;border-width:2px 0 0 2px}
+.vfd>i:nth-child(2){right:0;border-width:2px 2px 0 0}.vfd>i:nth-child(3){bottom:0;border-width:0 0 2px 2px}.vfd>i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
+.vfd span{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffffffd0}
+.vfd span::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.vfd span::before,.stc.hv>div{animation:none}}
+.svx[data-s=home]::before{content:"";position:absolute;inset:-80% -20%;background:linear-gradient(#070d1e 0,#0b1430 44%,#060b10 62%,#040607 100%)}
+.svx[data-s=home]>.sf{-webkit-mask:linear-gradient(#0000,#000 22% 80%,#0000);mask:linear-gradient(#0000,#000 22% 80%,#0000)}
+.svx[data-s=pp]{scale:var(--mz,1);transform-origin:50% 58%}
+@media(max-width:1000px){.svx[data-s=pp]>.bg{-webkit-mask:linear-gradient(#0000,#000 10% 88%,#0000);mask:linear-gradient(#0000,#000 10% 88%,#0000)}}
+/* баннеры главной: высота растёт вместе с экраном, предмет виден целиком на каждой ширине */
+@media(min-width:1001px){.promo{height:clamp(176px,12.500vw,312px)}}
+.pr .prf{position:absolute;right:9%;bottom:7%;height:88%;aspect-ratio:1;pointer-events:none}
+.pr .prf img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 16px #000b)}
+@media(max-width:1000px){.pr .prf{right:6%;height:84%;bottom:9%}}
+@media(max-width:600px){.promo .pr .pr-bg{background-position:var(--pm)}.pr .prf{right:10px;height:auto;width:36%;bottom:16%}.promo .pr .cta{position:relative;z-index:1}}

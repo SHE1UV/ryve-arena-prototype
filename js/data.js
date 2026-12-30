@@ -145,11 +145,11 @@ const EVENTS=[
  {id:'final',ty:'gift',k:'RYVE ARENA',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
 const cupOpen=CUPS.find(c=>c.id==='open');
 const PROMO=[
- {id:'cup',g:'pubg',pos:'80% 60%',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/w-cup.webp',c:'#080c12',c2:'#0B2A4F'},
+ {id:'cup',g:'pubg',pos:'80% 60%',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/drop-fon.webp',fg:'promo/drop.webp',pm:'88% 50%',c:'#080c12',c2:'#0B2A4F'},
  {id:'ice',g:'pubg',pos:'81% 50%',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'promo/w-ice.webp',c:'#12031f',c2:'#35075C'},
- {id:'mira',g:'pubg',pos:'62% 50%',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/w-mira.webp',c:'#08090d',c2:'#2B2840'},
- {id:'car',g:'pubg',pos:'74% 50%',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/w-car.webp',c:'#0b0501',c2:'#4A2205'},
- {id:'gen',g:'pubg',pos:'62% 50%',n:'Вечер трёх карт',d:'Сквады каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/w-gen.webp',c:'#031033',c2:'#0B3FA8'},
+ {id:'mira',g:'pubg',pos:'62% 50%',pb:'100% 34%',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/w-mira.webp',c:'#08090d',c2:'#2B2840'},
+ {id:'car',g:'pubg',pos:'74% 50%',pm:'99% 50%',pb:'100% 62%',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/w-car.webp',c:'#0b0501',c2:'#4A2205'},
+ {id:'gen',g:'pubg',pos:'62% 50%',n:'Вечер трёх карт',d:'Каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/w-gen.webp',c:'#031033',c2:'#0B3FA8'},
  {id:'cs',g:'cs2',pos:'81% 50%',n:'Недельные дуэли CS2',d:'Играй в любое время, вход бесплатный',cta:'К дуэлям',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
  {id:'dt',g:'dota',pos:'55% 50%',n:'Aegis Weekend',d:'Пятёрки Dota 2, приз 25 000 ₽',cta:'К турниру',to:'#/cups/aegis',bg:'promo/w-dt.webp',c:'#052a31',c2:'#0B3B38'},
  {id:'vp',g:'valorant',pos:'62% 50%',n:'VP для VALORANT',d:'Код придёт в заказ, выбери свой регион',cta:'Выбрать',to:'#/shop/valorant',bg:'promo/w-vp.webp',c:'#231d29',c2:'#35104A'},

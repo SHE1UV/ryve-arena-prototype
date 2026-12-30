@@ -1,5 +1,5 @@
 /* RYVE ARENA: объёмные вещи для сцен магазина, поверх общей основы Sc3.base.
-   Sc4.obraz(холст)   Миравикс: зал и образ на одном холсте, хвосты колышутся, смена формы идёт волной от центра.
+   Sc4.obraz(холст)   Миравикс: зал и образ на одном холсте, образ стоит неподвижно, смена формы через приглушённый свет, без волны от центра.
    Sc4.ruka(элемент)  поворот пальцем или мышью с инерцией. Нужен WebGL2, без него сцена показывает обычные картинки. */
 window.Sc4=(()=>{
 'use strict';
@@ -22,16 +22,14 @@ function obraz(c){let P,m,T={},L={};const o=Sc3.base(c,g=>{P=o.prog(`layout(loca
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 vec4 fig(sampler2D t,vec2 b,vec2 p){vec2 l=(p-vec2(.5-uF.z*.5,uF.x))/vec2(uF.z,uF.y);l.x+=uS.z*.006;if(l.x<0.||l.x>1.||l.y<0.||l.y>1.)return vec4(0.);
- /* k: хвосты за спиной, z: край юбки */float ax=abs(l.x-b.x),k=smoothstep(b.y,b.y*2.1,ax)*(1.-smoothstep(.47,.53,l.y)),z=smoothstep(.58,.84,l.y)*(1.-smoothstep(.905,.925,l.y))*smoothstep(.03,.20,ax),tm=uS.y;
- vec2 v=(l-vec2(b.x,.40))*vec2(1.,1.5);float r=length(v)+1e-4,sd=v.x<0.?1.7:0.;vec2 n=vec2(-v.y,v.x)/r;float w=sin(r*8.-tm*1.55+sd)+.45*sin(r*15.-tm*2.3+v.y*6.+sd*2.),am=.0125*k*smoothstep(.10,.42,r);
- vec2 s=l+n*w*am+vec2(sin(l.y*15.-tm*1.5+l.x*7.)*.0062+sin(l.y*31.-tm*2.1)*.0018,sin(l.x*22.+tm*1.2)*.0016)*z-vec2(uS.z*.010*k,uS.w*.006*k);
- /* край картинки пустой: за ним ничего не растягиваем, иначе при движении мыши видна полоса */vec2 e=smoothstep(vec2(0.),vec2(.012),s)*smoothstep(vec2(0.),vec2(.012),1.-s);vec4 x=texture(t,clamp(s,0.,1.))*e.x*e.y;float lt=smoothstep(.25,1.,sin(r*7.-tm*1.55+sd*1.3)*.5+.5)*k;x.rgb*=1.+.16*lt;return x;}
-vec3 one(sampler2D h,sampler2D f,vec2 b,vec3 ac){vec3 c=texture(h,(q-.5)*.985+.5-uS.zw*vec2(.005,.003)).rgb;vec2 d=(q-vec2(.5,.50))*vec2(A,1.);c+=ac*.17*exp(-dot(d,d)*7.);
+ /* образ стоит неподвижно и резко, за мышью чуть сдвигается целиком: глубину даёт зал позади */
+ vec2 e=smoothstep(vec2(0.),vec2(.006),l)*smoothstep(vec2(0.),vec2(.006),1.-l);return texture(t,l)*e.x*e.y;}
+vec3 one(sampler2D h,sampler2D f,vec2 b,vec3 ac){vec3 c=texture(h,(q-.5)*.972+.5-uS.zw*vec2(.011,.006)).rgb;vec2 d=(q-vec2(.5,.50))*vec2(A,1.);c+=ac*.17*exp(-dot(d,d)*7.);
  /* пол: тень у ног и отражение, которое гаснет к зрителю */float ft=uF.x+uF.y*.968,dy=q.y-ft;vec2 sh=(q-vec2(.5,ft+.004))*vec2(A,1.)/vec2(.25,.036);c*=1.-.62*exp(-dot(sh,sh)*1.4);vec2 s2=(q-vec2(.5,ft))*vec2(A,1.)/vec2(.10,.011);c*=1.-.70*exp(-dot(s2,s2)*1.3);
- if(dy>-.02){float dd=dy+.014,j=sin(q.y*420.+uS.y*.8)*.0011*smoothstep(0.,.08,dd);vec4 m=fig(f,b,vec2(q.x+j,ft-.010-dd*1.15))*.6+fig(f,b,vec2(q.x-j*2.,ft-.014-dd*1.15))*.4;c+=m.rgb*.30*exp(-max(dd,0.)*11.)*smoothstep(-.004,.012,dd);}
+ if(dy>-.02){float dd=dy+.014,j=sin(q.y*420.)*.0009*smoothstep(0.,.08,dd);vec4 m=fig(f,b,vec2(q.x+j,ft-.010-dd*1.15))*.6+fig(f,b,vec2(q.x-j*2.,ft-.014-dd*1.15))*.4;c+=m.rgb*.30*exp(-max(dd,0.)*11.)*smoothstep(-.004,.012,dd);}
  vec4 x=fig(f,b,q);return c*(1.-x.a)+x.rgb;}
-void main(){float u=uS.x;vec2 d=(q-vec2(.5,.56))*vec2(A,1.);float D=length(d)+(ns(q*vec2(A,1.)*6.+u*1.5)-.5)*.16+(ns(q*vec2(A,1.)*22.)-.5)*.035,R=u*1.42-.06;vec3 c;
- if(u<=0.)c=one(uHa,uFa,uMa,uCa);else if(u>=1.)c=one(uHb,uFb,uMb,uCb);else{float m=smoothstep(R,R-.030,D);c=mix(one(uHa,uFa,uMa,uCa),one(uHb,uFb,uMb,uCb),m);float e=exp(-pow((D-R+.012)/.020,2.)),e2=exp(-pow((D-R+.02)/.075,2.));c+=(mix(uCb,vec3(1.),.55)*e*.95+uCb*e2*.38)*smoothstep(0.,.08,u)*(1.-smoothstep(.72,1.,u));}
+/* смена формы: зал мягко темнеет, образ меняется, свет возвращается */
+void main(){float u=uS.x;vec3 c;if(u<=0.)c=one(uHa,uFa,uMa,uCa);else if(u>=1.)c=one(uHb,uFb,uMb,uCb);else{float m=smoothstep(.34,.66,u);c=mix(one(uHa,uFa,uMa,uCa),one(uHb,uFb,uMb,uCb),m);c*=1.-.55*sin(3.14159*u);}
  o=vec4(c,1.);}`);m=o.buf([-1,-1,3,-1,-1,3],[2],2);T={};Object.keys(L).forEach(k=>T[k]=o.tex(L[k],true,/^f/.test(k)))});o.up();
  return Object.assign(o,{OB,load(k,src){return L[k]?Promise.resolve():Sc3.img(src).then(i=>{L[k]=i;if(o.ok)T[k]=o.tex(i,true,/^f/.test(k))})},has:k=>!!T[k],
  draw(q){if(!o.ok||!T['f'+q.b])return;const g=o.g,[w,h]=o.fit(1.6),u=P.u,a=T['f'+q.a]?q.a:q.b;g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.useProgram(P.p);[['uHa','h'+a],['uHb','h'+q.b],['uFa','f'+a],['uFb','f'+q.b]].forEach(([n,k],i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,T[k]);g.uniform1i(u[n],i)});
