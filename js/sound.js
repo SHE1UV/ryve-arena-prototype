@@ -37,6 +37,7 @@ const FX={
  jump(c,o,t){sw(osc(c,ge(c,o,t,.02,.1,.2),240,t,.3).frequency,240,470,t,.16)},
  ko(c,o,t){hit(c,o,t,.55,110,.7);const g=ge(c,o,t+.1,.4,.2,1.6);nz(c,g,t+.1,2.2,'bandpass',950,.6)},
  fall(c,o,t,l){const b=nz(c,ge(c,o,t,l*.85,.22,.25),t,l+.4,'bandpass',300,.9);sw(b.frequency,260,1100,t,l)},
+ belt(c,o,t,l){const g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.30,t+.22);g.gain.setValueAtTime(.30,t+l*.7);g.gain.exponentialRampToValueAtTime(1e-4,t+l+.15);f.connect(g).connect(o);const p=osc(c,f,46,t,l+.2,'sawtooth').frequency;p.setValueAtTime(46,t);p.linearRampToValueAtTime(74,t+.35);p.setValueAtTime(74,t+l*.65);p.linearRampToValueAtTime(40,t+l);nz(c,ge(c,o,t,.2,.05,l),t,l+.2,'bandpass',900,.7);for(let k=0;k<l*7;k++)tik(c,o,t+.12+k*.14,.05,1300);hit(c,o,t+l,.16,100,.25)},
  land(c,o,t){hit(c,o,t,.75,88,.7);EV.metal(c,o,176,.09,t+.01);EV.metal(c,o,251,.05,t+.07)},
  open(c,o,t){for(const[d,f]of[[0,300],[.05,380],[.13,260]]){tik(c,o,t+d,.3,1800);EV.metal(c,o,f,.045,t+d)}hit(c,o,t+.12,.35,120,.35);[0,2,3,5].forEach((n,i)=>EV.bell(c,o,NT[n],.05,t+.22+i*.07))},
  engine(c,o,t){const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.Q.value=2;sw(f.frequency,900,170,t,1.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34,t+.3);g.gain.setValueAtTime(.34,t+.9);g.gain.linearRampToValueAtTime(.16,t+1.4);g.gain.exponentialRampToValueAtTime(1e-4,t+3.2);f.connect(g).connect(o);for(const[k,w,d]of[[1,'sawtooth',0],[1.5,'triangle',7],[.5,'square',-5]]){const x=osc(c,f,92*k,t,3.3,w);x.detune.value=d;sw(x.frequency,92*k,37*k,t,1.35)}
@@ -59,7 +60,7 @@ const FX={
  salute(c,o,t){sw(osc(c,env(c,o,t,.05,.016,.3),900,t,.45).frequency,700,1500,t,.35);nz(c,env(c,o,t+.38,.003,.17,.7),t+.38,.9,'lowpass',900,.6);for(let k=0;k<7;k++)tik(c,o,t+.55+k*.06,.03,4200)}
 };
 /* громкость каждого звука: чуть выше фона, без резких пиков */
-const FV={jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,turn:.7,dark:.6,crown:.45,token:.7,build:.4,salute:1.4};
+const FV={belt:.42,jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,turn:.7,dark:.6,crown:.45,token:.7,build:.4,salute:1.4};
 const play=(c,o,k,t,n)=>{const g=c.createGain();g.gain.value=FV[k]||1;g.connect(o);FX[k](c,g,t,n)};
 const ev=(c,o,s,t)=>{const[k,f,,v]=s.e;EV[k](c,o,f[Math.random()*f.length|0],v,t)};
 /* собрать сцену в любом контексте: и для звука, и для проверки громкости */

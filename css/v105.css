@@ -1,0 +1,8 @@
+/* v105: карточки «Купить сразу» ровные и компактные, в ряду видно, что его можно листать */
+.shq1{padding:14px 12px 12px}.shq:has(.dlt) .shq1{padding-top:36px}.shq1>img{height:clamp(84px,6.6vw,112px);margin:0 0 12px}.shq1 b{font-size:15.5px}.shq1>div{padding-top:12px}
+@media(max-width:1000px){.shq1{flex:0 0 152px}.shq1>img{height:84px}.shb,.shq1 .qty{height:44px}.shb{padding:0 6px 0 13px;font-size:15px}}
+/* чат поддержки стоит в поле справа от страницы и не закрывает кнопки в строках */
+@media(min-width:1200px) and (max-width:1700px){#sup{right:max(4px,calc((4.25vw - 48px)/2))}#sup .sup-b{width:48px;height:48px}}
+@media(min-width:1200px) and (max-width:1365px){#sup{right:3px}#sup .sup-b{width:44px;height:44px}}
+/* одна карточка дуэли: без пустоты между местами и кнопкой */
+@media(min-width:601px){.ld3.n1>.tc>.tc-i{height:272px;min-height:0}.ld3.n1>.tc>.tc-b{align-self:end;padding-bottom:16px}}

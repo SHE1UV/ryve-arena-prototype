@@ -272,14 +272,14 @@ vec3 env(vec3 d,vec3 ac){float t=smoothstep(.12,.0,abs(d.y-.55-d.x*.12)-.10),s=s
 float hh(vec4 c,bool gd){float l=dot(c.rgb,vec3(.3,.59,.11));return smoothstep(gd?.36:.42,gd?.52:.58,l);}
 void main(){bool bk=f<0.;bool nw=bk||uK>.5;vec3 cc=nw?uCb:uCa;vec3 N=normalize(vN),V=normalize(vec3(0.,0.,3.4)-vP);vec3 col;float g=cc.r>cc.b?1.:0.;vec3 ac=g>.5?vec3(1.,.55,.16):vec3(.12,.85,.95);vec3 mt=g>.5?vec3(1.,.74,.38):vec3(.88,.93,.97);
   if(f==0.){vec3 r=reflect(-V,N);col=mt*(env(r,ac)*1.15+.06);}
-  else{vec4 t=nw?texture(uB,uv):texture(uA,uv);bool G=g>.5;vec2 e=vec2(1./700.,1./1050.);
-#define S(p) hh(nw?texture(uB,p,1.):texture(uA,p,1.),G)
+  else{/* четыре точки на пиксель: края короны и букв ровные */col=vec3(0.);vec2 ux=dFdx(uv),uy=dFdy(uv);for(int i=0;i<4;i++){vec2 uv=uv+ux*(i==0?-.375:i==1?.125:i==2?.375:-.125)+uy*(i==0?-.125:i==1?-.375:i==2?.125:.375);vec4 t=nw?texture(uB,uv):texture(uA,uv);bool G=g>.5;vec2 e=max(vec2(1./700.,1./1050.),(abs(ux)+abs(uy))*.6);
+#define S(p) hh(nw?texture(uB,p,.6):texture(uA,p,.6),G)
     float m=S(uv);vec2 d=vec2(S(uv+vec2(e.x,0.))-S(uv-vec2(e.x,0.)),S(uv+vec2(0.,e.y))-S(uv-vec2(0.,e.y)));
     vec3 n=normalize(N-vU*d.x*.55+vV*d.y*.55);vec3 a=t.rgb*t.rgb;
     vec3 r=reflect(-V,n);vec3 E=env(r,ac);float fr=pow(1.-max(dot(n,V),0.),4.);
     vec3 met=a*(.30+E*1.75)+mt*E*.07;vec3 en=a*(.70+.55*E)*mix(1.15,.62,smoothstep(.1,.95,length((uv-vec2(.5,.42))*vec2(1.,1.1))))+env(reflect(-V,N),ac)*(.016+.45*fr);
-    col=mix(en,met,m);
-    float x=uv.x*.8+uv.y*.42-uW;float b=exp(-x*x/.0045)+.5*exp(-pow(x-.13,2.)/.0010);col+=mix(vec3(.07)+a*.5,a*1.1+.10,m)*b;}
+    vec3 cl=mix(en,met,m);
+    float x=uv.x*.8+uv.y*.42-uW;float b=exp(-x*x/.0045)+.5*exp(-pow(x-.13,2.)/.0010);cl+=mix(vec3(.07)+a*.5,a*1.1+.10,m)*b;col+=cl*.25;}}
   col*=uL;col=col/(1.+col*.22);o=vec4(sqrt(col),1.);}`);m=o.buf(cardMesh(),[3,3,1],7);const ks=Object.keys(L);T={};ks.forEach(k=>T[k]=o.tex(L[k],true))});
   const rdy=Promise.resolve();o.up();
   return Object.assign(o,{rdy,load(k){return L[k]?Promise.resolve():img(k).then(i=>{L[k]=i;if(o.ok)T[k]=o.tex(i,true)})},

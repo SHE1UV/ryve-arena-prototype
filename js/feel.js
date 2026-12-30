@@ -81,7 +81,7 @@ const rwNext=()=>`<i class="rwn" data-a="rwn" data-key="rwn" aria-hidden="true">
 
 /* ---------- строки, которые листаются вбок ---------- */
 const A5={};
-const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt,.srow,.brs,.ctb,.gsl';
+const ROWS='.tl,.own-c,.cats,.fx,.chips,.dseg,.cfd,.pks,.shelf,.games,.dh,.g3,.fgo,.fyl,.pst,.clrw,.lgt,.srow,.brs,.ctb,.gsl,.shq,.nwmo,.onw>div';
 /* столбик (разделы и фильтры на компьютере) вбок не листается, стрелка ему не нужна */
 const rowMark=t=>{const c=getComputedStyle(t),p=t.firstElementChild,z=[...t.children].filter(x=>!x.matches('.rwn')).pop();let m=c.flexDirection==='column'?0:t.scrollWidth-t.clientWidth;if(m>4&&z&&t.querySelector(':scope>.rwn'))m=Math.min(m,z.offsetLeft+z.offsetWidth-t.querySelector(':scope>:not(.rwn)').offsetLeft+(parseFloat(c.paddingLeft)||0)+(parseFloat(c.paddingRight)||0)-t.clientWidth);t.classList.toggle('rwx',m>4);if(m>4){t.style.setProperty('--rg',(parseFloat(c.columnGap)||0)+'px');if(!t.querySelector(':scope>.rwn'))t.style.setProperty('--rp',(parseFloat(c.paddingRight)||0)+'px')}if(m>4&&p&&p.matches('.rwn.l')){const o=t.querySelector(':scope>.ownc');p.style.marginRight=-p.offsetWidth-(parseFloat(c.columnGap)||0)+'px';if(o)p.style.left=o.offsetWidth+2+'px'};t.classList.toggle('mr',m>4&&t.scrollLeft<m-4);t.classList.toggle('ml',m>4&&t.scrollLeft>4);return m>4};
 const WV={};
