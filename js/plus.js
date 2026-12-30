@@ -68,7 +68,7 @@ const tmSk=t=>({'Опытные':.72,'Средний':.5,'Новички':.26}[t
 const TBP=[['Склад','40'],['Руины','40'],['Библиотека','40']];
 const TBM={valorant:['Bind','Haven','Ascent','Split'],ml:['Land of Dawn']},tb13=g=>g==='cs2'||g==='valorant',tbMap=(g,k)=>{const l=PMAP[g]||TBM[g]||['Матч команд'];return l[lgH(k+'m')%l.length]};
 function tbPair(a,b){const s=[tmId(a),tmId(b)].sort(),g=tmG(a),o=[],n=g==='pubg'?1+lgH(s.join()+'n')%2:3;for(let i=0;i<n;i++){const k=s.join('|')+i,first=tmBy(s[0]),sec=tmBy(s[1]),w=lgR(k+'w')<.5+(tmSk(first)-tmSk(sec))*.9,hi=g==='pubg'?40:tb13(g)?13:2,lo=g==='pubg'?21+lgH(k+'l')%17:tb13(g)?4+lgH(k+'l')%8:lgH(k+'l')%2,off=-(3+i*17+lgH(k+'d')%15);o.push({t:'b',off,map:g==='pubg'?TBP[lgH(k+'m')%3][0]:tbMap(g,k),r:{[s[0]]:w?hi:lo,[s[1]]:w?lo:hi}})}return o.map(x=>({t:'b',off:x.off,map:x.map,op:b,a:x.r[tmId(a)],b:x.r[tmId(b)],w:x.r[tmId(a)]>x.r[tmId(b)]}))}
-const TCN={pubg:['Вечер сквадов','Снежный старт','Ночной сквад','Кубок выходного дня'],cs2:['Кубок пятёрок','Clutch Night','Осенний кубок'],dota:['Aegis Weekend','Кубок пяти','Осенний кубок']};
+const TCN={pubg:['Вечер сквадов','Снежный старт','Ночной сквад','Турнир выходного дня'],cs2:['Турнир пятёрок','Clutch Night','Осенний турнир'],dota:['Aegis Weekend','Турнир пяти','Осенний турнир']};
 const tcN=g=>TCN[g]||CUPS.filter(c=>c.g===g&&!/^1/.test(c.f)).map(c=>c.n).slice(0,3);
 /* недавние бои на сайте идут первыми */
 const tbDone=id=>(S.tbh||[]).filter(x=>id==='my'||x.op===id).map(x=>({t:'b',off:dayOff(x.d),map:x.map,op:id==='my'?tmBy(x.op):MINE,a:id==='my'?x.a:x.b,b:id==='my'?x.b:x.a,w:id==='my'?x.a>x.b:x.b>x.a,re:1}));
@@ -155,7 +155,7 @@ function moDraw(){const n=STO.l[0],s=n.sl,c=s[STO.p],e=STO.el,last=STO.p===s.len
 /* ---------- напоминание в Telegram ---------- */
 const tgOn=()=>!!(S.ln.tg&&S.nt.tg);
 /* настоящий ближайший матч, а если его нет, пример */
-const tgM=()=>{const x=mrL().filter(x=>!x.demo&&!x.war&&x.t>Date.now()).sort((a,b)=>a.t-b.t)[0];return x||{id:'winter',n:'Зимняя серия',tm:1,demo:1}};
+const tgM=()=>{const x=mrL().filter(x=>!x.demo&&!x.war&&x.t>Date.now()).sort((a,b)=>a.t-b.t)[0];return x||{id:'winter',n:'Зимняя битва',tm:1,demo:1}};
 const tgT=()=>{const u=U.tgd;return u.tm?(inTeam()?roster().map(m=>m[0]):[me(),'Mirra','Osk','Kite']).map((n,i)=>[n,n===me()?u.s:u.r>i?'y':'']):[]};
 function tgDraw(){const u=U.tgd,l=tgT(),r=l.filter(x=>x[1]==='y').length,mk={y:'✓',n:'✕'},five=u.k===5,btn=(a,n)=>`<button data-a="tgp" data-v="${a}">${n}</button>`;
  open_('Напоминание в Telegram',`<div class="tgw"><header>${lki('tg')}<div><b>RYVE ARENA</b><small>бот</small></div></header><div class="tgc"><div class="tgbx"><p>${five?`Матч через 5 минут. ${u.s==='y'?'Комната открыта.':'Это последнее напоминание.'}`:'Матч через 30 минут. Ты готов?'}</p><p><b>«${esc(u.n)}»</b><br>${u.w}</p>${l.length?`<p>Готовы ${r} из ${l.length}<br>${l.map(x=>`<i class="${x[1]}">${mk[x[1]]||'…'}</i> ${esc(x[0])}`).join('<br>')}</p>`:''}${u.s==='y'?'<p>Ты отметился</p>':u.s==='n'?'<p>Ты не сможешь прийти</p>':''}<time>${hm()}</time></div><div class="tgk">${u.s==='y'?five?'':btn('n','Не смогу'):u.s==='n'?btn('y','Всё-таки буду'):btn('y','Я готов')+btn('n','Не смогу')}${btn('o',five?'К матчу':'Открыть матч')}</div></div></div>

@@ -20,38 +20,38 @@ const GAMES={
 const MORE={};
 /* off: через сколько дней, время по Москве */
 const CUPS=[
- {id:'open',g:'pubg',n:'Открытый кубок RYVE ARENA',f:'Соло',off:0,at:'19:00',c:56,max:64,prize:'6 000 UC',img:'cups/drop.webp',map:'Erangel, Miramar',len:'3 карты'},
+ {id:'open',g:'pubg',n:'Большое соло',f:'Соло',off:0,at:'19:00',c:56,max:64,prize:'6 000 UC',img:'cups/drop.webp',map:'Erangel, Miramar',len:'3 карты'},
  {id:'duo',g:'pubg',n:'Вечерний дуэт',f:'Дуо',off:1,at:'21:00',c:24,max:32,prize:'3 000 UC',img:'cups/duo.webp',map:'Erangel',len:'2 карты'},
- {id:'winter',g:'pubg',n:'Зимняя серия',f:'Сквад',off:3,at:'18:00',c:12,max:16,prize:'60 000 UC',img:'cups/winter.webp',map:'Vikendi',len:'4 карты'},
+ {id:'winter',g:'pubg',n:'Зимняя битва',f:'Сквад',off:3,at:'18:00',c:12,max:16,prize:'60 000 UC',img:'cups/winter.webp',map:'Vikendi',len:'4 карты'},
  {id:'sprint',g:'pubg',n:'Ночной спринт',f:'Соло',off:5,at:'22:00',c:18,max:64,prize:'1 800 UC',img:'cups/sprint.webp',map:'Livik',len:'2 карты'},
  {id:'clutch',g:'cs2',n:'CS2 Clutch Night',f:'1×1',off:1,at:'20:00',c:21,max:32,prize:'5 000 ₽',img:'cups/cs-squad.webp',map:'Карты aim',len:'До 13 раундов'},
- {id:'mirage',g:'cs2',n:'Кубок пятёрок',f:'5×5',off:4,at:'19:00',c:9,max:16,prize:'20 000 ₽',img:'cups/cs-pyat.webp',map:'Mirage, Inferno',len:'BO1, финал BO3'},
+ {id:'mirage',g:'cs2',n:'Турнир пятёрок',f:'5×5',off:4,at:'19:00',c:9,max:16,prize:'20 000 ₽',img:'cups/cs-pyat.webp',map:'Mirage, Inferno',len:'BO1, финал BO3'},
  {id:'aegis',g:'dota',n:'Aegis Weekend',f:'5×5',off:2,at:'16:00',c:11,max:16,prize:'25 000 ₽',img:'cups/dota-heroes.webp',map:'Captains Mode',len:'BO1 до финала'},
  {id:'mid',g:'dota',n:'Мид на мид',f:'1×1',off:6,at:'20:00',c:14,max:32,prize:'4 000 ₽',img:'cups/dota-drow.webp',map:'Solo Mid',len:'До 2 побед'},
- {id:'mira',g:'pubg',n:'Кубок Miramar',f:'Сквад',off:8,at:'19:00',c:7,max:16,prize:'12 000 UC',img:'cups/miramar.webp',map:'Miramar',len:'3 карты'},
- {id:'league',g:'pubg',n:'Дуо-серия, выпуск 1',f:'Дуо',off:10,at:'20:00',c:15,max:48,prize:'4 500 UC',img:'cups/snow.webp',map:'Vikendi, Livik',len:'3 карты'},
- {id:'league2',g:'pubg',n:'Дуо-серия, выпуск 2',f:'Дуо',off:17,at:'20:00',c:6,max:48,prize:'4 500 UC',img:'cups/duo-2.webp',map:'Erangel, Miramar',len:'3 карты'},
- {id:'rookie',g:'pubg',n:'Кубок новичков',f:'Соло',off:13,at:'17:00',c:11,max:64,prize:'1 200 UC',img:'cups/studio.webp',map:'Livik',len:'2 карты'},
- {id:'aim2',g:'cs2',n:'Aim Masters',f:'1×1',off:9,at:'21:00',c:6,max:32,prize:'6 000 ₽',img:'cups/cs-map.webp',map:'Карты aim',len:'До 13 раундов'},
+ {id:'mira',g:'pubg',n:'Битва в пустыне',f:'Сквад',off:8,at:'19:00',c:7,max:16,prize:'12 000 UC',img:'cups/miramar.webp',map:'Miramar',len:'3 карты'},
+ {id:'league',g:'pubg',n:'Двойной десант, выпуск 1',f:'Дуо',off:10,at:'20:00',c:15,max:48,prize:'4 500 UC',img:'cups/snow.webp',map:'Vikendi, Livik',len:'3 карты'},
+ {id:'league2',g:'pubg',n:'Двойной десант, выпуск 2',f:'Дуо',off:17,at:'20:00',c:6,max:48,prize:'4 500 UC',img:'cups/duo-2.webp',map:'Erangel, Miramar',len:'3 карты'},
+ {id:'rookie',g:'pubg',n:'Соло для новичков',f:'Соло',off:13,at:'17:00',c:11,max:64,prize:'1 200 UC',img:'cups/studio.webp',map:'Livik',len:'2 карты'},
+ {id:'aim2',g:'cs2',n:'Aim Night',f:'1×1',off:9,at:'21:00',c:6,max:32,prize:'6 000 ₽',img:'cups/cs-map.webp',map:'Карты aim',len:'До 13 раундов'},
  {id:'five2',g:'cs2',n:'Открытая пятёрка',f:'5×5',off:15,at:'18:00',c:4,max:16,prize:'30 000 ₽',img:'cups/cs-pyat.webp',map:'Весь пул карт',len:'BO3'},
- {id:'rosh',g:'dota',n:'Roshan Cup',f:'5×5',off:11,at:'17:00',c:5,max:16,prize:'18 000 ₽',img:'cups/dota-jug.webp',map:'Captains Mode',len:'BO3'},
+ {id:'rosh',g:'dota',n:'Roshan Night',f:'5×5',off:11,at:'17:00',c:5,max:16,prize:'18 000 ₽',img:'cups/dota-jug.webp',map:'Captains Mode',len:'BO3'},
  {id:'p-snow',g:'pubg',n:'Снежный старт',f:'Соло',off:-2,at:'19:00',c:64,max:64,prize:'3 000 UC',img:'cups/winter.webp',map:'Vikendi',len:'2 карты',win:'Tenzo'},
  {id:'p-duo',g:'pubg',n:'Дуэт недели',f:'Дуо',off:-5,at:'21:00',c:32,max:32,prize:'3 000 UC',img:'cups/duo-2.webp',map:'Erangel',len:'2 карты',win:'Nova и Moss'},
  {id:'p-clutch',g:'cs2',n:'Clutch Night, выпуск 1',f:'1×1',off:-4,at:'20:00',c:32,max:32,prize:'5 000 ₽',img:'cups/cs-squad.webp',map:'Карты aim',len:'До 13 раундов',win:'Drax'},
  {id:'p-mid',g:'dota',n:'Мид на мид, выпуск 1',f:'1×1',off:-3,at:'20:00',c:32,max:32,prize:'4 000 ₽',img:'cups/dota-legion.webp',map:'Solo Mid',len:'До 2 побед',win:'Lumen'},
- {id:'fast',g:'pubg',n:'Быстрый кубок',f:'Соло',off:0,at:'21:00',c:38,max:64,prize:'900 UC',img:'cups/arctic.webp',map:'Livik',len:'1 карта'},
+ {id:'fast',g:'pubg',n:'Быстрая высадка',f:'Соло',off:0,at:'21:00',c:38,max:64,prize:'900 UC',img:'cups/arctic.webp',map:'Livik',len:'1 карта'},
  {id:'dust',g:'cs2',lv:[1,5],n:'Дуэли на пистолетах',f:'1×1',off:0,at:'22:00',c:19,max:32,prize:'2 000 ₽',img:'cups/cs-gaz.webp',map:'Карты aim',len:'До 13 раундов'},
  {id:'duo2',g:'cs2',n:'Wingman Night',f:'2×2',off:2,at:'20:00',c:13,max:32,prize:'7 000 ₽',img:'cups/cs-dvoe.webp',map:'Vertigo, Nuke',len:'BO1, финал BO3'},
  {id:'five3',g:'cs2',n:'Турнир выходного дня',f:'5×5',off:7,wkd:6,at:'17:00',c:6,max:16,prize:'15 000 ₽',img:'cups/cs-zavod.webp',map:'Mirage, Ancient',len:'BO1, финал BO3'},
  {id:'mid2',g:'dota',n:'Быстрый мид',f:'1×1',off:0,at:'20:30',c:22,max:32,prize:'1 500 ₽',img:'cups/dota-legion.webp',map:'Solo Mid',len:'До 2 побед'},
- {id:'turbo',g:'dota',n:'Turbo Cup',f:'5×5',off:5,at:'18:00',c:8,max:16,prize:'10 000 ₽',img:'cups/dota-axe.webp',map:'Turbo',len:'BO1'},
- {id:'duo3',g:'pubg',n:'Дуэт на Livik',f:'Дуо',off:4,at:'20:00',c:17,max:32,prize:'2 400 UC',img:'cups/river.webp',map:'Livik',len:'2 карты'},
+ {id:'turbo',g:'dota',n:'Turbo Night',f:'5×5',off:5,at:'18:00',c:8,max:16,prize:'10 000 ₽',img:'cups/dota-axe.webp',map:'Turbo',len:'BO1'},
+ {id:'duo3',g:'pubg',n:'Дуэт на острове',f:'Дуо',off:4,at:'20:00',c:17,max:32,prize:'2 400 UC',img:'cups/river.webp',map:'Livik',len:'2 карты'},
  {id:'squad2',g:'pubg',n:'Сквады по пятницам',f:'Сквад',off:7,wkd:5,at:'19:30',c:10,max:16,prize:'9 000 UC',img:'cups/pyatnica.webp',map:'Erangel, Vikendi',len:'3 карты'}];
 const TEAMS=[
- {id:'north',lv:'Опытные',mic:1,g:'pubg',n:'North Stars',need:'Снайпер',seats:1,at:'18:00',c:['#7DD3FC','#1D4ED8'],k:0,size:4,about:'Играем сквадом пять вечеров в неделю, готовимся к «Зимней серии».'},
+ {id:'north',lv:'Опытные',mic:1,g:'pubg',n:'North Stars',need:'Снайпер',seats:1,at:'18:00',c:['#7DD3FC','#1D4ED8'],k:0,size:4,about:'Играем сквадом пять вечеров в неделю, готовимся к «Зимней битвы».'},
  {id:'black',lv:'Средний',mic:1,g:'pubg',n:'Blackout',need:'Штурмовик',seats:2,at:'20:30',c:['#E5E7EB','#4B5563'],k:1,size:4,about:'Агрессивный стиль, ранние высадки. Нужен микрофон.'},
  {id:'red',lv:'Средний',mic:0,g:'pubg',n:'Red Drop',need:'Поддержка',seats:1,at:'21:00',c:['#FCA5A5','#B91C1C'],k:2,size:4,about:'Спокойный состав без крика. Кастомки по выходным.'},
- {id:'shift',lv:'Опытные',mic:1,g:'cs2',n:'Night Shift',need:'AWP',seats:1,at:'22:00',c:['#C4B5FD','#5B21B6'],k:3,size:5,about:'Собираем пятёрку на Кубок пятёрок.'},
+ {id:'shift',lv:'Опытные',mic:1,g:'cs2',n:'Night Shift',need:'AWP',seats:1,at:'22:00',c:['#C4B5FD','#5B21B6'],k:3,size:5,about:'Собираем пятёрку на Турнир пятёрок.'},
  {id:'smoke',lv:'Средний',mic:1,g:'cs2',n:'Smoke Line',need:'Капитан',seats:2,at:'19:30',c:['#FDBA74','#C2410C'],k:1,size:5,about:'Разбираем раскиды, играем дважды в неделю.'},
  {id:'fifth',lv:'Средний',mic:0,g:'dota',n:'Fifth Seat',need:'Пятая позиция',seats:1,at:'20:00',c:['#6EE7B7','#047857'],k:0,size:5,about:'3–4 тысячи MMR, вечерние паки.'},
  {id:'roshan',lv:'Опытные',mic:1,g:'dota',n:'Roshan Club',need:'Оффлейн',seats:1,at:'21:30',c:['#FDE68A','#B45309'],k:2,size:5,about:'Готовимся к Aegis Weekend.'},
@@ -69,7 +69,7 @@ const PLAYERS=[
  {n:'Drax',g:'cs2',role:'AWP',lv:'Опытные',at:'22:00',mic:1,c:'#9F1239',about:'Выиграл Clutch Night, хочу играть пятёрками.'},
  {n:'Nova',g:'cs2',role:'Поддержка',lv:'Средний',at:'19:30',mic:1,c:'#7C3AED',about:'Знаю раскиды на Mirage и Inferno.'},
  {n:'Rune',g:'dota',role:'Керри',lv:'Средний',at:'20:00',mic:0,c:'#B45309',about:'Готов играть два-три вечера в неделю.'},
- {n:'Ivo',g:'dota',role:'Оффлейн',lv:'Опытные',at:'21:00',mic:1,c:'#0E7490',about:'Пять тысяч MMR, ищу стак на Roshan Cup.'}];
+ {n:'Ivo',g:'dota',role:'Оффлейн',lv:'Опытные',at:'21:00',mic:1,c:'#0E7490',about:'Пять тысяч MMR, ищу стак на Roshan Night.'}];
 const NICKS=['Vik','Oris','Pike','Zed','Mara','Tomo','Lex','Yuna','Bran','Fox','Kira','Dune','Echo','Noa','Rio'];
 /* игровые услуги: тестовые объявления */
 const SERV=[
@@ -107,16 +107,16 @@ const QR={"WOLF-26":[33,"M0 0h7v1h-7zM8 0h1v1h-1zM11 0h2v1h-2zM17 0h3v1h-3zM21 0
 const MINE={n:'RYVE Wolves',c:['#E4FF94','#4D7C0F'],k:3,code:'WOLF-26',m:[['Vektor','Капитан','#3F6212'],['Mirra','Снайпер','#7C3AED'],['Osk','Поддержка','#0E7490']]};
 const CHATS=[
  {id:'clan',n:'Клан RYVE ARENA',s:'38 участников',clan:1,own:1,un:2,c:'#7A4A0B',ms:[]},
- {id:'team',n:'RYVE Wolves',s:'4 участника',team:1,un:0,own:1,ms:[['Vektor','В 19:00 разминка, потом кастомки. Все будут?','17:05'],['Mirra','Буду к 19:10','17:22'],['Osk','Я на месте. Кто берёт снайперку?','17:40'],['Vektor','Записал нас на «Зимнюю серию». Подтверждение придёт перед стартом','18:02']]},
- {id:'cup',n:'Открытый кубок RYVE ARENA',s:'Чат турнира · 56 участников',un:4,c:'#B45309',ms:[['Судья','Комната откроется за 15 минут до старта','18:05'],['Kite','А карты те же?','18:12'],['Судья','Да, Erangel и Miramar','18:14'],['Nova','Всем удачи','18:21'],['Moss','Кто летит на Pochinki, не обижайтесь','18:24'],['Tenzo','Мы с Drax в Georgopol, встретимся в финале','18:25'],['Судья','Код комнаты придёт в матч и сюда. Проверьте ник и PUBG ID','18:30']]},
+ {id:'team',n:'RYVE Wolves',s:'4 участника',team:1,un:0,own:1,ms:[['Vektor','В 19:00 разминка, потом кастомки. Все будут?','17:05'],['Mirra','Буду к 19:10','17:22'],['Osk','Я на месте. Кто берёт снайперку?','17:40'],['Vektor','Записал нас на «Зимнюю битву». Подтверждение придёт перед стартом','18:02']]},
+ {id:'cup',n:'Большое соло',s:'Чат турнира · 56 участников',un:4,c:'#B45309',ms:[['Судья','Комната откроется за 15 минут до старта','18:05'],['Kite','А карты те же?','18:12'],['Судья','Да, Erangel и Miramar','18:14'],['Nova','Всем удачи','18:21'],['Moss','Кто летит на Pochinki, не обижайтесь','18:24'],['Tenzo','Мы с Drax в Georgopol, встретимся в финале','18:25'],['Судья','Код комнаты придёт в матч и сюда. Проверьте ник и PUBG ID','18:30']]},
  {id:'lfg',n:'Поиск тиммейтов',s:'PUBG Mobile',un:3,c:'#7C3AED',ms:[['Tenzo','Собираем дуо на «Вечерний дуэт», нужен штурмовик','18:30'],['Drax','Могу после девяти','18:33']]},
- {id:'news',n:'Новости RYVE ARENA',s:'Канал',un:1,c:'#4D7C0F',ms:[['RYVE ARENA','Открыли регистрацию на «Зимнюю серию». 16 сквадов, старт в 18:00 МСК','17:45']]},
+ {id:'news',n:'Новости RYVE ARENA',s:'Канал',un:1,c:'#4D7C0F',ms:[['RYVE ARENA','Открыли регистрацию на «Зимнюю битву». 16 сквадов, старт в 18:00 МСК','17:45']]},
  {id:'pubg',n:'PUBG Mobile',s:'Общий чат',un:0,c:'#0E7490',ms:[['Drax','Кто пробовал новый режим?','15:20'],['Moss','Вчера играли, весело','15:22']]},
  {id:'dm',n:'Kite',s:'Личные сообщения',dm:1,un:1,c:'#B45309',ms:[['Kite','Привет! Видел, ты ищешь сквад. Сыграем вечером?','16:40']]}];
 /* how: шаги участия, rw: награды. Только проверенное: нет данных, не заполняй, страница сама отправит смотреть условия в игре */
 /* события: from/to это даты, off это «через сколько дней» для событий RYVE ARENA, till это час окончания в последний день */
 const EVENTS=[
- {id:'open',ty:'cup',k:'RYVE ARENA',n:'Открытый кубок RYVE ARENA',img:'cups/drop.webp',pos:'50% 60%',get off(){return cupOpen.off},at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
+ {id:'open',ty:'cup',k:'RYVE ARENA',n:'Большое соло',img:'cups/drop.webp',pos:'50% 60%',get off(){return cupOpen.off},at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
  {id:'house',ty:'game',k:'PUBG Mobile',n:'Битва домов',img:'events/house.webp',from:'2026-12-22',to:'2026-12-25',till:12,d:'Девятый раунд. Голоса за дом можно добавить в магазине.',go:['Голоса','#/shop/pubg/home']},
  {id:'give',ty:'gift',k:'RYVE ARENA',n:'Розыгрыш ящика «Ледник»',img:'events/chest.webp',pos:'50% 50%',from:'2026-12-20',to:'2026-12-31',gf:{w:1},d:'Разыгрываем ящик «Ледник» из магазина. Участие бесплатное, победителя назовём 31 декабря.'},
  {id:'uc3',ty:'gift',k:'RYVE ARENA',n:'Три набора по 660 UC',img:'events/uc3.webp',from:'2026-12-23',to:'2027-01-10',gf:{w:3,tk:10},d:'Три победителя получат по 660 UC на свой PUBG ID. Заходи каждый день за новым билетом.'},
@@ -134,23 +134,23 @@ const EVENTS=[
  {id:'honor',ty:'collab',k:'PUBG Mobile',n:'Honor',img:'events/honor.webp',pos:'82% 50%',from:'2026-10-09',to:'2027-02-28',d:'Рулетка с костюмом Honor этого сезона.',how:['Открой рулетку Honor в игре','Крути рулетку и копи жетоны для обмена'],rw:['Костюм Honor','Облики оружия','Аксессуары']},
  {id:'holla',ty:'game',k:'PUBG Mobile',n:'Holla Buddy',img:'events/holla.webp',pos:'72% 50%',from:'2026-12-11'},
  {id:'selection',ty:'skin',k:'PUBG Mobile',n:'Selection Lucky Spin',img:'events/selection.webp',pos:'50% 8%',from:'2026-12-25',go:['Купить UC','#/shop/pubg/uc-id']},
- {id:'winter',ty:'cup',k:'RYVE ARENA',n:'Зимняя серия',img:'cups/winter.webp',pos:'50% 45%',off:3,at:'18:00',d:'Сквады, приз 60 000 UC.',go:['К турниру','#/cups/winter']},
+ {id:'winter',ty:'cup',k:'RYVE ARENA',n:'Зимняя битва',img:'cups/winter.webp',pos:'50% 45%',off:3,at:'18:00',d:'Сквады, приз 60 000 UC.',go:['К турниру','#/cups/winter']},
  {id:'snow',ty:'cup',k:'RYVE ARENA',n:'Снежная битва',img:'cups/snow.webp',off:2,at:'18:00',d:'Вечер зимнего режима в PUBG Mobile. Комната появится в чате игры.'},
- {id:'mirage',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Кубок пятёрок',img:'cups/cs-pyat.webp',off:4,at:'19:00',d:'CS2, пятёрки, приз 20 000 ₽.',go:['К турниру','#/cups/mirage']},
+ {id:'mirage',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Турнир пятёрок',img:'cups/cs-pyat.webp',off:4,at:'19:00',d:'CS2, пятёрки, приз 20 000 ₽.',go:['К турниру','#/cups/mirage']},
  {id:'wing',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Wingman Night',img:'cups/cs-dvoe.webp',off:2,at:'20:00',d:'CS2, два на два, приз 7 000 ₽.',go:['К турниру','#/cups/duo2']},
- {id:'ldcs',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Недельная лига CS2 1×1',img:'cups/cs-map.webp',wk:1,d:'Вызывай игроков выше себя и забирай их места. Участие бесплатное.',go:['К лиге','#/ladder/cs2']},
- {id:'lddota',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Недельная лига Dota 2, мид',img:'cups/dota-legion.webp',wk:1,d:'Дуэли на миде всю неделю. Участие бесплатное.',go:['К лиге','#/ladder/dota']},
- {id:'turbo',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Turbo Cup',img:'cups/dota-axe.webp',off:5,at:'18:00',d:'Dota 2, пятёрки, приз 10 000 ₽.',go:['К турниру','#/cups/turbo']},
+ {id:'ldcs',ty:'cup',g:'cs2',k:'RYVE ARENA',n:'Недельные дуэли CS2',img:'cups/cs-map.webp',wk:1,d:'Вызывай игроков выше себя и забирай их места. Участие бесплатное.',go:['К дуэлям','#/ladder/cs2']},
+ {id:'lddota',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Недельные дуэли Dota 2, мид',img:'cups/dota-legion.webp',wk:1,d:'Дуэли на миде всю неделю. Участие бесплатное.',go:['К дуэлям','#/ladder/dota']},
+ {id:'turbo',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Turbo Night',img:'cups/dota-axe.webp',off:5,at:'18:00',d:'Dota 2, пятёрки, приз 10 000 ₽.',go:['К турниру','#/cups/turbo']},
  {id:'aegis',ty:'cup',g:'dota',k:'RYVE ARENA',n:'Aegis Weekend',img:'cups/dota-heroes.webp',pos:'50% 35%',off:2,at:'16:00',d:'Dota 2, пятёрки, приз 25 000 ₽.',go:['К турниру','#/cups/aegis']},
  {id:'final',ty:'gift',k:'RYVE ARENA',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
 const cupOpen=CUPS.find(c=>c.id==='open');
 const PROMO=[
- {id:'cup',g:'pubg',pos:'80% 60%',n:'Открытый кубок RYVE ARENA',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/w-cup.webp',c:'#080c12',c2:'#0B2A4F'},
+ {id:'cup',g:'pubg',pos:'80% 60%',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/w-cup.webp',c:'#080c12',c2:'#0B2A4F'},
  {id:'ice',g:'pubg',pos:'81% 50%',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'promo/w-ice.webp',c:'#12031f',c2:'#35075C'},
  {id:'mira',g:'pubg',pos:'62% 50%',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/w-mira.webp',c:'#08090d',c2:'#2B2840'},
  {id:'car',g:'pubg',pos:'74% 50%',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/w-car.webp',c:'#0b0501',c2:'#4A2205'},
- {id:'gen',g:'pubg',pos:'62% 50%',n:'Genesis Night',d:'Сквады каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/w-gen.webp',c:'#031033',c2:'#0B3FA8'},
- {id:'cs',g:'cs2',pos:'81% 50%',n:'Недельная лига CS2',d:'Играй в любое время, вход бесплатный',cta:'К лиге',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
+ {id:'gen',g:'pubg',pos:'62% 50%',n:'Вечер трёх карт',d:'Сквады каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/w-gen.webp',c:'#031033',c2:'#0B3FA8'},
+ {id:'cs',g:'cs2',pos:'81% 50%',n:'Недельные дуэли CS2',d:'Играй в любое время, вход бесплатный',cta:'К дуэлям',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
  {id:'dt',g:'dota',pos:'55% 50%',n:'Aegis Weekend',d:'Пятёрки Dota 2, приз 25 000 ₽',cta:'К турниру',to:'#/cups/aegis',bg:'promo/w-dt.webp',c:'#052a31',c2:'#0B3B38'},
  {id:'vp',g:'valorant',pos:'62% 50%',n:'VP для VALORANT',d:'Код придёт в заказ, выбери свой регион',cta:'Выбрать',to:'#/shop/valorant',bg:'promo/w-vp.webp',c:'#231d29',c2:'#35104A'},
  {id:'dia',g:'ml',pos:'50% 50%',n:'Алмазы Mobile Legends',d:'На игровой ID, Россия и СНГ или Global',cta:'Выбрать',to:'#/shop/ml',bg:'promo/w-dia.webp',c:'#0a0f2a',c2:'#1C2E6B'}];

@@ -9,8 +9,8 @@ window.RYVE_CONFIG={
  track:false,
  sections:{
   /* ждут живой аудитории */
-  league:false,  /* сезонные лиги */
-  clans:false,   /* кланы, войны и лига кланов */
+  league:false,  /* большие серии */
+  clans:false,   /* кланы, войны и рейтинг кланов */
   recap:false,   /* итоги месяца */
   pass:false,    /* RYVE Pass */
   wheel:false,   /* колесо оформления и бонус дня */

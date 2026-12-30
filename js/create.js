@@ -22,11 +22,14 @@ const ncPr=o=>+o.p>0?nf(+o.p)+' '+o.cur:'';
 const ncDay=o=>{const d=o.iso.split('-').map(Number);return d[2]+' '+MG[d[1]-1]};
 /* свои турниры, которые можно провести ещё раз */
 const ncPast=()=>[...(S.org||[]).map((o,i)=>({n:o.n,g:o.g,t:`${o.f}, ${o.max} ${plw(o.max,'место','места','мест')}`,v:'o'+i})),...(S.oc?CUPS.filter(c=>c.org===S.oc).map(c=>({n:c.n,g:c.g,t:`${c.f}, ${c.max} ${plw(c.max,'место','места','мест')}`,v:'c'+c.id})):[])].slice(0,6);
-const ncErr=(o,s)=>s===1&&!(o.n||'').trim()?'Напиши название':s===1&&Guard.text(o.n)?Guard.text(o.n):s===2&&!(+o.max>=2&&+o.max<=128)?'Участников может быть от 2 до 128':s===2&&(!o.iso||!o.at)?'Укажи дату и время':s===2&&new Date(o.iso+'T'+o.at)<new Date()?'Это время уже прошло':'';
+/* правила сторонних турниров PUBG MOBILE: в названии нельзя слова официальных турниров, бренды и знаки игры */
+const NCBAN=/(?<![a-zа-яё])(?:global|championships?|champions?|seasons?|leagues?|split|pro|professional|divisions?|masters?|challengers?|icons?|cups?|open|series|official|pubg|krafton|tencent|глобальн[а-яё]*|чемпион[а-яё]*|сезон[а-яё]*|лиг(?:а|и|е|у|ой|ам|ах)?|сплит[а-яё]*|про|профессиональн[а-яё]*|дивизион[а-яё]*|мастерс|челленджер[а-яё]*|икон[а-яё]*|куб(?:ок|к[а-яё]+)|официальн[а-яё]*|пабг|пубг)(?![a-zа-яё])/i;
+const ncBan=o=>{const m=o.g==='pubg'&&String(o.n||'').match(NCBAN);return m?`Слово «${m[0]}» нельзя в названии по правилам PUBG MOBILE`:''};
+const ncErr=(o,s)=>s===1&&!(o.n||'').trim()?'Напиши название':s===1&&Guard.text(o.n)?Guard.text(o.n):s===1&&ncBan(o)?ncBan(o):s===2&&!(+o.max>=2&&+o.max<=128)?'Участников может быть от 2 до 128':s===2&&(!o.iso||!o.at)?'Укажи дату и время':s===2&&new Date(o.iso+'T'+o.at)<new Date()?'Это время уже прошло':'';
 const ncRad=(k,l,o,c='')=>`<div class="tpc ${c}">${l.map(([v,n,d])=>`<label><input type="radio" name="${k}" data-nc="${k}" value="${v}"${String(o[k])===String(v)?' checked':''}><span>${d?`<b>${n}</b><small>${d}</small>`:n}</span></label>`).join('')}</div>`;
 const ncChk=(k,n,d,o)=>`<li><span class="g">${n}<small>${d}</small></span>${sw('nct',k,!!o[k],n)}</li>`;
 function ncStep(o){const s=o.step;
- if(s===1)return`<label class="f">Название<input class="inp" data-nc="n" maxlength="40" value="${esc(o.n||'')}" placeholder="Например, Кубок выходного дня"></label>
+ if(s===1)return`<label class="f">Название<input class="inp" data-nc="n" maxlength="40" value="${esc(o.n||'')}" placeholder="Например, Ночная высадка">${o.g==='pubg'?'<small class="note">Без слов вроде «кубок», «лига» и «сезон» и без названий брендов: так требует PUBG MOBILE</small>':''}</label>
   ${g1()?'':`<fieldset><legend>Игра</legend><div class="ncg">${Object.keys(AG).filter(g=>gmOn(g,'cups')).sort((a,b)=>isMy(b)-isMy(a)).map(g=>`<button type="button" data-a="ncg" data-v="${g}" aria-pressed="${g===o.g}">${gt(g)}<span>${gmO(g).s}</span></button>`).join('')}</div></fieldset>`}
   <fieldset><legend>Формат</legend>${ncRad('f',ncF(o.g).map(x=>[x,x]),o,'ncf')}</fieldset>
   <fieldset><legend>Как проводим</legend>${ncRad('sys',NCS.filter(x=>ncSys(o).includes(x[0])).map(x=>[x[0],x[0],x[1]]),o,'one')}</fieldset>`;
@@ -68,5 +71,5 @@ const ACR={
  ncx(){const b=U.ncB&&U.ncB!=='#/create'?U.ncB:'#/cups';if(S.nc&&S.nc.i!=null)S.nc=null;location.hash=b},
  ncdrop(){const e=S.nc&&S.nc.i!=null;S.nc=null;U.nce=0;if(e)return A.ncx();render()}
 };
-{const b={r:'captain',cups:true,rec:true},d=()=>({n:'Кубок выходного дня',g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',prize:'6 000 UC',maps:3,img:'cups/squad.webp',age:'16',sh:1,vid:0,vo:0,d:'14 декабря',iso:ncIso(-7),st:4});
+{const b={r:'captain',cups:true,rec:true},d=()=>({n:'Турнир выходного дня',g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',prize:'6 000 UC',maps:3,img:'cups/squad.webp',age:'16',sh:1,vid:0,vo:0,d:'14 декабря',iso:ncIso(-7),st:4});
 SCN.push({n:'Новый турнир, заготовки',...b,go:'#/create',set(){S.nc=null;S.org=[d()]}},{n:'Новый турнир, приз и правила',...b,go:'#/create',set(){S.nc=Object.assign(ncFrom(d()),{step:3})}},{n:'Турнир завершён, повторить',...b,go:'#/org/0',set(){S.org=[d()]}})}

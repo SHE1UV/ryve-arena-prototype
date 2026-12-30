@@ -136,7 +136,7 @@ const cwDays=id=>cwP(id).map((v,i)=>i<CWD?v:Math.round(v*cwDayF())+(id===myClan(
 const cwNew=()=>myClan()?cwMe()-cwBase():0;
 const cwId=()=>myClan()||'c-ryve', cwSum=id=>cwDays(id||cwId()).reduce((a,b)=>a+(b||0),0), cwOpSum=id=>cwSum(cwOp(id||cwId()));
 const cwFin=()=>{const d=dayAt(CWL-1-CWD);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),17)}, cwEnd=()=>cwFin()+36e5*3;
-/* прошлые войны считает лига кланов */
+/* прошлые войны считает рейтинг кланов */
 const cwH=id=>clPast(id||cwId());
 const CWR=[[300,'x',150,'150 опыта'],[600,'b',20,'20 бонусов'],[900,'s',1,'Прокрутка колеса'],['w','b',50,'50 бонусов за победу']], CWM=20;
 /* опыт и прокрутки не показываем, пока выключены пропуск и колесо */
@@ -155,9 +155,9 @@ const cwBattle=()=>{const go=cw().go&&myClan(),n=9+(go?1:0),t=CWL-1-CWD;return`<
 const cwRew=()=>{const s=cwSum(),m=cwMe(),g=cw().got||{},c=myClan();return`<section class="card pane"><h2>Награды клана</h2><ol class="cwr">${CWR.map((r,i)=>{if(!cwRk(r))return'';const w=r[0]==='w',ok=!w&&s>=r[0],t=ok&&!g[i]&&c;return`<li class="${g[i]?'d':ok?'o':''}"><span class="cwi">${ic(g[i]?'ok':w?'crown':'gift')}</span><span class="g"><b>${r[3]}</b><small>${w?'Клан побеждает в войне':g[i]?'Получено':`Клан набирает ${r[0]}`}</small></span>${t?`<button class="b s go" data-a="cwget" data-v="${i}">Забрать</button>`:g[i]?'':w?'':`<span class="note num">${ok?'Открыто':Math.min(s,r[0])+' / '+r[0]}</span>`}</li>`}).join('')}</ol>${c?`<p class="note cwm">${m>=CWM?`Твой вклад ${m}, награды доступны.`:`Чтобы забирать награды, внеси ${CWM} очков. Сейчас ${m}.`}</p>`:'<p class="note cwm">Награды получают участники клана.</p>'}</section>`};
 function cwWar(){const m=myClan(),id=m||'c-ryve',l=cwNames(),i=l.findIndex(x=>x[3]),show=i>4?[...l.slice(0,4),l[i]]:l.slice(0,5);return cwTop(id)+`<div class="two cw2"><div>${secOn('picks')&&!m?cpCard(CWPR.find(p=>p.includes(id)),1):''}${cwChart(id)}
  <section class="card pane"><h2>Вклад игроков</h2><ul class="list cwp">${show.map(x=>`<li class="${x[3]?'me':''}"><b class="num pos">${x[4]}</b>${ini(x[0],x[2])}<span class="g">${x[3]?'Ты':pn(x[0])}</span><b class="num">${x[1]}</b></li>`).join('')}</ul></section>
- <section class="card pane"><h2>Как это работает</h2><ol class="lhow">${[['Играй любые матчи','Победа приносит клану 10 очков, матч без победы 4. Считаем лиги и турниры.'],['Приди на решающий бой','В последний день очки за бой удваиваются.'],['Забирай награды','Их открывает общий счёт клана. Победа даёт ещё одну.']].map((x,i)=>`<li><b>${i+1}</b><div>${x[0]}<small>${x[1]}</small></div></li>`).join('')}</ol></section></div>
+ <section class="card pane"><h2>Как это работает</h2><ol class="lhow">${[['Играй любые матчи','Победа приносит клану 10 очков, матч без победы 4. Считаем дуэли и турниры.'],['Приди на решающий бой','В последний день очки за бой удваиваются.'],['Забирай награды','Их открывает общий счёт клана. Победа даёт ещё одну.']].map((x,i)=>`<li><b>${i+1}</b><div>${x[0]}<small>${x[1]}</small></div></li>`).join('')}</ol></section></div>
  <aside>${cwBattle()}${cwRew()}${secOn('picks')&&m?`<a class="card orgr" href="#/clans/pick">${ic('eye')}<span class="g"><b>Прогнозы на войны</b><small>Угадай победителей недели</small></span>${ic('r')}</a>`:''}</aside></div>`}
-function clansPage(r){const m=myClan(),T=[['','Война'],...(secOn('picks')?[['pick','Прогнозы']]:[]),['top','Лига'],['all','Все']],t=T.some(x=>x[0]===r[1])?r[1]:'',me_=m&&cwC(m);
+function clansPage(r){const m=myClan(),T=[['','Война'],...(secOn('picks')?[['pick','Прогнозы']]:[]),['top','Рейтинг'],['all','Все']],t=T.some(x=>x[0]===r[1])?r[1]:'',me_=m&&cwC(m);
  return tmHead(1)+`<div class="fl2 clt2"><nav class="seg" aria-label="Разделы кланов">${T.map(x=>`<a href="#/clans${x[0]?'/'+x[0]:''}"${x[0]===t?' aria-current="page"':''}>${x[1]}</a>`).join('')}</nav>${me_?`<span class="clm">${crest(me_)}<b>${me_.n}</b><button class="lnk" data-a="clq">Выйти</button></span>`:''}</div>`
  +(t===''?cwWar():t==='pick'&&secOn('picks')?(cpEnd(),cpPage()):t==='top'?clPage()
  :`${clEvery()}`)}
@@ -201,5 +201,5 @@ const FNX={askid(f,g){const v=f.i.value.trim(),go=U.idGo;if(nbId(g).num)S.pid[g]
  {n:'Напоминание за 5 минут',r:'solo',...b,set(){S.join={open:'ready'};S.mrd={id:'open',t:Date.now()+297e3}}},
  {n:'Клановая война, участник',r:'member',...b,go:'#/clans'},
  {n:'Клановая война, без клана',r:'solo',...b,go:'#/clans',set(){S.clan=0}},
- {n:'Лига кланов, участник',r:'member',...b,go:'#/clans/top'});
+ {n:'Рейтинг кланов, участник',r:'member',...b,go:'#/clans/top'});
 SG.push(['Первые шаги и напоминания',[1,2,3,4,5,6,7,8].map(x=>i+x)])}
