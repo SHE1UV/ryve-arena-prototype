@@ -63,7 +63,8 @@ function eyes(){const[x0,y0,w,h]=box(I.obychnaya);
   const R=r*(.30-.05*alert-.07*toast);
   c.save();c.beginPath();c.arc(x,y,r*.985,0,7);c.clip();
   const px=x+gx*r,py=y+gy*r,g=c.createRadialGradient(px,py-R*.2,0,px,py,R);g.addColorStop(0,'#1d1613');g.addColorStop(.9,'#0b0807');g.addColorStop(1,'#0b0807');c.fillStyle=g;c.beginPath();c.arc(px,py,R,0,7);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(px-R*.32,py-R*.36,R*.24,0,7);c.fill();
-  if(blink>.01){const yb=y-r+blink*r*2.02,l=c.createLinearGradient(0,y-r,0,y+r),k=coal>.5;l.addColorStop(0,k?'#3a3431':'#f79a2c');l.addColorStop(1,k?'#1f1b1a':'#dd7410');c.fillStyle=l;c.beginPath();c.moveTo(x-r*1.1,y-r*1.1);c.lineTo(x+r*1.1,y-r*1.1);c.lineTo(x+r*1.1,yb-r*.22*(1-blink));c.quadraticCurveTo(x,yb+r*.22*(1-blink),x-r*1.1,yb-r*.22*(1-blink));c.closePath();c.fill();c.strokeStyle=k?'#0f0c0b':'#8a3f08';c.lineWidth=r*.07;c.stroke()}
+  c.restore();c.save();c.beginPath();c.arc(x,y,r*1.07,0,7);c.clip();/* веко накрывает глаз целиком, вместе с краем */
+  if(blink>.01){const yb=y-r*1.07+blink*r*2.2,l=c.createLinearGradient(0,y-r,0,y+r),k=coal>.5;l.addColorStop(0,k?'#3a3431':'#f79a2c');l.addColorStop(1,k?'#1f1b1a':'#dd7410');c.fillStyle=l;c.beginPath();c.moveTo(x-r*1.1,y-r*1.1);c.lineTo(x+r*1.1,y-r*1.1);c.lineTo(x+r*1.1,yb-r*.22*(1-blink));c.quadraticCurveTo(x,yb+r*.22*(1-blink),x-r*1.1,yb-r*.22*(1-blink));c.closePath();c.fill();c.strokeStyle=k?'#0f0c0b':'#8a3f08';c.lineWidth=r*.07;c.stroke()}
   c.restore()})}
 /* пиксельные очки опускаются сверху и садятся на глаза */
 function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g),[x0,y0,w,h]=box(I.obychnaya),W=w*/*OW*/.84,H=W*I.ochki.height/I.ochki.width;c.save();alpha(g*4);c.drawImage(I.ochki,BX-W/2+/*OX*/0,y0+h*/*OY*/.30-H/2-46*(1-q),W,H);c.restore()}
