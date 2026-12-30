@@ -23,6 +23,7 @@ window.RYVE_CONFIG={
   services:false /* игровые услуги */
   /* перед запуском добавить demo:false: уйдут кнопки «Сценарии» и «Управление» внизу сайта */
  },
+ /* новости и мировые турниры идут по всем играм. Чтобы оставить только включённые игры, добавь в sections worldnews:false */
  /* игры целиком или по частям, например cs2:{on:true,shop:false,ladder:false}.
     Части: cups, teams, news, ladder, live, shop.
     На запуске работает только PUBG Mobile. Чтобы вернуть игру, поставь ей on:true */
