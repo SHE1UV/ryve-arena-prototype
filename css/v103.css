@@ -1,2 +1,2 @@
-/* v103: высокие значки в меню сцены не заходят на подпись */
-.shead .cats a img:is([src*="/nav/pp"],[src*="/nav/home"],[src*="/nav/prime"]){scale:1}.shead .cats a[aria-current] img:is([src*="/nav/pp"],[src*="/nav/home"],[src*="/nav/prime"]){scale:1.05}
+/* v103, v104: высокие значки в меню сцены не заходят на подпись */
+.shead .cats a img:is([src*="/nav/pp"],[src*="/nav/sets"],[src*="/nav/home"],[src*="/nav/prime"]){scale:1}.shead .cats a[aria-current] img:is([src*="/nav/pp"],[src*="/nav/sets"],[src*="/nav/home"],[src*="/nav/prime"]){scale:1.05}
