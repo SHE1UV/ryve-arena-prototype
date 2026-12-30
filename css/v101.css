@@ -5,7 +5,7 @@
  .gm1-b{justify-content:center}.gm1-c{margin-top:clamp(18px,1.8vw,34px);padding-top:0}
 }
 @media(min-width:1500px){.gm1-b{width:min(54%,1120px)}}
-.gm1-c i.lgo .gl{inset:0;margin:auto;height:auto;width:84%;max-height:64%;object-fit:contain;filter:drop-shadow(0 4px 10px #0009)}
+.gm1-c i.lgo .gl{inset:0;margin:auto;height:auto;width:84%;max-height:64%;object-fit:contain;filter:none}
 .gm1-c i.lgo .gl-metro{height:74%;max-height:none}
 /* купить сразу: всё по центру, цена и плюс на одной кнопке */
 .shq1{align-items:stretch;text-align:center}.shq1 .dlt{position:absolute!important;right:12px;top:12px;padding:4px 9px;border-radius:9px;background:var(--limebg);font-weight:600;font-size:12px!important;line-height:1.2}

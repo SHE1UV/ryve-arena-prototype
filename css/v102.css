@@ -1,0 +1,23 @@
+/* v102: живой арт магазина, картинки без теней */
+.gmv,.gmv i{position:absolute;display:block}
+.gmv{inset:0;z-index:-2;overflow:hidden;pointer-events:none;--ox:71%;--oy:46%}
+.gmv i{inset:0;background:50% 50%/cover no-repeat;transform-origin:var(--ox) var(--oy)}
+.gmv .sk{background-image:url(../assets/hero/nebo.webp);animation:nebo 60s ease-in-out infinite alternate}
+/* самолёт летит вперёд, облака уходят от рампы вдаль: два слоя сменяют друг друга без стыка */
+.gmv .cl{background-image:url(../assets/hero/oblaka.webp);mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 78%,#0000);mask:radial-gradient(closest-side,#000 78%,#0000);animation:oblaka 34s linear infinite}
+.gmv .cl.b{animation-delay:-17s;rotate:180deg}
+@keyframes nebo{from{scale:1.14}to{scale:1}}
+@keyframes oblaka{0%{scale:3.4;opacity:0}18%{opacity:.75}75%{opacity:.6}100%{scale:1.3;opacity:0}}
+.gm1[data-g=pubg]::before{display:none}
+.gm1 picture.gm1-f{display:block;position:absolute;z-index:-1;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;-webkit-mask:none;mask:none}
+.gm1 picture.gm1-f img{width:100%;height:100%;object-fit:cover;object-position:50% 36%;scale:1;transform:none}
+/* на компьютере проём рампы сдвинут вправо, под плитками только тёмная стена салона */
+@media(min-width:1001px){.gm1[data-g=pubg]{background:#060505}.gmv{left:34%;--ox:69%}.gm1 picture.gm1-f{left:9%;-webkit-mask:linear-gradient(90deg,#0000,#000 14%);mask:linear-gradient(90deg,#0000,#000 14%)}}
+@media(max-width:1000px){.gm1[data-g=pubg]{position:relative;isolation:isolate}.gm1[data-g=pubg] picture.gm1-f{position:relative;height:auto;aspect-ratio:1.55}
+ .gm1[data-g=pubg] .gmv{inset:0 0 auto;aspect-ratio:1.55;--ox:50%;--oy:44%}
+ .gm1[data-g=pubg] picture.gm1-f::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(#10111400,#101114)}}
+@media(min-width:601px) and (max-width:1000px){.gm1[data-g=pubg] picture.gm1-f,.gm1[data-g=pubg] .gmv{aspect-ratio:2.1}}
+@media(prefers-reduced-motion:reduce){.gmv i{animation:none}.gmv .cl{opacity:.5}.gmv .cl.b{display:none}}
+/* товар сам по себе, без тени и отражения */
+.shq1>img{-webkit-box-reflect:unset;margin-bottom:14px}
+.gm1-c i.lgo .gl-miravix{width:90%}

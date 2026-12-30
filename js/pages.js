@@ -212,11 +212,11 @@ function calendar(){if(S.x==='calerr')return`<section class="card cal"><div clas
 /* раздел: картинка настоящего товара и цвет мягкой подсветки под ним */
 /* порядок разделов в блоке игры */
 /* в блоке игры стоят сами товары, а не значки разделов */
-const GCI=new Set(['uc','pp','sets','miravix','bentley','metro','prime','home']);
+const GCI=new Set(['uc','pp','sets','bentley','metro','prime','home']);
 /* картинка раздела. В узком меню сцен у Bentley и Metro остаются логотипы: мелко они читаются лучше */
 const gcI=(g,c,small)=>{const i=c.way?'uc':c.id;return g==='pubg'&&GCI.has(i)&&!(small&&c.ic.endsWith('.svg'))?'shop/nav/'+i+'.webp':'shop/'+c.ic+(c.ic.includes('.')?'':'.webp')};
 /* у этих разделов вместо товара только фирменный знак */
-const GCL={bentley:'nav-bentley',metro:'nav-metro'};
+const GCL={miravix:'nav-xsuit',bentley:'nav-bentley',metro:'nav-metro'};
 const SHO=['uc-id','uc-code','pp','sets','miravix','bentley','metro','prime','home'];
 /* быстрая покупка: по одному ходовому товару из раздела */
 const SHQ=['uc-id/i660','pp/p100','prime/prime1m','sets/ice','home/h100','uc-code/c1800','uc-id/i325'];
@@ -226,7 +226,7 @@ const shqL=()=>{const o=lastBuy(),no=o?o.items.map(i=>i.k):[],was=guest()?[]:[..
 const shQuick=()=>{const l=shqL();return l.length<3?'':`<div class="sec"><h2>Купить сразу</h2></div><div class="shq">${l.map(i=>{const q=S.cart[i.k]||0;return`<article class="card shq1" data-key="q-${i.k}">${i.was?'<em>Снова</em>':''}${pic(HD.has(i.img)?i.img.replace('shop/','shop/hd/'):i.img)}${dlTag(i.k)}<b>${i.name}</b><small>${i.C.way?i.C.n.replace('UC ','').replace(/^./,x=>x.toUpperCase()):i.C.n}</small><div>${q?qtyUI(q,i.k):`<button class="b shb" data-a="add" data-v="${i.k}" aria-label="Добавить ${i.name}, ${rub(i.p)}"><span class="num">${rub(i.p)}</span>${ic('plus')}</button>`}</div></article>`}).join('')}</div>`};
 /* в магазине одна игра: её блок на всю ширину, внутри сразу все разделы. Под ним прошлая покупка и ходовые товары */
 function gc1(){const l=GC.filter(x=>gcOn(x[0]));if(l.length!==1)return'';const[k,i,n]=l[0],pos=x=>{const q=SHO.indexOf(x.id);return q<0?99:q},C=shopG(k).cats.filter((x,j,a)=>!x.way||a.find(y=>y.way)===x).sort((a,b)=>pos(a)-pos(b));
- return`<section class="gm1" data-g="${k}"><picture>${k==='pubg'?'<source media="(min-width:1001px)" srcset="assets/hero/magazin-fon.webp">':''}${pic(k==='pubg'?'hero/magazin-centr.webp':i)}</picture>${k==='pubg'?'<span class="gm1-m" aria-hidden="true"></span><img class="gm1-f" loading="lazy" src="assets/hero/magazin-boec.webp" alt="" draggable="false">':''}<div class="gm1-b"><h2>${n}</h2><p>${k==='pubg'?'UC и предметы на твой ID или кодом':l[0][3]}</p><nav class="gm1-c" aria-label="Разделы ${n}">${C.map(c=>`<a href="#/shop/${k}/${c.id}" data-key="gc-${c.id}">${GCL[c.id]?`<i class="lgo"><img class="gl gl-${c.id}" src="assets/shop/${GCL[c.id]}.svg" alt="" draggable="false"></i>`:`<i>${pic(gcI(k,c))}</i>`}<span><b>${c.way?'UC':c.n}</b><small class="num">от ${rub(Math.ceil(Math.min(...all(c).map(x=>x.p))))}</small></span></a>`).join('')}</nav></div></section>${repCard()}${k==='pubg'?shQuick():''}`}
+ return`<section class="gm1" data-g="${k}">${k==='pubg'?`<div class="gmv" aria-hidden="true"><i class="sk"></i><i class="cl"></i><i class="cl b"></i></div><picture class="gm1-f"><source media="(min-width:1001px)" srcset="assets/hero/rampa.webp">${pic('hero/rampa-centr.webp')}</picture>`:`<picture>${pic(i)}</picture>`}<div class="gm1-b"><h2>${n}</h2><p>${k==='pubg'?'UC и предметы на твой ID или кодом':l[0][3]}</p><nav class="gm1-c" aria-label="Разделы ${n}">${C.map(c=>`<a href="#/shop/${k}/${c.id}" data-key="gc-${c.id}">${GCL[c.id]?`<i class="lgo"><img class="gl gl-${c.id}" src="assets/shop/${GCL[c.id]}.svg" alt="" draggable="false"></i>`:`<i>${pic(gcI(k,c))}</i>`}<span><b>${c.way?'UC':c.n}</b><small class="num">от ${rub(Math.ceil(Math.min(...all(c).map(x=>x.p))))}</small></span></a>`).join('')}</nav></div></section>${repCard()}${k==='pubg'?shQuick():''}`}
 const GC=[['pubg','hero/card-pubg.webp','PUBG Mobile','UC, ПП и предметы','60% 8%'],['valorant','hero/card-val.webp','VALORANT','VP и подарочные коды','50% 30%'],['ml','hero/card-ml.webp','Mobile Legends','Алмазы и пропуски','50% 40%']];
 const shopFrom=g=>Math.min(...SHOP[g].cats.flatMap(all).map(i=>i.p));
 const gcOn=k=>gmOn(k,'shop')&&shOn(k);
