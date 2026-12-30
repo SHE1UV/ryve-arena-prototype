@@ -1,0 +1,6 @@
+/* v106: верх магазина */
+.shi{height:48px;padding:0 14px 0 12px;gap:10px;flex:none;background:var(--p1);border:1px solid var(--line);text-align:left}.shi svg{width:20px;height:20px;opacity:.75}.shi span{display:grid;line-height:1.15}.shi small{font-size:11px;font-weight:500;opacity:.62}.shi b{font-size:13.5px}
+.sho{position:relative;flex:none;width:48px;height:48px;background:var(--p1)}.sho u{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--ac,#C8FF3D);color:#0B0D08;font:700 11px/19px Onest,sans-serif;text-align:center;text-decoration:none}
+.shp .srch .inp,.shp .shi,.shp .sho{height:48px;min-height:48px}.shp .sho{width:48px}.shp{align-items:center}.shp .srch svg{top:50%;translate:0 -50%}
+@media(max-width:600px){.shp .shi{padding:0 11px 0 10px;gap:8px}.shp .srch{min-width:0}.shp .srch .inp{min-width:0}}
+@media(max-width:360px){.shp .shi span{display:none}.shp .shi{width:48px;padding:0;justify-content:center}}
