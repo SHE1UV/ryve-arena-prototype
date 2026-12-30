@@ -11,7 +11,7 @@ const PCI={pubg:['hero/pubg.webp',.862,.5,1],cs2:['cups/cs-gaz.webp',.6,.5,1],do
 const PCS={'В тройке':'В тройке','Устранений за матч':'Устранения','Урон за матч':'Урон','Среднее место':'Место','Победы':'Победы','В голову':'В голову','Убийств за матч':'Убийства','Смертей за матч':'Смерти'};
 const tmTag=n=>{const t=tmOf(n);return t||null};
 function pcData(n,g){if(!GAMES[g]||!gmOn(g))return null;const h=pHist(n,g);if(!h.length)return null;const on=pmOn(n,g),r=pRate(n,g),t=on?PCT[3]:pcTier(r);
- return{card:1,n,g:g,ti:'Карточка игрока',big:on?h.length+'/'+PM:nf(r),lab:on?'стартовые':'рейтинг',tier:on?'Новый игрок':t[1],c:t[2],c2:t[3],tm:tmTag(n),st:pKpi(n,g).map(k=>[PCS[k[0]]||k[0],kv(k)]),aw:pAw(n).filter(a=>a.on).slice(0,3),fm:h.slice(0,8).reverse().map(x=>[x.p||(x.w?'В':'П'),x.ok]),img:PCI[g][0],
+ return{card:1,n,g:g,ti:'Карточка игрока',big:on?h.length+'/'+PM:nf(r),lab:on?'стартовые':'рейтинг',tier:on?'Новый игрок':'Уровень '+lvOf(r).n,c:t[2],c2:t[3],tm:tmTag(n),st:pKpi(n,g).map(k=>[PCS[k[0]]||k[0],kv(k)]),aw:pAw(n).filter(a=>a.on).slice(0,3),fm:h.slice(0,8).reverse().map(x=>[x.p||(x.w?'В':'П'),x.ok]),img:PCI[g][0],
  say:`${n}, ${gmO(g).n}: ${on?'стартовые матчи':'рейтинг '+nf(r)} на RYVE ARENA`,to:'#/player/'+encodeURIComponent(n)+'/'+g,gl:n===me()?myG().filter(k=>GAMES[k]):[]}}
 const pcPath=(x,X,Y,w,h)=>{const c=w*.13,r=w*.055;x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+w-r,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r);x.lineTo(X+w,Y+h-c);x.lineTo(X+w-c,Y+h);x.lineTo(X+c,Y+h);x.lineTo(X,Y+h-c);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath()};
 const pcF=w=>n=>`${w} ${n}px Onest, system-ui, sans-serif`;

@@ -1,0 +1,57 @@
+/* v107 */
+/* шапки страниц: ниже, картинка видна целиком и стоит справа, слева текст на чистом фоне */
+@media(min-width:861px){
+ .cupage,.cupage.evpg{height:clamp(196px,14.500vw,232px);padding:24px 28px;padding-right:calc(clamp(196px,14.500vw,232px)*1.78 + 40px);background:linear-gradient(100deg,#101319,#0b0d11)}
+ .cupage>img:not(.cbl),.cupage>picture,.cupage.evpg>img:not(.cbl),.cupage.csw>img{left:auto!important;right:0;top:0;width:auto!important;height:100%!important;aspect-ratio:16/9;object-fit:cover;object-position:var(--p,50% 40%);-webkit-mask:linear-gradient(90deg,#0000,#000 16%);mask:linear-gradient(90deg,#0000,#000 16%)}
+ .cupage>.cbl{display:none}
+ .cupage::before{content:none}
+ .cupage>h1{max-width:none;font-size:clamp(26px,2.5vw,38px)}
+ .cupage{justify-content:center;padding-left:84px}
+ .cupage .ib{left:22px;top:22px}
+}
+.nwp .nwd{margin:8px 0 0;font-size:16px;line-height:1.45;color:#C9CDD6;max-width:56em;text-wrap:pretty}
+.nwp h1{margin-top:10px}
+@media(max-width:860px){.nwp .nwd{font-size:15.500px}}
+.nwa{font-size:16.500px}
+/* папки чатов: одинаковая ширина, ровно под поиском */
+.cfd{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:6px 12px 0;overflow:visible}
+.cfd button{justify-content:center;padding:0 4px;min-width:0}
+.cfd [aria-pressed=true]::after{left:14px;right:14px}
+/* уровни рейтинга */
+.rkb{position:relative;display:inline-grid;place-items:center;width:26px;height:28px;flex:none;vertical-align:middle;color:var(--lc)}
+.rkb svg{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--lc) 12%,#0c0e12);stroke:#ffffff24;stroke-width:3.4;stroke-linejoin:round}
+.rkb svg .f{fill:none;stroke:var(--lc);stroke-linecap:round}
+.rkb b{position:relative;font-size:12px!important;font-weight:800!important;line-height:1;letter-spacing:-.02em;color:var(--lc)}
+.rkb.xl{width:88px;height:97px}.rkb.xl svg{stroke-width:2.6}.rkb.xl b{font-size:38px!important}
+.lvh{display:grid;grid-template-columns:auto minmax(150px,auto) minmax(0,1fr);gap:8px 22px;align-items:center;margin-bottom:18px}
+.lvh h2{margin:0 0 2px;font-size:14px;font-weight:500;color:var(--t2)}.lvh strong{display:block;font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.03em}.lvh small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:13px;color:var(--t2)}.lvh .up,.rfc .up,.rta .up{color:var(--lime)}
+.lvh .lnk{min-height:32px;padding:0;font-size:13px}
+.lvh-p>div{display:flex;justify-content:space-between;font-size:13px;color:var(--t2);margin-bottom:8px}.lvh-p>div span:first-child{color:var(--tx);font-weight:600}.lvh-p .bar{display:block;height:8px;border-radius:8px;background:#ffffff14;overflow:hidden}.lvh-p .bar i{display:block;height:100%;border-radius:8px;background:var(--lc)}.lvh-p p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;font-size:14px}
+.lvf{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 18px;text-align:left!important}.lvf small{color:var(--t2);font-size:13px}
+.pfh-n h1 .rkb{margin-left:10px;width:32px;height:35px;translate:0 -3px}.pfh-n h1 .rkb b{font-size:15px!important}
+.ldp b .rkb,.ldl .g b .rkb{width:22px;height:24px;margin-right:7px;translate:0 -1px}.ldp b .rkb b,.ldl .g b .rkb b{font-size:10.5px!important}
+.pl-c .tm-h>.rkb{margin-left:auto;width:32px;height:35px}.pl-c .tm-h>.rkb b{font-size:14px!important}
+.rfc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:16px 20px;margin-top:14px}.rfc.n{grid-template-columns:auto 1fr;gap:14px}.rfc.n p{color:var(--t2);font-size:14px}
+.rfc-s{display:flex;align-items:center;gap:10px}.rfc-s span:not(.rkb){display:grid}.rfc-s.r span:not(.rkb){text-align:right}.rfc-s b{font-size:17px}.rfc-s small{font-size:12px;color:var(--t2)}.rfc-s .rkb{width:36px;height:40px}.rfc-s .rkb b{font-size:16px!important}
+.rfc-b{height:8px;border-radius:8px;background:#ffffff1f;overflow:hidden}.rfc-b i{display:block;height:100%;background:var(--lime);border-radius:8px 0 0 8px}.rfc-m p{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:13px;color:var(--t2)}.rfc-m p b{color:var(--tx)}.rfc-m .rfc-d{margin-top:3px}
+.rta{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:16px;background:#ffffff0a}.rta .g{display:grid;flex:1}.rta small{color:var(--t2);font-size:13px}.rta strong{font-size:22px}.rta .rkb{width:36px;height:40px}.rta .rkb b{font-size:16px!important}
+.pmr p .rkb{margin-right:8px}
+.rtl{list-style:none;margin:0;padding:0}.rtl li{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 10px;border-top:1px solid var(--line)}.rtl li:first-child{border:0}.rtl li>b:first-child{width:22px;text-align:center;color:var(--t2)}.rtl li>b:last-child{min-width:52px;text-align:right}.rtl .g{flex:1;min-width:0}.rtl .my{background:var(--limebg);border-radius:14px}
+.lvl10{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 6px}.lvl10 li{display:grid;justify-items:center;gap:5px}.lvl10 .rkb{width:42px;height:46px}.lvl10 .rkb b{font-size:18px!important}.lvl10 small{font-size:12px;color:var(--t2)}
+.rtx li{align-items:flex-start;line-height:1.45}
+.rtk{margin-left:auto}.lrt .gap td{height:12px;padding:0;border:0}.ltb.rate .rkb{margin:0 auto}
+@media(max-width:600px){.lvh{grid-template-columns:auto 1fr;gap:14px 16px}.lvh-p{grid-column:1/-1}.rkb.xl{width:72px;height:79px}.rkb.xl b{font-size:31px!important}.lvh strong{font-size:38px}.lvf{display:block}.lvf small{display:block;margin-bottom:6px}.rfc{gap:12px;padding:14px}.rfc-s{flex-direction:column;gap:5px;align-items:flex-start}.rfc-s.r{flex-direction:column-reverse;align-items:flex-end}.rfc-m p span{white-space:nowrap}.rfc-m .rfc-d{flex-wrap:wrap;justify-content:center;gap:0 12px}.rtk{margin-left:0}}
+
+/* арена из огней: подарки ПП и «Дом» */
+.arh{position:absolute;top:0;bottom:0;transition:opacity .45s}
+.arc,.ar3{position:absolute;inset:0;width:100%;height:100%}
+.ar3{touch-action:pan-y;cursor:grab}.ar3:active{cursor:grabbing}
+.arn{position:absolute;left:0;right:0;top:72%;text-align:center;pointer-events:none;text-shadow:0 2px 18px #000,0 0 40px #000c}
+.arn b{display:block;font-weight:800;font-size:clamp(34px,5.2vw,84px);line-height:1;letter-spacing:-.02em}
+.arn small{display:block;margin-top:6px;font-size:clamp(12px,1vw,15px);color:#dfe2ea}
+.arh.off .arc{background:radial-gradient(60% 50% at 50% 70%,#1c1a16,#050506)}
+@media(max-width:860px){.arn{top:70%}.arn b{font-size:clamp(34px,10vw,56px)}}
+/* сейф чуть меньше кадра: края уходят в чёрный */
+.svx[data-s=prime]{background:#000}
+.svx[data-s=prime]>.bg{-webkit-mask:linear-gradient(#0000,#000 9% 92%,#0000),linear-gradient(90deg,#0000,#000 5% 95%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 9% 92%,#0000),linear-gradient(90deg,#0000,#000 5% 95%,#0000);mask-composite:intersect}
+@media(max-height:560px){.arn{top:77%}.arn b{font-size:30px}.arn small{margin-top:2px;font-size:12px}}
