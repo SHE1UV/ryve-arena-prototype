@@ -221,6 +221,7 @@ Object.assign(A4,{
  awa(){U.awA=!U.awA;render()}, hsa(){U.hsA=!U.hsA;render()},
  back(){U.pBack?location.hash=U.pBack:location.hash='#/ladder'},
  rep(v){need(()=>{const o=S.orders.find(o=>o.id===v);if(!repOk(o))return;const l=repIt(o);if(!repIdOk(l)){l.forEach(i=>setQ(i.k,i.q));location.hash='#/checkout';return toast('Укажи ID, и заказ готов',{ic:'user'})}
+  if(srvOn())return svNew(l,Object.fromEntries(repNeed(l).flatMap(g=>g==='ml'?[['ml',S.pid.ml],['mlz',S.pid.mlz]]:[[g,S.pid[g]]])));
   const n={id:'R-'+(1042+S.orders.length),sum:l.reduce((s,i)=>s+i.p*i.q,0),bon:0,st:0,tm:{n:Date.now()},to:repNeed(l).map(g=>S.pid[g]).join(', '),items:l.map(({k,name,sub,q,p,img})=>({k,name,sub,q,p,img}))};S.orders.unshift(n);location.hash='#/order/'+n.id;toast('Заказ собран, осталось оплатить',{ic:'cart'})})},
  psg(v){const w=psTake(v);if(!w)return psOpen().includes(v)?psAsk():undefined;render();toast('Твоё: '+w.t,{ic:'gift',go:w.k==='f'?['Надеть','#/bonus']:w.k==='s'?['К колесу','#/bonus']:w.k==='u'?['Заказ','#/order/'+S.orders[0].id]:null})},
  psall(){const l=psOpen().map(psTake).filter(Boolean);render();if(psOpen().length&&!l.length)return psAsk();if(l.length)open_('Твои награды',`<div class="psgs">${l.map(w=>`<div>${w.a}<small>${w.t}</small></div>`).join('')}</div><button class="b go w" data-a="close">Отлично</button>`)},

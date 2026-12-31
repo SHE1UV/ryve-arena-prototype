@@ -20,7 +20,7 @@ const catOn=(g,c)=>gmOn(g,'shop')&&cfOn('i.'+g+'/'+c);
 const CFG_S=[['Соревнования',[['cups','Турниры','cup'],['create','Создание турниров','plus','Мастер по шагам и пульт организатора'],['ladder','Недельные дуэли 1×1','lad'],['league','Большие серии','crown','Включать, когда наберётся по 100 игроков на серию'],['live','Прямой эфир','eye'],['clips','Клипы','play','Нужны хранилище видео и проверка роликов'],['calendar','Календарь','cal'],['orgs','Организаторы','ok'],['payouts','Выплаты','cup'],['control','Место судьи','shield','Матчи дня, споры, жалобы и фото']]],
  ['Команды и игроки',[['teams','Команды','team'],['battles','Бои команд','swords'],['plan','Расписание команды','cal'],['subs','Замена перед матчем','user'],['clans','Кланы, войны и рейтинг кланов','swords','Включать, когда появится хотя бы 8 живых кланов'],['picks','Прогнозы','eye','Работают вместе с кланами'],['players','Профили игроков','user'],['medals','Медали игроков','cup','Нужна настоящая история матчей'],['recap','Итоги месяца','spark','Нужен хотя бы месяц матчей']]],
  ['Общение и новости',[['chat','Общение','chat'],['news','Новости','news'],['worldnews','Новости и мировые турниры других игр','news','Игра видна в новостях, даже если её турниры, команды и магазин закрыты'],['stories','Важное в сторис','spark'],['events','События','fire'],['promo','Баннеры на главной','img']]],
- ['Магазин и бонусы',[['shop','Магазин','shop'],['bonus','Бонусы и розыгрыши','gift'],['friends','Пригласи друга','team'],['wheel','Колесо и бонус дня','spark','Возвращает по привычке, полезно от 1 000 игроков'],['pass','Сезонный пропуск','crown','Нужны задания с сервера и свои награды'],['services','Игровые услуги','wrench','Закрыты до решения по формату']]],
+ ['Магазин и бонусы',[['shop','Магазин','shop'],['bonus','Бонусы и розыгрыши','gift'],['friends','Пригласи друга','team'],['wheel','Колесо и бонус дня','spark','Возвращает по привычке, полезно от 1 000 игроков'],['pass','Сезонный пропуск','crown','Нужны задания с сервера и свои награды'],['weekly','Недельные наборы в магазине','clock','Перед включением проверь цены и состав'],['services','Игровые услуги','wrench','Закрыты до решения по формату']]],
  ['Помощь и служебное',[['help','Помощь','help'],['support','Кнопка поддержки справа внизу','chat'],['rules','Правила турниров и возврат','info'],['demo','Кнопки «Сценарии» и «Управление»','gear','Выключить перед запуском']]]];
 const CFS=CFG_S.flatMap(x=>x[1]);
 const CFG_G=[['cups','Турниры'],['teams','Команды'],['news','Новости'],['ladder','Недельные дуэли'],['live','Эфир'],['shop','Магазин']];
@@ -35,6 +35,8 @@ const shOn=g=>CFR.sh[g].some(c=>catOn(g,c.id));
 const cfSet=(l,k,f)=>{CFR[k]=CFR[k]||[...l];l.splice(0,l.length,...CFR[k].filter(f))};
 function cfApply(){
  for(const g in SHOP){CFR.sh[g]=CFR.sh[g]||[...SHOP[g].cats];const l=CFR.sh[g].filter(c=>catOn(g,c.id));if(l.length)SHOP[g].cats.splice(0,SHOP[g].cats.length,...l)}
+ /* недельные наборы лежат в каталоге отдельно и встают второй вкладкой */
+ {const s=CFR.sh.pubg&&CFR.sh.pubg.find(x=>x.week);if(s){s.base=s.base||s.items;if(secOn('weekly')){s.modes=[['Обычные',s.base],['Недельные',s.week]];delete s.items}else{s.items=s.base;delete s.modes}}}
  cfSet(CUPS,'cups',c=>gmOn(c.g,'cups')&&(!c.org||secOn('orgs')));cfSet(TEAMS,'teams',t=>gmOn(t.g,'teams'));cfSet(PLAYERS,'pl',p=>gmOn(p.g,'teams'));
  cfSet(EVENTS,'ev',e=>gmOn(e.g||'pubg','news')&&(!e.org||secOn('orgs'))&&(e.ty!=='gift'||bnOn()));cfSet(NEWS,'news',n=>(gmOn(n.rg||n.g,'news')||n.g!=='ryve'&&nwWide())&&(n.id!=='give'||bnOn()));cfSet(SERV,'serv',s=>gmOn(s.g));cfSet(LV,'lv',x=>gmOn(x.g,'live'));cfSet(LD,'ld',x=>gmOn(x.g,'ladder'));cfSet(PROMO,'pr',p=>gmOn(p.g)&&(p.to?rtOn(p.to):!p.ev||EVENTS.some(e=>e.id===p.ev)));cfSet(FAQ,'faq',x=>!x[4]||x[4].some(g=>gmOn(g)));document.documentElement.classList.toggle('g1',g1())}
 /* после отрисовки прячем ссылки, которые ведут в выключенные места */
@@ -58,8 +60,8 @@ const cfHas=(g,b)=>b==='shop'?!!SHOP[g]:b==='ladder'?(CFR.ld||LD).some(x=>x.g===
 const cfAll=()=>[...CFS.map(x=>'s.'+x[0]),...Object.keys(AG).flatMap(g=>['g.'+g,...CFG_G.map(x=>'g.'+g+'.'+x[0])]),...Object.keys(CFR.sh).flatMap(g=>CFR.sh[g].map(c=>'i.'+g+'/'+c.id))];
 const cfAllOn=()=>cfAll().every(cfOn);
 const ACF={
- cfall(){const p=cfOn('s.pass');CFL={};cfAll().forEach(k=>{if(!cfBase(k))CFL[k]=1});cfKeep();if(!p)return location.reload();render();toast('Включено всё, что есть на сайте')},
- cft(v){const on=!cfOn(v);if(on===cfBase(v))delete CFL[v];else CFL[v]=on?1:0;cfKeep();if(v==='s.pass')return location.reload();render()},
- cfres(){const p=cfOn('s.pass');CFL={};cfKeep();if(p!==cfOn('s.pass'))return location.reload();render();toast('Стоит набор для запуска')},
+ cfall(){const p=cfOn('s.pass')&&cfOn('s.weekly');CFL={};cfAll().forEach(k=>{if(!cfBase(k))CFL[k]=1});cfKeep();if(!p)return location.reload();render();toast('Включено всё, что есть на сайте')},
+ cft(v){const on=!cfOn(v);if(on===cfBase(v))delete CFL[v];else CFL[v]=on?1:0;cfKeep();if(v==='s.pass'||v==='s.weekly')return location.reload();render()},
+ cfres(){const p=cfOn('s.pass'),w=cfOn('s.weekly');CFL={};cfKeep();if(p!==cfOn('s.pass')||w!==cfOn('s.weekly'))return location.reload();render();toast('Стоит набор для запуска')},
  cfdl(){const t='/* RYVE ARENA: что включено на сайте. Чего здесь нет, то включено. */\nwindow.RYVE_CONFIG='+JSON.stringify(cfOut(),null,1)+';\n',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download='config.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 };
