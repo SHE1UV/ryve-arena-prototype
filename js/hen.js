@@ -222,7 +222,7 @@ texture(x-14,y-15,28,30,(1-blink)**4*(.29+.27*toast+.16*iris)*(1-target*.999)*(.
 pop();oval(0,0,rx,ry,null,1.98+.57*toast);pop()
 }
 function wing(){
-save();move(102,91);turn(-flap*1.33-.046*sin(t*3.52)-.13*drag);scale(1-.095*flap,1+.043*flap);c.transform(1,.15*drag,-.14*drag,1,0,0);move(-102,-91);
+const wr=o.wr||0,wk=1-min(1,abs(wr));save();move(102,91);turn(wr+(-flap*1.33-.046*sin(t*3.52)-.13*drag)*(.25+.75*wk));scale(1-.095*flap,1+.043*flap);c.transform(1,.15*drag,-.14*drag,1,0,0);move(-102,-91);
 const p='M92.6 86.6 C91.4 98 82 104 77.3 110.6 Q73.6 117.1 82.4 114.9 Q74.8 122.8 86.4 121.3 Q84 127.5 96.6 120 C105 114 111.2 104 110.4 94.6';
 save();move(0,2.3);shape('M76 111 Q79 136 101 118 Q111 106 111 97 Q99 117 81 110Z','#6c20084d');pop();
 save();let w=shape(p,grad(102,89,85,124,mix(0xff9d00,0x392826,scorch),mix(0xff9801,0x392827,scorch),mix(0xff9504,0x59311b,scorch),mix(0xab7542,0x332621,scorch)));c.clip(w);
@@ -230,10 +230,10 @@ shape('M74 112 L84 110 L85 116 L89 115 L88 119 L95 117 L89 126 L73 124Z',grad(76
 shape('M94 87 Q96 96 79 113 L76 114 L84 99Z','#fff7ccbf');
 if(toast){save();alpha(toast);shape('M92 101 L101 95 L98 106 L90 111 L94 105 L88 106Z M105 96 L109 103 L102 113 L99 108Z',mix(0xab4810,0x150f0e,scorch));pop()}
 if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40352d','#362a26','#160f10'));edge('M78 109 L86 108 L91 99 L98 98 L102 91',1);edge('M85 106 L90 101 M98 110 L101 107',1,'#ef713f');pop()}texture(72,85,41,41,.70+.13*toast);pop();
-shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);pop()
+shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);if(o.wm!=null)chasy(c,o.wm,wr,o.wz||0);pop()
 }
 /* пиксельные очки опускаются сверху и садятся на глаза */
-function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);if(o.hat)scale(.62);ochki(c);pop()}
+function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);if(o.hat)scale(.94);ochki(c);pop()}
 function bird(){bird0()}
 function bird0(){
 save();move(76+1.85*small-1.9*coal+.44*sin(t*3.6),144-hop+1.24*small+.45*scorch-.78*coal-43*down);
@@ -253,11 +253,11 @@ shape('M24 128 Q19 119 35 86 L40 70 Q37 94 32 107 Q29 117 32 133Z',grad(23,110,3
 shape('M102 64 Q124 96 136 71 L139 83 Q128 102 112 83Z',grad(120,86,115,93,'#ffba4755','#ff6c1100'));pop()}
 pop();c.lineWidth=1.38+.42*toast;c.strokeStyle='#120a08';c.stroke(body);
 save();move(68,31);turn(.049*sin(t*4.81)+flap*.1-.071*crane+.084*sin(t*9.12)*alert+.14*drag);move(-68,-31);
-shape('M67 40 Q74 32 88 34 L80 23 L69 25Z','#ad4a0b88');
+if(!o.hat){shape('M67 40 Q74 32 88 34 L80 23 L69 25Z','#ad4a0b88');
 let crest=shape('M66.8 39.4 C61.3 36.2 65.4 21.3 75.4 15.4 C84.2 10.1 93 9.5 81.5 20.7 Q94 15.8 88.2 26.4 Q94 27.1 88 31.7 C80.4 31.8 74.4 29.1 66.8 39.4Z',grad(73,15,84,31,mix(0xdc4b3b,0x421f20,scorch),mix(0xbd2c23,0x511f23,scorch),mix(0x9a251b,0x1c1515,scorch)),1.9);
-save();c.clip(crest);alpha(1-scorch);shape('M66 38 Q62 19 86 13 Q70 19 66 38Z','#ff9985');if(toast){alpha(toast);shape('M67 36 L70 25 L73 28 L79 14 L78 21 L90 20 L83 26 L88 25 L77 30Z','#fd9a13');oval(73,26,1.8,1.1,'#752409',0,-.8)}pop();save();c.clip(crest);texture(62,9,33,34,.67);pop();shape('M75.7 26 Q80.7 22.3 85 20.2 L82 19.6Z M83.2 29.1 L91 24 L88 27Z','#2e120d');pop();
+save();c.clip(crest);alpha(1-scorch);shape('M66 38 Q62 19 86 13 Q70 19 66 38Z','#ff9985');if(toast){alpha(toast);shape('M67 36 L70 25 L73 28 L79 14 L78 21 L90 20 L83 26 L88 25 L77 30Z','#fd9a13');oval(73,26,1.8,1.1,'#752409',0,-.8)}pop();save();c.clip(crest);texture(62,9,33,34,.67);pop();shape('M75.7 26 Q80.7 22.3 85 20.2 L82 19.6Z M83.2 29.1 L91 24 L88 27Z','#2e120d');pop();}
 if(red){save();alpha(red);shape('M48 44 L51 35 L53 38 L58 30 L59 32 L65 26 L67 34 L70 41 L60 42Z',mix(0xf79c17,0x382928,scorch));edge('M48 44 L51 35 L53 38 L58 30 L59 32 L65 26',1.8);shape('M103 69 L108 75 L109 72 L111 80 L113 78 L115 84 L112 88 L100 73Z',mix(0xfaa51c,0x382928,scorch));edge('M103 69 L108 75 L109 72 L111 80 L113 78 L115 83 M36 80 L33 84 L32 81 L29 91',1.65);pop()}
-save();move(69+crane*1.15,65-1.14*alert);turn(.051*crane);move(-69,-65);eye(45.53,57.63,.41,9.41,12.85,false);eye(95.24,53.66,-.43,10.54,13.31,true);
+save();move(69+crane*1.15,65-1.14*alert);turn(.051*crane);move(-69,-65);/* шлем сидит на голове под глазами и клювом, ремешок проходит под подбородком */if(o.hat&&o.hat.i.naturalWidth){const h=o.hat,q=h.w*h.i.naturalHeight/h.i.naturalWidth;save();move(h.x,h.y);turn(h.r||0);c.drawImage(h.i,-h.w/2,-q/2,h.w,q);pop()}eye(45.53,57.63,.41,9.41,12.85,false);eye(95.24,53.66,-.43,10.54,13.31,true);
 let open=(.21+flap*2.1+.2*sin(t*4.5)+3.1*alert)*(1-.64*scorch);
 save();move(69,70+open);turn(.055*sin(t*5.25)-.131*flap-.08*drag);
 let flesh=grad(2,0,9,13,mix(0x9b2518,0x2d1414,scorch),mix(0xd33c30,0x381c1c,scorch),mix(0x921b19,0x231515,scorch));
@@ -271,7 +271,7 @@ shape('M-12.1 0 L-.4 -8.7 L13.2 -5.8 L9 -3 L-1 -.8Z',grad(0,-8,1,0,mix(0xffdd52,
 edge('M-6 -4 L-.4 -7.4 L9 -5.5',.96,mix(0xfffee6,0x675648,scorch));if(toast){save();alpha(toast);shape('M-7 -2 L-2 -6 L-1 -3 L4 -6 L11 -5 L7 -3 L5 -4 L3 -2 L3 1 L-3 2Z','#3529209e');pop()}pop();
 save();c.clip(new Path2D('M57 66.3 L68.6 58.55 L80.5 61.55 L77.8 63.6 L68 65.8Z'));texture(54,56,31,15,.8);pop();
 if(o.gl>.002)specs();
-/* шлем сидит на голове и двигается вместе с ней */if(o.hat&&o.hat.i.naturalWidth){const h=o.hat,q=h.w*h.i.naturalHeight/h.i.naturalWidth;save();move(h.x,h.y);turn(h.r||0);c.drawImage(h.i,-h.w/2,-q/2,h.w,q);pop()}
+
 pop();wing();pop()
 }
 const clock=time;
@@ -282,6 +282,11 @@ pop()}
 
 const SRC=['assets/sceny/hen-detali.webp','assets/sceny/pepel.webp'];let IM=null;
 const load=()=>IM||(IM=Promise.all(SRC.map((s,n)=>{const i=new Image;i.src=s;const p=i.decode().then(()=>i);return n?p.catch(()=>null):p})).then(a=>{return a}).catch(e=>{IM=null;throw e}));
+/* наручные часы: ремешок поперёк крыла, циферблат всегда стоит ровно. m: минуты после 20:00 */
+function chasy(c,m,a,z){c.save();c.translate(90.5,107);c.save();c.rotate(-.88);c.beginPath();c.roundRect(-4.2,-14,8.4,28,2.2);c.fillStyle='#2b2f27';c.fill();c.lineWidth=1.5;c.strokeStyle='#120a08';c.stroke();c.restore();c.rotate(-a+Math.sin(z*60)*.13*Math.min(1,z*3));
+ c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#4a4f45';c.fill();c.lineWidth=1.7;c.strokeStyle='#120a08';c.stroke();c.beginPath();c.arc(0,0,8.7,0,7);c.fillStyle='#f6ecd2';c.fill();c.lineWidth=.8;c.stroke();
+ c.fillStyle='#e2452f';c.beginPath();c.moveTo(0,0);c.arc(0,0,8.2,-Math.PI/2-Math.PI/15,-Math.PI/2);c.fill();c.lineCap='round';c.strokeStyle='#120a08';for(let i=0;i<12;i++){const q=i*Math.PI/6;c.lineWidth=i%3?.6:1.2;c.beginPath();c.moveTo(Math.sin(q)*7.6,-Math.cos(q)*7.6);c.lineTo(Math.sin(q)*(i%3?6.7:6),-Math.cos(q)*(i%3?6.7:6));c.stroke()}
+ const h=(q,l,w)=>{c.lineWidth=w;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(q)*l,-Math.cos(q)*l);c.stroke()};h((8+m/60)*Math.PI/6,4.1,1.7);h(m*Math.PI/30,6.4,1.2);c.beginPath();c.arc(0,0,.95,0,7);c.fillStyle='#d13a26';c.fill();c.restore()}
 /* очки отдельно: их видно и на курице, и на пепле */
 function ochki(c){const u=4.06;c.save();c.translate(-13.25*u,-2.9*u);const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
  for(const n of[0,13]){b(n,1,11.5);b(n,2,11.5);b(n+1,3,10);b(n+2,4,8.2);b(n+3,5,6.2);for(const[x,y]of[[1,1],[3,1],[2,2],[4,2],[3,3],[5,3],[4,4]])b(n+x,y,1,'#fff')}c.restore()}
@@ -358,9 +363,10 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:
  const body=d=>{if(J>=0){J+=d;const u=(J-.10)/.40;if(u<0)o.sq=.11*Math.sin(J/.10*Math.PI/2);else if(u<1){o.hy=JA*4*u*(1-u);o.sq=.11*(1-u*9)*(u<.11)-.05*Math.sin(Math.PI*u);o.fl=.62*Math.sin(Math.PI*Math.min(1,u*1.05))*(.65+.35*Math.cos(u*19))}else{J=-1;o.hy=o.fl=0;sv=2.7}}
   else{sv+=(-430*o.sq-17*sv)*d;o.sq+=sv*d;if(Math.abs(o.sq)+Math.abs(sv)<.002)o.sq=sv=0}};
  /* сколько жара на каждом количестве, тысячи ПП */
- const ST=k=>k<200?0:k>=1000?9:[[200,1.7],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
+ const ST=k=>k<200?0:k>=1000?9:[[200,2.35],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
  return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},/* сколько огня сейчас и насколько прогорела */get heat(){return o.st},get ash(){return B?clamp((B.t-.6)/2.6):0},hat(h){o.hat=h},hop(a=7){if(!B&&J<0){JA=a;J=0}},
   look(x,y,w){o.lx=x;o.ly=y;o.lw=w},
+  /* крыло: угол, минуты на часах (null: часов нет) и дрожь звонка */wing(a,m,z){o.wr=a;o.wm=m;o.wz=z},
   /* вспышка камеры добавляет жара */flash(){heat=Math.min(1,heat+.5)},
   get hot(){return T.st>0&&o.st<T.st-.05},
   set(k,now){const w=v;v=k;T={ml:k>=1000?1:0,st:ST(k),gl:k>=100?1:0};hold=0;if(B){B=null;o.st=0;o.gl=0}
@@ -369,5 +375,5 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:
   tick(dt){if(!im)return;const d=Math.min(dt,.05);if(B){if(B.tick(c,d,cv.width,im[1]))ev('drop');return}
    o.gl=near(o.gl,T.gl,d*(T.gl?1.7:4));if(T.gl&&o.gl>=1||!T.gl){const a=o.st;heat=Math.max(0,heat-d*.35);o.st=near(o.st,T.st,d*(T.st<a?9:1.0+heat*2.6));if(o.st>a&&Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}
    if(T.ml&&o.st>=9){hold+=d;if(hold>.45){B=pepel(im,o.m);ev('ash');return}}
-   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);if(o.hat){/* шлем выше головы: курица чуть меньше, чтобы он вошёл в кадр */c.clearRect(0,0,180,180);c.translate(89,157.5);c.scale(.85,.85);c.translate(-89,-157.5)}hen(c,im,o)}}};
+   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
 Hen_.load=load;return Hen_})();

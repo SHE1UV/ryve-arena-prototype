@@ -1,0 +1,12 @@
+/* v111: уровни турниров, новые концепты */
+.ncl span{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px}.ncl small{margin:0}
+.krk{transform-origin:50% 100%}.krv{transform-origin:50% 100%}.krg{transform-origin:78% 100%}.krk img,.krv img,.krg img{display:block;width:100%;height:auto}
+.krk::before,.krg::before{content:"";position:absolute;left:2%;right:2%;bottom:-4%;height:16%;background:radial-gradient(closest-side,#000b,#0000);z-index:-1}
+.kpl{position:absolute;inset:0}
+.fxs .tlv{color:var(--lime);background:var(--limebg)}
+@media(max-width:600px){.nct button:last-child:nth-child(odd){grid-column:1/-1;min-height:0;padding:14px;display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;text-align:left}.nct button:last-child:nth-child(odd)>span{grid-row:1/3;width:44px;height:44px;aspect-ratio:auto;margin:0;border-radius:13px}}
+@media(max-width:600px){.nct button:last-child:nth-child(odd) b,.nct button:last-child:nth-child(odd) small{padding:0}}
+@media(max-width:345px){.tq{gap:10px!important}.tq :is(p,small){white-space:normal!important}.tq .b{padding:0 10px}}
+@media(min-width:861px) and (pointer:coarse){.dock.hasw .dsw{padding-top:1px;padding-bottom:1px}.dock.hasw .dsw .sw button{height:29px}}
+.ksc .krg canvas{position:static;display:block;width:100%;height:auto}
+@media(max-aspect-ratio:1/1){.ksc>.kpl{-webkit-mask:linear-gradient(#0000,#000 24% 86%,#0000);mask:linear-gradient(#0000,#000 24% 86%,#0000)}}

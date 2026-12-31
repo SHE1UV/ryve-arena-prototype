@@ -16,7 +16,14 @@ Object.values(SDP).flat().forEach(([n,e])=>{if(!e)return;const l=LKP[n]=LKP[n]||
 const sdOn=c=>c.g==='cs2'&&c.off>=0;
 const sdLvs=c=>c.lv?c.lv.join('–'):'';
 /* подходит ли игрок турниру с ограничением по уровню */
-const sdFit=c=>{const f=S.ln.faceit;return!c.lv||!guest()&&!!f&&f.lv>=c.lv[0]&&f.lv<=c.lv[1]};
+/* в CS2 смотрим уровень FACEIT, в остальных играх свой рейтинг RYVE ARENA. Рейтинг ещё скрыт: пускаем только к новичкам.
+   У команды считаем по самому сильному игроку */
+const LVG=[['','Любой','Играют все'],['1–3','Новички','Уровни 1–3'],['4–6','Средние','Уровни 4–6'],['7–10','Опытные','Уровни 7–10']];
+const lvMy=c=>{const l=n=>pmOn(n,c.g)?1:lvOf(pRate(n,c.g)).n,t=perTeam(c.f)>1&&hRole()!=='solo'?roster().map(m=>m[0]):[];return Math.max(l(me()),...t.map(l))};
+const lvNm=c=>c.lv?(LVG.find(x=>x[0]===sdLvs(c))||[0,'Уровни '+sdLvs(c)])[1]:'';
+const lvTx=c=>!c.lv?'':c.g==='cs2'?'Уровни '+sdLvs(c):lvNm(c);
+const sdWhy=c=>c.g==='cs2'?(S.ln.faceit?'Турнир не по твоему уровню':'Сначала привяжи FACEIT'):'Турнир не по твоему уровню';
+const sdFit=c=>{if(c.lv&&c.g!=='cs2'){if(guest())return false;const n=lvMy(c);return n>=c.lv[0]&&n<=c.lv[1]}const f=S.ln.faceit;return!c.lv||!guest()&&!!f&&f.lv>=c.lv[0]&&f.lv<=c.lv[1]};
 /* список по посеву: сначала по Elo, потом все без FACEIT в порядке заявок */
 function sdList(c){const tm=perTeam(c.f)>1,l=tm?LGT.five.filter(Boolean).slice(0,c.c).map((n,i)=>({n,e:1960-i*68})):(SDP[c.id]||[]).map(([n,e])=>({n,e}));
  if(!tm&&joined(c.id))l.push({n:me(),e:S.ln.faceit?S.ln.faceit.elo:0,my:1});
@@ -40,7 +47,8 @@ function sdPpl(c){const l=sdList(c);return`<section class="card pane"><h2>Уча
 const sdSide=c=>{if(!sdOn(c)||guest()||perTeam(c.f)>1||c.lv&&!S.ln.faceit)return'';const f=S.ln.faceit,y=joined(c.id)&&sdList(c).find(x=>x.my);
  return`<div class="lkq">${lki('faceit')}<span class="g">${f?`<b>${y?'Посев '+y.s:'Уровень '+f.lv}</b><small>${y?`Уровень ${f.lv}, Elo ${elo(f.elo)}`:'Elo '+elo(f.elo)}</small>`:`<b>Привяжи FACEIT</b><small>${y?`Сейчас посев ${y.s}, без уровня`:'Уровень определит место в сетке'}</small>`}</span>${f?ic('ok'):'<button class="b s" data-a="lkadd" data-v="faceit">Привязать</button>'}</div>`};
 /* турнир не по уровню: что сказать и что предложить */
-const sdStop=c=>S.ln.faceit?[`Турнир для уровней FACEIT ${sdLvs(c)}, у тебя ${S.ln.faceit.lv}. Выбери другой турнир по CS2.`,`<a class="b go w" href="#/cups/clutch">CS2 Clutch Night</a><a class="b w" style="margin-top:8px" href="#/cups">Все турниры</a>`]:[`Турнир для уровней FACEIT ${sdLvs(c)}. Привяжи аккаунт, чтобы подтвердить уровень.`,`<button class="b go w" data-a="lkadd" data-v="faceit">Привязать FACEIT</button>`];
+const lvStop=c=>{const n=lvMy(c),h=n>c.lv[1],x=nextOf(c.g).find(x=>x!==c&&x.c<x.max&&perTeam(x.f)===perTeam(c.f)&&sdFit(x)&&ownCup(x)&&!joined(x.id)),w=perTeam(c.f)>1?'У вашей команды':'У тебя';return[`Турнир для уровней ${sdLvs(c)}. ${w} уровень ${n}: ${h?'здесь играют те, кто только начинает.':'подними рейтинг в открытых турнирах и возвращайся.'}`,(x?`<a class="b go w" href="#/cups/${x.id}">К турниру «${x.n}»</a><a class="b w" style="margin-top:8px" href="#/cups">Все турниры</a>`:'<a class="b go w" href="#/cups">Все турниры</a>')]};
+const sdStop=c=>c.g!=='cs2'?lvStop(c):S.ln.faceit?[`Турнир для уровней FACEIT ${sdLvs(c)}, у тебя ${S.ln.faceit.lv}. Выбери другой турнир по CS2.`,`<a class="b go w" href="#/cups/clutch">CS2 Clutch Night</a><a class="b w" style="margin-top:8px" href="#/cups">Все турниры</a>`]:[`Турнир для уровней FACEIT ${sdLvs(c)}. Привяжи аккаунт, чтобы подтвердить уровень.`,`<button class="b go w" data-a="lkadd" data-v="faceit">Привязать FACEIT</button>`];
 
 /* сценарии для показа */
 {const i=SCN.length,b={r:'solo',cups:true,rec:true},v={n:'Vektor'};SCN.push(
