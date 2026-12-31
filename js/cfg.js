@@ -44,7 +44,7 @@ const cfOff=()=>`<div style="margin-top:26px">${empty('brand/store-search-empty.
 /* ---------- страница «Управление» ---------- */
 const cfKeep=()=>{try{Object.keys(CFL).length?localStorage.setItem('ryve-cfg',JSON.stringify(CFL)):localStorage.removeItem('ryve-cfg')}catch(e){}cfApply();S.mg&&(S.game=myG().includes(S.game)?S.game:myG()[0])};
 /* готовый файл для сервера: только то, что отличается от «всё включено» */
-function cfOut(){const o={version:1,graphics:CFG.graphics||'auto',track:!!CFG.track,sections:{},games:{},shop:{}};CFS.forEach(([k])=>{if(!cfOn('s.'+k))o.sections[k]=false});
+function cfOut(){const o={version:1,graphics:CFG.graphics||'auto',track:!!CFG.track,api:CFG.api||'',delivery:CFG.delivery||{},sections:{},games:{},shop:{}};CFS.forEach(([k])=>{if(!cfOn('s.'+k))o.sections[k]=false});
  Object.keys(AG).forEach(g=>{const x={};if(!cfOn('g.'+g))x.on=false;CFG_G.forEach(([b])=>{if(!cfOn('g.'+g+'.'+b))x[b]=false});if(Object.keys(x).length)o.games[g]=x});
  for(const g in CFR.sh)CFR.sh[g].forEach(c=>{if(!cfOn('i.'+g+'/'+c.id))o.shop[g+'/'+c.id]=false});return o}
 function adminPage(){const n=CFS.filter(x=>cfOn('s.'+x[0])).length,G=Object.keys(AG),gn=G.filter(g=>cfOn('g.'+g)).length,ch=Object.keys(CFL).length,rows=(l,f)=>`<ul class="list cfl">${l.map(f).join('')}</ul>`,cn=(g,c)=>c.n+(regNm(g,c)?', '+regNm(g,c):'')+(c.way==='code'||/code/.test(c.id)?', кодом':c.way?', по ID':'');

@@ -230,10 +230,28 @@ shape('M74 112 L84 110 L85 116 L89 115 L88 119 L95 117 L89 126 L73 124Z',grad(76
 shape('M94 87 Q96 96 79 113 L76 114 L84 99Z','#fff7ccbf');
 if(toast){save();alpha(toast);shape('M92 101 L101 95 L98 106 L90 111 L94 105 L88 106Z M105 96 L109 103 L102 113 L99 108Z',mix(0xab4810,0x150f0e,scorch));pop()}
 if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40352d','#362a26','#160f10'));edge('M78 109 L86 108 L91 99 L98 98 L102 91',1);edge('M85 106 L90 101 M98 110 L101 107',1,'#ef713f');pop()}texture(72,85,41,41,.70+.13*toast);pop();
-shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);if(o.wm!=null)chasy(c,o.wm,wr,o.wz||0);pop()
+shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);if(o.wm!=null)chasy(c,o.wm,wr,o.wz||0,o.we);pop()
 }
 /* пиксельные очки опускаются сверху и садятся на глаза */
 function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);if(o.hat)scale(.94);ochki(c);pop()}
+/* шлем третьего уровня: купол, полоса на лбу, опущенный щиток с окном напротив глаз, ремешок с чашкой под подбородком.
+   helmB то, что позади клюва, helmA то, что перед лицом */
+const HW='M39.5 45.4 Q70 41.6 100.5 45.4 Q103 45.7 102.8 48.2 L101.6 58 Q101.3 60.4 98.8 60.7 Q70 64.6 41.2 60.7 Q38.7 60.4 38.4 58 L37.2 48.2 Q37 45.7 39.5 45.4Z';
+function helmT(y=0){save();move(70,46.5+y);turn(-.065);move(-70,-52)}
+function helmB(){helmT(4);shape('M29.5 66 Q36 90 58 99.5 L82 99.5 Q104 90 110.5 66 L105.5 65 Q99 84 80 92 L60 92 Q41 84 34.5 65Z','#23272b',1.3);
+ shape('M55 91.6 Q70 87.6 85 91.6 L83.6 99.6 Q70 105.4 56.4 99.6Z',grad(70,90,70,103,'#454c53','#15181b'),1.5);edge('M59 93.4 Q70 90.6 81 93.4',.8,'#8d969e88');pop()}
+function helmA(eyes){helmT();
+ const st=(y0,y1)=>grad(70,y0,70,y1,'#5c656e','#3d454d','#262c32');
+ const sh=shape('M29.6 70.5 C24.6 34 40 3.4 70 3.4 C100 3.4 115.4 34 110.4 70.5 Q110 76.6 104.6 76.4 L35.4 76.4 Q30 76.6 29.6 70.5Z',grad(52,6,88,76,'#636e78','#414a52','#23292e'),2.3);
+ save();c.clip(sh);shape('M95 6 Q113 32 108 78 L116 78 L116 6Z','#14181c66');shape('M40 30 Q45 12 64 8.4 Q52 16 47.5 31Z','#dfe6ec70');edge('M84 9.5 Q97 15 102 28',1.2,'#c9d2d944');pop();
+ shape('M65.6 4.4 Q66 1 70 .9 Q74 1 74.4 4.4Z','#363e45',1.5);
+ for(const q of[-1,1]){save();move(70+q*40.4,55);scale(q,1);shape('M-4 -10 L2.6 -9 Q4.6 -8.6 4.6 -6.4 L4.6 7 Q4.6 9.4 2.4 9.6 L-4 10.4Z',grad(-4,-9,4,9,'#4f5860','#272e35'),1.6);oval(1.1,-4.4,1.75,1.75,'#808b94');oval(1.1,5,1.75,1.75,'#808b94');edge('M.1 -4.4 L2.1 -4.4 M.1 5 L2.1 5',.7,'#13171b');pop()}
+ const v=shape('M31.6 34.6 Q70 27.4 108.4 34.6 L110 66.4 Q109.8 70.6 105.4 71.4 Q70 78.4 34.6 71.4 Q30.2 70.6 30 66.4Z',st(30,77),2.2);
+ save();c.clip(v);shape('M30 34.9 Q70 27.8 110 34.9 L110 38 Q70 31.4 30 38Z','#c3ccd377');shape('M30 65.5 Q70 72.6 110 65.5 L110 79 H30Z','#171b1f59');shape('M42 28 L52 28 L49.4 80 L38 80Z','#ffffff17');pop();
+ shape('M35.2 41.2 Q70 36.6 104.8 41.2 Q107 41.6 106.8 44 L105.4 62.2 Q105.2 64.6 102.8 65 Q70 69.8 37.2 65 Q34.8 64.6 34.6 62.2 L33.2 44 Q33 41.6 35.2 41.2Z',grad(70,39,70,67,'#6c767f','#434c54','#2d343b'),1.9);
+ const w=shape(HW,'#101317');save();c.clip(w);save();move(0,.6);eyes();pop();shape(HW,'#0b111852');shape('M52 40 L60.5 40 L53.5 66 L45 66Z','#eaf4ff38');shape('M63.5 40 L66.5 40 L59.5 66 L56.5 66Z','#eaf4ff2b');pop();shape(HW,0,1.7);
+ edge('M36.6 42.8 Q70 38.4 103.4 42.8',.9,'#dbe3e977');edge('M36 37.4 Q40 36.4 45 35.8 M96 35.6 L101.4 36.6 M38.4 69.6 L44 70.8 M97 70.6 L101.6 69.6',.8,'#e3eaef66');
+ oval(35.9,52.8,.95,.95,'#13171b');oval(104.1,52.8,.95,.95,'#13171b');pop()}
 function bird(){bird0()}
 function bird0(){
 save();move(76+1.85*small-1.9*coal+.44*sin(t*3.6),144-hop+1.24*small+.45*scorch-.78*coal-43*down);
@@ -257,7 +275,7 @@ if(!o.hat){shape('M67 40 Q74 32 88 34 L80 23 L69 25Z','#ad4a0b88');
 let crest=shape('M66.8 39.4 C61.3 36.2 65.4 21.3 75.4 15.4 C84.2 10.1 93 9.5 81.5 20.7 Q94 15.8 88.2 26.4 Q94 27.1 88 31.7 C80.4 31.8 74.4 29.1 66.8 39.4Z',grad(73,15,84,31,mix(0xdc4b3b,0x421f20,scorch),mix(0xbd2c23,0x511f23,scorch),mix(0x9a251b,0x1c1515,scorch)),1.9);
 save();c.clip(crest);alpha(1-scorch);shape('M66 38 Q62 19 86 13 Q70 19 66 38Z','#ff9985');if(toast){alpha(toast);shape('M67 36 L70 25 L73 28 L79 14 L78 21 L90 20 L83 26 L88 25 L77 30Z','#fd9a13');oval(73,26,1.8,1.1,'#752409',0,-.8)}pop();save();c.clip(crest);texture(62,9,33,34,.67);pop();shape('M75.7 26 Q80.7 22.3 85 20.2 L82 19.6Z M83.2 29.1 L91 24 L88 27Z','#2e120d');pop();}
 if(red){save();alpha(red);shape('M48 44 L51 35 L53 38 L58 30 L59 32 L65 26 L67 34 L70 41 L60 42Z',mix(0xf79c17,0x382928,scorch));edge('M48 44 L51 35 L53 38 L58 30 L59 32 L65 26',1.8);shape('M103 69 L108 75 L109 72 L111 80 L113 78 L115 84 L112 88 L100 73Z',mix(0xfaa51c,0x382928,scorch));edge('M103 69 L108 75 L109 72 L111 80 L113 78 L115 83 M36 80 L33 84 L32 81 L29 91',1.65);pop()}
-save();move(69+crane*1.15,65-1.14*alert);turn(.051*crane);move(-69,-65);/* шлем сидит на голове под глазами и клювом, ремешок проходит под подбородком */if(o.hat&&o.hat.i.naturalWidth){const h=o.hat,q=h.w*h.i.naturalHeight/h.i.naturalWidth;save();move(h.x,h.y);turn(h.r||0);c.drawImage(h.i,-h.w/2,-q/2,h.w,q);pop()}eye(45.53,57.63,.41,9.41,12.85,false);eye(95.24,53.66,-.43,10.54,13.31,true);
+save();move(69+crane*1.15,65-1.14*alert);turn(.051*crane);move(-69,-65);/* в шлеме глаза видны сквозь стекло щитка, поэтому рисуются вместе с ним */const eyes=()=>{eye(45.53,57.63,.41,9.41,12.85,false);eye(95.24,53.66,-.43,10.54,13.31,true);};if(o.hat){helmB();save();move(0,8.5)}else eyes();
 let open=(.21+flap*2.1+.2*sin(t*4.5)+3.1*alert)*(1-.64*scorch);
 save();move(69,70+open);turn(.055*sin(t*5.25)-.131*flap-.08*drag);
 let flesh=grad(2,0,9,13,mix(0x9b2518,0x2d1414,scorch),mix(0xd33c30,0x381c1c,scorch),mix(0x921b19,0x231515,scorch));
@@ -270,22 +288,25 @@ save();move(0,open*.79);shape('M-10 -.4 L10 -4 L1 4.7Z',grad(-3,-2,1,6,mix(0xffd
 shape('M-12.1 0 L-.4 -8.7 L13.2 -5.8 L9 -3 L-1 -.8Z',grad(0,-8,1,0,mix(0xffdd52,0x524438,scorch),mix(0xffee8e,0x453e30,scorch),mix(0xfbd253,0x312c29,scorch)),1.65);
 edge('M-6 -4 L-.4 -7.4 L9 -5.5',.96,mix(0xfffee6,0x675648,scorch));if(toast){save();alpha(toast);shape('M-7 -2 L-2 -6 L-1 -3 L4 -6 L11 -5 L7 -3 L5 -4 L3 -2 L3 1 L-3 2Z','#3529209e');pop()}pop();
 save();c.clip(new Path2D('M57 66.3 L68.6 58.55 L80.5 61.55 L77.8 63.6 L68 65.8Z'));texture(54,56,31,15,.8);pop();
-if(o.gl>.002)specs();
+/* в шлеме курица без очков */if(o.hat){pop();helmA(eyes)}else if(o.gl>.002)specs();
 
 pop();wing();pop()
 }
+/* сила огня по ступеням: каждая следующая заметно выше и ярче, к углю огонь краснеет и садится */
+const G=stage>0&&pose===undefined&&gpu();if(G&&!G.has){const q=document.createElement('canvas');q.width=q.height=360;const x=q.getContext('2d');x.setTransform(2,0,0,2,0,0);hen(x,imgs,{m:2,st:0,F:0,gl:0,bo:1});G.sil(q)}
+const ogon=f=>{if(!G)return drawFire(c,t,stage,f);const p=[[0,0,0],[1.2,.10,0],[2.35,.36,.12],[3.1,.45,.22],[4.3,.53,.32],[5.2,.66,.46],[6,.82,.66],[6.9,1,.95],[7.7,.86,.86],[8.6,.50,.62],[9,.20,.34]];let k=1;while(k<p.length-1&&stage>p[k][0])k++;const a=p[k-1],b=p[k],u=clamp((stage-a[0])/(b[0]-a[0])),i=f?2:1,I=a[i]+(b[i]-a[i])*u;if(I<.02)return;save();alpha(smooth(.02,.12,I));c.drawImage(G.fire(Math.min(560,main.canvas.width),t,I,smooth(7.1,8.7,stage),f),-13.5,-13.5,180,180);pop()};
 const clock=time;
 if(pose!==undefined){bird();pop();return}
-if(stage>0)drawFire(c,t,stage,false);bird();if(stage>0)drawFire(c,t,stage,true);
+if(stage>0)ogon(false);bird();if(stage>0)ogon(true);
 pop()}
 
 
 const SRC=['assets/sceny/hen-detali.webp','assets/sceny/pepel.webp'];let IM=null;
 const load=()=>IM||(IM=Promise.all(SRC.map((s,n)=>{const i=new Image;i.src=s;const p=i.decode().then(()=>i);return n?p.catch(()=>null):p})).then(a=>{return a}).catch(e=>{IM=null;throw e}));
 /* наручные часы: ремешок поперёк крыла, циферблат всегда стоит ровно. m: минуты после 20:00 */
-function chasy(c,m,a,z){c.save();c.translate(90.5,107);c.save();c.rotate(-.88);c.beginPath();c.roundRect(-4.2,-14,8.4,28,2.2);c.fillStyle='#2b2f27';c.fill();c.lineWidth=1.5;c.strokeStyle='#120a08';c.stroke();c.restore();c.rotate(-a+Math.sin(z*60)*.13*Math.min(1,z*3));
+function chasy(c,m,a,z,e=60){c.save();c.translate(90.5,107);c.save();c.rotate(-.88);c.beginPath();c.roundRect(-4.2,-14,8.4,28,2.2);c.fillStyle='#2b2f27';c.fill();c.lineWidth=1.5;c.strokeStyle='#120a08';c.stroke();c.restore();c.rotate(-a+Math.sin(z*60)*.13*Math.min(1,z*3));
  c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#4a4f45';c.fill();c.lineWidth=1.7;c.strokeStyle='#120a08';c.stroke();c.beginPath();c.arc(0,0,8.7,0,7);c.fillStyle='#f6ecd2';c.fill();c.lineWidth=.8;c.stroke();
- c.fillStyle='#e2452f';c.beginPath();c.moveTo(0,0);c.arc(0,0,8.2,-Math.PI/2-Math.PI/15,-Math.PI/2);c.fill();c.lineCap='round';c.strokeStyle='#120a08';for(let i=0;i<12;i++){const q=i*Math.PI/6;c.lineWidth=i%3?.6:1.2;c.beginPath();c.moveTo(Math.sin(q)*7.6,-Math.cos(q)*7.6);c.lineTo(Math.sin(q)*(i%3?6.7:6),-Math.cos(q)*(i%3?6.7:6));c.stroke()}
+ /* красный кусочек: последние минуты перед концом битвы */{const E=e*Math.PI/30-Math.PI/2;c.fillStyle='#e2452f';c.beginPath();c.moveTo(0,0);c.arc(0,0,8.2,E-Math.PI/15,E);c.fill()}c.lineCap='round';c.strokeStyle='#120a08';for(let i=0;i<12;i++){const q=i*Math.PI/6;c.lineWidth=i%3?.6:1.2;c.beginPath();c.moveTo(Math.sin(q)*7.6,-Math.cos(q)*7.6);c.lineTo(Math.sin(q)*(i%3?6.7:6),-Math.cos(q)*(i%3?6.7:6));c.stroke()}
  const h=(q,l,w)=>{c.lineWidth=w;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(q)*l,-Math.cos(q)*l);c.stroke()};h((8+m/60)*Math.PI/6,4.1,1.7);h(m*Math.PI/30,6.4,1.2);c.beginPath();c.arc(0,0,.95,0,7);c.fillStyle='#d13a26';c.fill();c.restore()}
 /* очки отдельно: их видно и на курице, и на пепле */
 function ochki(c){const u=4.06;c.save();c.translate(-13.25*u,-2.9*u);const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
@@ -306,9 +327,9 @@ const F1=`#version 300 es
 precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform float T,F;${NOI}
 void main(){vec2 q=vec2(u.x,u.y);float sl=.10*smoothstep(1.4,3.8,T);q.y=.875-(.875-u.y)/(1.-sl);vec4 c=texture(s,q);if(c.a<.02)discard;vec3 k=c.rgb/c.a;float d=bt(q)-F;if(d<0.)discard;
  float l=dot(k,vec3(.3,.5,.2)),g=smoothstep(0.,1.3,T)*clamp(1.3-d*1.5,0.,1.),gr=fb(q*70.);
- vec3 ash=vec3(.40,.385,.37)*(.62+.75*gr)+l*.55;k=mix(k,ash,g*.94);
+ vec3 ash=vec3(.205,.19,.185)*(.55+1.05*gr)+l*.34;k=mix(k,ash,g*.92);
  /* трещины с жаром внутри, у самой кромки тёмный нагар и тонкий свет */
- float cr=abs(fb(q*17.)-.47);k+=vec3(1.,.30,.05)*smoothstep(.018,.0,cr)*smoothstep(.30,.02,d)*.85*step(.001,F);
+ float cr=abs(fb(q*13.)-.47),cs=abs(fb(q*29.+5.)-.47),pu=.72+.28*sin(T*7.+q.y*22.);k+=(vec3(1.,.34,.05)*smoothstep(.030,.0,cr)+vec3(1.,.62,.22)*smoothstep(.009,.0,cr)+vec3(.9,.22,.03)*.55*smoothstep(.020,.0,cs))*pu*smoothstep(.0,.5,T)*mix(1.,smoothstep(.62,.03,d),smoothstep(.5,2.2,T));
  k*=1.-.55*smoothstep(.075,.02,d)*step(.001,F);float e=smoothstep(.012,.002,d)*step(.001,F);k=mix(k,vec3(.95,.40,.10)+vec3(.05,.40,.30)*smoothstep(.006,.0,d),e*.85);
  o=vec4(k*c.a,c.a);}`;
 const V2=`#version 300 es
@@ -323,8 +344,8 @@ void main(){vec2 r=vec2(h(a*917.),h(a*631.+4.)),r2=vec2(h(a*413.+9.),h(a*271.+2.
  vec2 q2=p*.075+vec2(-T*.5,r.x);cu+=.42*vec2(n(q2+vec2(0,.35))-n(q2-vec2(0,.35)),n(q2-vec2(.35,0))-n(q2+vec2(.35,0)));
  vec2 li=p+w*go*(.8+.5*go)+cu*58.*go+(r-.5)*3.*t;
  float g=min(t,1.4);vec2 he=p+vec2((89.-p.x)*.20*smoothstep(0.,1.1,t)+(r.x-.5)*7.*t,34.*g*g*(.6+.6*r.y));he+=cu*13.*t;float md=exp(-pow((he.x-89.)/36.,2.))*smoothstep(1.2,4.2,T),fl=157.5-2.5*r2.y-17.*md*r.y;if(he.y>fl)he.y=fl;
- p=mix(li,he,hv);float hot=smoothstep(.42,.0,t)*step(.86,r2.y),v=.27+.36*r.y*r.y+.10*r.x+.16*dot(c.rgb,vec3(.33));
- vec3 col=mix(vec3(v,v*.975,v*.95),vec3(1.,.52,.16),hot);float al=smoothstep(0.,.05,t)*(1.-smoothstep(.45,1.,u))*mix(.72,.92,hv);al*=smoothstep(180.,158.,p.x)*smoothstep(0.,14.,p.y)*smoothstep(0.,10.,p.x);
+ p=mix(li,he,hv);float hot=smoothstep(1.25,.1,t)*step(.70,r2.y),v=.10+.26*r.y*r.y+.07*r.x+.16*dot(c.rgb,vec3(.33));
+ vec3 col=mix(vec3(v,v*.96,v*.93),mix(vec3(.95,.24,.04),vec3(1.,.66,.24),hot),hot);float al=smoothstep(0.,.05,t)*(1.-smoothstep(.45,1.,u))*mix(.72,.92,hv);al*=smoothstep(180.,158.,p.x)*smoothstep(0.,14.,p.y)*smoothstep(0.,10.,p.x);
  vc=vec4(col*al,al);rt=vec2(r.x*6.28+t*(r.y-.5)*7.,.45+.55*abs(sin(t*3.+r.x*9.)));
  gl_Position=vec4(p.x/90.-1.,1.-p.y/90.,0,1);gl_PointSize=S*mix(.62,2.1,pow(r.y,5.)*.8+.18*r2.x+.2*hv*r2.y)*(1.-.5*u);}`;
 const F2=`#version 300 es
@@ -334,19 +355,35 @@ const F3=`#version 300 es
 precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform float T,F;${NOI}
 void main(){float A=0.;for(int i=0;i<9;i++){float a=.08+float(i)*.17+.10*h(u*431.+float(i));vec2 w=vec2(.10,-.075)*a*(.7+.5*a),c=vec2(n(u*5.+T*.3)-.5,n(u*5.+9.-T*.3)-.5)*.16*a;vec2 q=u-w-c;float b=texture(s,q).a,d=bt(q),k=F-d;A+=b*smoothstep(0.,.03,k)*smoothstep(.10+.05*a,.0,abs(k-a*.36))*(1.-a*.55);}
  float x=fb(u*9.+vec2(-T*.35,T*.12));A*=.085*smoothstep(.22,.72,x)*2.;A*=smoothstep(1.,.86,u.x)*smoothstep(0.,.08,u.y);A=min(A,.42);o=vec4(vec3(.60,.575,.55)*A,A);}`;
+/* огонь: языки поднимаются от самого силуэта курицы, поэтому обнимают её, а не висят плоской картинкой сзади.
+   I сила, C насколько он остыл до тлеющего, B=1 передние языки у пола */
+const F4=`#version 300 es
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform float T,I,C,B;${NOI}
+/* вытянутый шум: из него получаются длинные острые языки, а не клочья */
+float tg(vec2 p,float f){vec2 w=vec2(n(vec2(p.x*.030,p.y*.028+T*1.1))-.5,0.)*18.;p+=w;return n(vec2(p.x*f,p.y*.026+T*1.9))*.62+n(vec2(p.x*f*2.3+9.,p.y*.050+T*3.1))*.30+n(vec2(p.x*f*5.+3.,p.y*.11+T*4.6))*.12;}
+void main(){vec2 p=u*180.;float v,a=0.,w=n(vec2(p.x*.045,p.y*.034+T*1.5))-.5;
+ if(B<.5){float H=mix(30.,84.,I);
+  for(int i=0;i<28;i++){float k=(float(i)+.5)/28.,z=mix(.965,.89,I)+k*k*.42;vec2 r=vec2(89.5+(p.x-89.5)*z+w*(9.+24.*k),p.y+k*H-2.);if(r.y<158.)a=max(a,smoothstep(.2,.8,texture(s,r/180.).a)*(1.-k));}
+  if(a<=.01)discard;/* чем слабее огонь, тем ниже он держится: сначала у пола, потом до плеч, потом выше головы */float top=mix(118.,-26.,smoothstep(.2,.72,I));v=a*1.30-tg(p,.105)*1.02+I*.14-smoothstep(24.,-2.,p.y-w*22.)*.62-smoothstep(4.,0.,p.y)-smoothstep(top+46.,top,p.y+w*26.)*1.3;v*=smoothstep(161.,156.,p.y+w*4.);}
+ else{float d=(p.x-89.5)/mix(54.,66.,I),e=1.-d*d;if(e<=.02)discard;float h=mix(9.,46.,I)*pow(e,.7),b=157.5+3.*e;a=1.-(b-p.y)/h;if(a<=.01||p.y>b+1.)discard;v=a*1.16-tg(p*vec2(1.,1.35)+40.,.125)*1.10+.03;v=min(v,.60);v*=smoothstep(b+1.,b-3.,p.y);}
+ if(v<=0.)discard;
+ vec3 c0=mix(vec3(.72,.10,.015),vec3(.26,.03,.012),C),c1=mix(vec3(.98,.32,.02),vec3(.60,.09,.015),C),c2=mix(vec3(1.,.60,.07),vec3(.92,.28,.04),C),c3=mix(vec3(1.,.88,.42),vec3(1.,.55,.15),C);
+ vec3 k=mix(c0,c1,smoothstep(.06,.15,v));k=mix(k,c2,smoothstep(.27,.36,v));k=mix(k,c3,smoothstep(.62,.95,v)*(.55+.45*n(vec2(p.x*.06,p.y*.05+T*2.2))));
+ float A=smoothstep(.0,.035,v)*mix(1.,.88,C);A*=smoothstep(0.,6.,p.x)*smoothstep(180.,174.,p.x);o=vec4(k*A,A);}`;
 let GP=null;
 const gpu=()=>{if(GP!==null)return GP;const cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)return GP=0;
  const pr=(v,f)=>{const p=g.createProgram();for(const[t,c]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(t);g.shaderSource(s,c);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}g.bindAttribLocation(p,0,'a');g.linkProgram(p);return{p,u:n=>g.getUniformLocation(p,n)}};
- try{const A=pr(V1,F1),B=pr(V2,F2),C=pr(V1,F3),buf=d=>{const v=g.createVertexArray();g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);return v},qd=buf(new Float32Array([0,0,1,0,0,1,1,1])),P=[];
-  for(let y=18;y<160;y+=.62)for(let x=14;x<166;x+=.62)P.push((x+Math.random()*.6)/180,(y+Math.random()*.6)/180);const pt=buf(new Float32Array(P)),tx=g.createTexture();
-  return GP={cv,load(src){g.bindTexture(g.TEXTURE_2D,tx);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)},
+ try{const A=pr(V1,F1),B=pr(V2,F2),C=pr(V1,F3),Z=pr(V1,F4),buf=d=>{const v=g.createVertexArray();g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);return v},qd=buf(new Float32Array([0,0,1,0,0,1,1,1])),P=[];
+  for(let y=18;y<160;y+=.62)for(let x=14;x<166;x+=.62)P.push((x+Math.random()*.6)/180,(y+Math.random()*.6)/180);const pt=buf(new Float32Array(P)),tx=g.createTexture(),sl=g.createTexture();let sd=0;const put=(t,src)=>{g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)};
+  return GP={cv,load(src){put(tx,src)},sil(src){sd=1;put(sl,src)},get has(){return sd},
+   fire(W,T,I,C_,Fr){if(cv.width!==W)cv.width=cv.height=W;g.viewport(0,0,W,W);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.BLEND);g.bindTexture(g.TEXTURE_2D,sl);g.useProgram(Z.p);g.uniform1f(Z.u('T'),T%600);g.uniform1f(Z.u('I'),I);g.uniform1f(Z.u('C'),C_);g.uniform1f(Z.u('B'),Fr?1:0);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4);return cv},
    draw(W,T,F){if(cv.width!==W)cv.width=cv.height=W;g.viewport(0,0,W,W);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindTexture(g.TEXTURE_2D,tx);
     if(F<1.02){g.useProgram(A.p);g.uniform1f(A.u('T'),T);g.uniform1f(A.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
     if(F>0){g.useProgram(C.p);g.uniform1f(C.u('T'),T);g.uniform1f(C.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.useProgram(B.p);g.uniform1f(B.u('T'),T);g.uniform1f(B.u('S'),W/180);g.bindVertexArray(pt);g.drawArrays(g.POINTS,0,P.length/2)}return cv}}}catch(e){return GP=0}};
-function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=cv.height=Q*2;const g=cv.getContext('2d');g.setTransform(K*2,0,0,K*2,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});if(G)G.load(cv);
+function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=cv.height=Q*2;let gk=null;const ug=Array.from({length:26},(_,i)=>{const a=(i*.618)%1,b=(i*.377)%1;return[89+(a-.5)*96*(1-b*.55),157.5-b*b*13-1.5*(1-abs(a-.5)*2),.5+1.1*((i*.291)%1),i*1.7]});const g=cv.getContext('2d');g.setTransform(K*2,0,0,K*2,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});if(G)G.load(cv);
  let t=G?0:9,lit=0;const GY=139.5,L={y:55.6+13.5,v:0,r:-.08,w:0,x:70.4+13.5,n:0,on:G?0:2};if(!G){L.y=GY;L.r=-.10;L.x=89}
  return{get t(){return t},end(){t=9;L.y=GY;L.r=-.10;L.x=89;L.on=2},
- tick(c,dt,W,img){t+=dt;const s=W/180,f=clamp((t-.75)/3.0)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
+ tick(c,dt,W,im0){t+=dt;if(im0&&!gk){gk=document.createElement('canvas');gk.width=im0.width;gk.height=im0.height;const x=gk.getContext('2d');x.drawImage(im0,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(24,17,15,.46)';x.fillRect(0,0,gk.width,gk.height)}const img=gk;const s=W/180,f=clamp((t-.75)/3.0)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
   /* горка растёт, пока сыплется пепел */const pk=ease((t-1.2)/3.0),w=132*s,h=img?w*img.height/img.width:0,px=89*s-w/2,py=160*s-h,pile=()=>{c.save();c.globalAlpha=clamp(pk*2.4);c.translate(89*s,160*s);c.scale(.45+.55*pk,.05+.95*pk);c.translate(-89*s,-160*s);c.drawImage(img,px,py,w,h);c.restore()};
   if(pk>0&&img)pile();
   /* очки держатся на голове, потом падают, подскакивают и увязают в пепле */if(L.on<2&&t>2.05){L.on=1;L.v+=330*dt;L.y+=L.v*dt;L.r+=L.w*dt;L.x+=(89-L.x)*dt*2.4;if(L.y>GY&&L.v>0){L.y=GY;L.n++;if(L.n===1)lit=1;L.v*=-.20;L.w=L.n===1?-.6:0;if(L.n>2||Math.abs(L.v)<14){L.on=2;L.v=0}}}if(L.on===2)L.r+=(-.10-L.r)*Math.min(1,dt*9);
@@ -354,26 +391,27 @@ function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=
   if(t<6.6&&G)c.drawImage(G.draw(W,t,f),0,0);og();if(L.on){
    /* передний край горки лежит поверх очков: они утонули в пепле, а не наклеены */if(img&&pk>.2&&L.n){c.save();c.beginPath();c.moveTo(0,W);for(let x=0;x<=180;x+=3)c.lineTo(x*s,(150.2+1.5*sin(x*.31)+1.1*sin(x*.83+2)+.6*sin(x*1.9))*s);c.lineTo(W,W);c.closePath();c.clip();pile();c.restore()}
    }
+  /* угольки в горке ещё живые: каждый разгорается в своём ритме */if(pk>.35){c.setTransform(s,0,0,s,0,0);c.globalCompositeOperation='lighter';for(const[x,y,r,q]of ug){const k=clamp((pk-.35)*2)*(.25+.75*(.5+.5*sin(t*1.9+q))**2)*(t<8?1:.85),R=r*5,z=c.createRadialGradient(x,y,0,x,y,R);z.addColorStop(0,`rgba(255,150,60,${.85*k})`);z.addColorStop(.22,`rgba(255,84,20,${.45*k})`);z.addColorStop(1,'rgba(255,60,10,0)');c.fillStyle=z;c.fillRect(x-R,y-R,R*2,R*2)}c.globalCompositeOperation='source-over'}
   /* тонкий дым над пеплом */c.setTransform(s,0,0,s,0,0);if(t>2.6)for(let j=0;j<4;j++){const p=(t*.13+j*.25)%1,x=80+j*7+7*sin(p*5+j*2+t*.3)+12*p*p,y=147-78*p,R=4+17*p,a=.10*sin(p*pi)*clamp((t-2.6)/1.5);const G=c.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,`rgba(190,184,178,${a})`);G.addColorStop(1,'rgba(190,184,178,0)');c.fillStyle=G;c.fillRect(x-R,y-R,R*2,R*2)}
   const q=lit;lit=0;return q}}}
 
-const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0};let im=null,T={st:0,gl:0,ml:0},hold=0,J=-1,JA=8,sv=0,v=0,B=null,heat=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
+const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0,jo:0};let im=null,T={st:0,gl:0,ml:0},hold=0,J=-1,JA=8,JN=0,wv=0,WV=0,en=0,sv=0,v=0,B=null,heat=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
  const near=(a,b,s)=>a<b?Math.min(b,a+s):Math.max(b,a-s);
  /* прыжок: присела, взлетела, приземлилась и спружинила */
- const body=d=>{if(J>=0){J+=d;const u=(J-.10)/.40;if(u<0)o.sq=.11*Math.sin(J/.10*Math.PI/2);else if(u<1){o.hy=JA*4*u*(1-u);o.sq=.11*(1-u*9)*(u<.11)-.05*Math.sin(Math.PI*u);o.fl=.62*Math.sin(Math.PI*Math.min(1,u*1.05))*(.65+.35*Math.cos(u*19))}else{J=-1;o.hy=o.fl=0;sv=2.7}}
+ const body=d=>{if(J>=0){J+=d;const u=(J-.10)/.40;if(u<0)o.sq=.11*Math.sin(J/.10*Math.PI/2);else if(u<1){o.hy=JA*4*u*(1-u);o.sq=.11*(1-u*9)*(u<.11)-.05*Math.sin(Math.PI*u);o.fl=.62*Math.sin(Math.PI*Math.min(1,u*1.05))*(.65+.35*Math.cos(u*19))}else{J=-1;o.hy=o.fl=0;sv=2.7;if(JN>0){JN--;J=0;JA*=.82}}}
   else{sv+=(-430*o.sq-17*sv)*d;o.sq+=sv*d;if(Math.abs(o.sq)+Math.abs(sv)<.002)o.sq=sv=0}};
  /* сколько жара на каждом количестве, тысячи ПП */
  const ST=k=>k<200?0:k>=1000?9:[[200,2.35],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
- return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},/* сколько огня сейчас и насколько прогорела */get heat(){return o.st},get ash(){return B?clamp((B.t-.6)/2.6):0},hat(h){o.hat=h},hop(a=7){if(!B&&J<0){JA=a;J=0}},
-  look(x,y,w){o.lx=x;o.ly=y;o.lw=w},
-  /* крыло: угол, минуты на часах (null: часов нет) и дрожь звонка */wing(a,m,z){o.wr=a;o.wm=m;o.wz=z},
+ return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},/* сколько огня сейчас и насколько прогорела */get heat(){return o.st},get ash(){return B?clamp((B.t-.6)/2.6):0},hat(h){o.hat=h;if(h)o.gl=T.gl=0},hop(a=7){if(!B&&J<0){JA=a;J=0}},
+  look(x,y,w){/* сквозь окно шлема зрачки видно всегда */if(o.hat)y*=.3;o.lx=x;o.ly=y;o.lw=w},
+  /* крыло: угол, минуты на часах (null: часов нет) и дрожь звонка */wing(a,m,z,e=60){o.wr=a;o.wm=m;o.wz=z;o.we=e},
   /* вспышка камеры добавляет жара */flash(){heat=Math.min(1,heat+.5)},
   get hot(){return T.st>0&&o.st<T.st-.05},
-  set(k,now){const w=v;v=k;T={ml:k>=1000?1:0,st:ST(k),gl:k>=100?1:0};hold=0;if(B){B=null;o.st=0;o.gl=0}
-   if(now){o.gl=T.gl;o.st=T.ml?9:T.st;o.hy=o.sq=0;heat=1;if(T.ml&&im){B=pepel(im,o.m);B.end()}}else if(w)this.hop(k>w?9:6)},
+  set(k,now){if(o.hat)k=Math.min(k,700);const w=v;v=k;T={ml:k>=1000?1:0,st:ST(k),gl:k>=100&&!o.hat?1:0};hold=0;if(B){B=null;o.st=0;o.gl=0}
+   /* чем больше очков, тем живее курица: темп, прыжки и взмах крылом */en=k<100?k/100:k<200?.6:.35;JN=k<100?(k>=50)+(k>=80):0;WV=k<100&&k>=20?1.1+k/60:0;wv=0;if(now){JN=WV=0;o.gl=T.gl;o.st=T.ml?9:T.st;o.hy=o.sq=0;heat=1;if(T.ml&&im){B=pepel(im,o.m);B.end()}}else if(w)this.hop(k<100?(k>w?6+k/14:5):k>w?9:6)},
   size(px){const S=Math.max(300,Math.min(1200,Math.round(px)));if(cv.width!==S||cv.height!==S){cv.width=cv.height=S}},
   tick(dt){if(!im)return;const d=Math.min(dt,.05);if(B){if(B.tick(c,d,cv.width,im[1]))ev('drop');return}
    o.gl=near(o.gl,T.gl,d*(T.gl?1.7:4));if(T.gl&&o.gl>=1||!T.gl){const a=o.st;heat=Math.max(0,heat-d*.35);o.st=near(o.st,T.st,d*(T.st<a?9:1.0+heat*2.6));if(o.st>a&&Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}
    if(T.ml&&o.st>=9){hold+=d;if(hold>.45){B=pepel(im,o.m);ev('ash');return}}
-   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
+   body(d);if(WV>0&&o.wm==null){wv+=d;const u=clamp(wv/WV);o.wr=-(1.15+.35*en)*Math.sin(Math.PI*Math.min(1,u*1.0))**.6*(1+.22*Math.sin(wv*(13+7*en)));if(u>=1){WV=0;o.wr=0}}o.m+=d*(1+.55*en);c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
 Hen_.load=load;return Hen_})();

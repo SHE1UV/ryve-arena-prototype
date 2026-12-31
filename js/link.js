@@ -107,7 +107,7 @@ function liDone(m,x){liStop();LI.st='pick';LI.code=LI.tk=LI.dm='';const link=LI.
  if(x&&!link)svReal();
  S.ln[m]=x||(m==='mail'?{n:LI.to}:lkNew(m));
  if(nt)S.nt[m]=1;LI.link=LI.nt=0;const p=U.pend;U.pend=null;closeSheet();render();
- toast(link?nt?(m==='tg'?'Уведомления придут в Telegram':'Уведомления придут на почту'):LK[m].n+(LK[m].g==='in'?' подключён':' привязан'):x?T_().ok.replace(/ \(.*/,''):T_().ok);if(!link&&p)p()}
+ if(!link&&!p)setTimeout(()=>{if(!sheet.open&&!guest())fcAsk()},450);toast(link?nt?(m==='tg'?'Уведомления придут в Telegram':'Уведомления придут на почту'):LK[m].n+(LK[m].g==='in'?' подключён':' привязан'):x?T_().ok.replace(/ \(.*/,''):T_().ok);if(!link&&p)p()}
 const liLink=(m,nt)=>{liStop();Object.assign(LI,{link:1,nt:nt?1:0,m,st:'pick',code:'',tk:'',dm:'',mq:'',to:''});if(LK[m].how==='win'||m==='dc')return liWin(m);if(m==='mail')return liDraw();liCode(m)};
 
 Object.assign(A4,{

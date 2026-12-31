@@ -145,7 +145,7 @@ const EVENTS=[
  {id:'final',ty:'gift',k:'RYVE ARENA',n:'Итоги розыгрыша «Ледник»',img:'cups/arctic.webp',pos:'50% 40%',from:'2026-12-31',at:'18:00',d:'Прямой эфир в Telegram.'}];
 const cupOpen=CUPS.find(c=>c.id==='open');
 const PROMO=[
- {id:'cup',g:'pubg',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/b-solo.webp',c:'#080c12',c2:'#0B2A4F'},
+ {id:'cup',g:'pubg',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/b-solo.webp',c:'#080c12',c2:'#0B2A4F'},
  {id:'ice',g:'pubg',pos:'81% 50%',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'promo/w-ice.webp',c:'#12031f',c2:'#35075C'},
  {id:'mira',g:'pubg',pb:'44% 50%',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/b-mira.webp',c:'#08090d',c2:'#2B2840'},
  {id:'car',g:'pubg',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/b-car.webp',c:'#0b0501',c2:'#4A2205'},

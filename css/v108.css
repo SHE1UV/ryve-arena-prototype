@@ -40,15 +40,8 @@
 .svx[data-s=home]{background:#050914;scale:var(--mz,1);transform-origin:50% 64%}
 .svx[data-s=home]>.sf{-webkit-mask:linear-gradient(#0000,#000 12% 88%,#0000);mask:linear-gradient(#0000,#000 12% 88%,#0000)}
 .stc.hv>div{margin-bottom:4%}
-.svx .vfd{display:none;top:23%;bottom:15%;pointer-events:none}
-.svr.vfn:not(.gift) .vfd{display:block}
-.svr.vfn .pek{display:none}
-.vfd>i{position:absolute;width:26px;height:26px;border:solid #ffffffb0;border-width:2px 0 0 2px}
-.vfd>i:nth-child(2){right:0;border-width:2px 2px 0 0}.vfd>i:nth-child(3){bottom:0;border-width:0 0 2px 2px}.vfd>i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
-.vfd span{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffffffd0}
-.vfd span::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:rec 1.6s steps(1) infinite}
 @keyframes rec{50%{opacity:.15}}
-@media(prefers-reduced-motion:reduce){.vfd span::before,.stc.hv>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.stc.hv>div{animation:none}}
 .svx[data-s=home]::before{content:"";position:absolute;inset:-80% -20%;background:linear-gradient(#070d1e 0,#0b1430 44%,#060b10 62%,#040607 100%)}
 .svx[data-s=home]>.sf{-webkit-mask:linear-gradient(#0000,#000 22% 80%,#0000);mask:linear-gradient(#0000,#000 22% 80%,#0000)}
 .svx[data-s=pp]{scale:var(--mz,1);transform-origin:50% 58%}
