@@ -20,7 +20,7 @@ const GAMES={
 const MORE={};
 /* off: через сколько дней, время по Москве */
 const CUPS=[
- {id:'open',g:'pubg',n:'Большое соло',f:'Соло',off:0,at:'19:00',c:56,max:64,prize:'6 000 UC',img:'cups/drop.webp',map:'Erangel, Miramar',len:'3 карты'},
+ {id:'open',g:'pubg',n:'Большое соло',f:'Соло',off:0,at:'19:00',c:56,max:64,prize:'6 000 UC',img:'promo/b-solo.webp',map:'Erangel, Miramar',len:'3 карты'},
  {id:'duo',g:'pubg',n:'Вечерний дуэт',f:'Дуо',off:1,at:'21:00',c:24,max:32,prize:'3 000 UC',img:'cups/duo.webp',map:'Erangel',len:'2 карты'},
  {id:'winter',g:'pubg',n:'Зимняя битва',f:'Сквад',off:3,at:'18:00',c:12,max:16,prize:'60 000 UC',img:'cups/winter.webp',map:'Vikendi',len:'4 карты'},
  {id:'sprint',g:'pubg',n:'Ночной спринт',f:'Соло',off:5,at:'22:00',c:18,max:64,prize:'1 800 UC',img:'cups/sprint.webp',map:'Livik',len:'2 карты'},
@@ -28,7 +28,7 @@ const CUPS=[
  {id:'mirage',g:'cs2',n:'Турнир пятёрок',f:'5×5',off:4,at:'19:00',c:9,max:16,prize:'20 000 ₽',img:'cups/cs-pyat.webp',map:'Mirage, Inferno',len:'BO1, финал BO3'},
  {id:'aegis',g:'dota',n:'Aegis Weekend',f:'5×5',off:2,at:'16:00',c:11,max:16,prize:'25 000 ₽',img:'cups/dota-heroes.webp',map:'Captains Mode',len:'BO1 до финала'},
  {id:'mid',g:'dota',n:'Мид на мид',f:'1×1',off:6,at:'20:00',c:14,max:32,prize:'4 000 ₽',img:'cups/dota-drow.webp',map:'Solo Mid',len:'До 2 побед'},
- {id:'mira',g:'pubg',n:'Битва в пустыне',f:'Сквад',off:8,at:'19:00',c:7,max:16,prize:'12 000 UC',img:'cups/miramar.webp',map:'Miramar',len:'3 карты'},
+ {id:'mira',g:'pubg',pb:'44% 50%',n:'Битва в пустыне',f:'Сквад',off:8,at:'19:00',c:7,max:16,prize:'12 000 UC',img:'cups/miramar.webp',map:'Miramar',len:'3 карты'},
  {id:'league',g:'pubg',n:'Двойной десант, выпуск 1',f:'Дуо',off:10,at:'20:00',c:15,max:48,prize:'4 500 UC',img:'cups/duo-3.webp',map:'Vikendi, Livik',len:'3 карты'},
  {id:'league2',g:'pubg',n:'Двойной десант, выпуск 2',f:'Дуо',off:17,at:'20:00',c:6,max:48,prize:'4 500 UC',img:'cups/duo-2.webp',map:'Erangel, Miramar',len:'3 карты'},
  {id:'rookie',g:'pubg',n:'Соло для новичков',f:'Соло',off:13,at:'17:00',c:11,max:64,prize:'1 200 UC',img:'cups/c-poligon.webp',map:'Livik',len:'2 карты'},
@@ -116,7 +116,7 @@ const CHATS=[
 /* how: шаги участия, rw: награды. Только проверенное: нет данных, не заполняй, страница сама отправит смотреть условия в игре */
 /* события: from/to это даты, off это «через сколько дней» для событий RYVE ARENA, till это час окончания в последний день */
 const EVENTS=[
- {id:'open',ty:'cup',k:'RYVE ARENA',n:'Большое соло',img:'cups/drop.webp',pos:'50% 60%',get off(){return cupOpen.off},at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
+ {id:'open',ty:'cup',k:'RYVE ARENA',n:'Большое соло',img:'promo/b-solo.webp',pos:'58% 60%',get off(){return cupOpen.off},at:'19:00',d:'Соло, 64 игрока, приз 6 000 UC. Осталось 8 мест.',go:['К турниру','#/cups/open']},
  {id:'house',ty:'game',k:'PUBG Mobile',n:'Битва домов',img:'events/house.webp',from:'2026-12-22',to:'2026-12-25',till:12,d:'Девятый раунд. Голоса за дом можно добавить в магазине.',go:['Голоса','#/shop/pubg/home']},
  {id:'give',ty:'gift',k:'RYVE ARENA',n:'Розыгрыш ящика «Ледник»',img:'events/chest.webp',pos:'50% 50%',from:'2026-12-20',to:'2026-12-31',gf:{w:1},d:'Разыгрываем ящик «Ледник» из магазина. Участие бесплатное, победителя назовём 31 декабря.'},
  {id:'uc3',ty:'gift',k:'RYVE ARENA',n:'Три набора по 660 UC',img:'events/uc3.webp',from:'2026-12-23',to:'2027-01-10',gf:{w:3,tk:10},d:'Три победителя получат по 660 UC на свой PUBG ID. Заходи каждый день за новым билетом.'},
@@ -147,9 +147,9 @@ const cupOpen=CUPS.find(c=>c.id==='open');
 const PROMO=[
  {id:'cup',g:'pubg',n:'Большое соло',get d(){return(cupOpen.off?'Завтра':'Сегодня')+' в 19:00 МСК, осталось 8 мест'},cta:'К турниру',to:'#/cups/open',bg:'promo/b-solo.webp',c:'#080c12',c2:'#0B2A4F'},
  {id:'ice',g:'pubg',pos:'81% 50%',n:'Розыгрыш ящика «Ледник»',d:'Участвуй до 31 декабря',cta:'Условия',ev:'give',bg:'promo/w-ice.webp',c:'#12031f',c2:'#35075C'},
- {id:'mira',g:'pubg',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/b-mira.webp',c:'#08090d',c2:'#2B2840'},
- {id:'car',g:'pubg',pos:'74% 50%',pm:'99% 50%',pb:'100% 62%',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/w-car.webp',c:'#0b0501',c2:'#4A2205'},
- {id:'gen',g:'pubg',n:'Вечер трёх карт',d:'Каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/b-karty.webp',c:'#031033',c2:'#0B3FA8'},
+ {id:'mira',g:'pubg',pb:'44% 50%',n:'Костюм «Миравикс»',d:'Три формы в магазине',cta:'Посмотреть',to:'#/shop/pubg/miravix',bg:'promo/b-mira.webp',c:'#08090d',c2:'#2B2840'},
+ {id:'car',g:'pubg',n:'Коллекция Bentley',d:'14 машин в гараж PUBG Mobile',cta:'Смотреть',to:'#/shop/pubg/bentley',bg:'promo/b-car.webp',c:'#0b0501',c2:'#4A2205'},
+ {id:'gen',g:'pubg',pb:'62% 50%',n:'Вечер трёх карт',d:'Каждую неделю, приз 6 000 UC',cta:'К организатору',to:'#/o/genesis',bg:'promo/b-karty.webp',c:'#031033',c2:'#0B3FA8'},
  {id:'cs',g:'cs2',pos:'81% 50%',n:'Недельные дуэли CS2',d:'Играй в любое время, вход бесплатный',cta:'К дуэлям',to:'#/ladder/cs2',bg:'promo/w-cs.webp',c:'#3a1e05',c2:'#3A3426'},
  {id:'dt',g:'dota',pos:'55% 50%',n:'Aegis Weekend',d:'Пятёрки Dota 2, приз 25 000 ₽',cta:'К турниру',to:'#/cups/aegis',bg:'promo/w-dt.webp',c:'#052a31',c2:'#0B3B38'},
  {id:'vp',g:'valorant',pos:'62% 50%',n:'VP для VALORANT',d:'Код придёт в заказ, выбери свой регион',cta:'Выбрать',to:'#/shop/valorant',bg:'promo/w-vp.webp',c:'#231d29',c2:'#35104A'},

@@ -233,7 +233,7 @@ if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40
 shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);pop()
 }
 /* пиксельные очки опускаются сверху и садятся на глаза */
-function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);ochki(c);pop()}
+function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);if(o.hat)scale(.62);ochki(c);pop()}
 function bird(){bird0()}
 function bird0(){
 save();move(76+1.85*small-1.9*coal+.44*sin(t*3.6),144-hop+1.24*small+.45*scorch-.78*coal-43*down);
@@ -271,6 +271,7 @@ shape('M-12.1 0 L-.4 -8.7 L13.2 -5.8 L9 -3 L-1 -.8Z',grad(0,-8,1,0,mix(0xffdd52,
 edge('M-6 -4 L-.4 -7.4 L9 -5.5',.96,mix(0xfffee6,0x675648,scorch));if(toast){save();alpha(toast);shape('M-7 -2 L-2 -6 L-1 -3 L4 -6 L11 -5 L7 -3 L5 -4 L3 -2 L3 1 L-3 2Z','#3529209e');pop()}pop();
 save();c.clip(new Path2D('M57 66.3 L68.6 58.55 L80.5 61.55 L77.8 63.6 L68 65.8Z'));texture(54,56,31,15,.8);pop();
 if(o.gl>.002)specs();
+/* шлем сидит на голове и двигается вместе с ней */if(o.hat&&o.hat.i.naturalWidth){const h=o.hat,q=h.w*h.i.naturalHeight/h.i.naturalWidth;save();move(h.x,h.y);turn(h.r||0);c.drawImage(h.i,-h.w/2,-q/2,h.w,q);pop()}
 pop();wing();pop()
 }
 const clock=time;
@@ -285,25 +286,71 @@ const load=()=>IM||(IM=Promise.all(SRC.map((s,n)=>{const i=new Image;i.src=s;con
 function ochki(c){const u=4.06;c.save();c.translate(-13.25*u,-2.9*u);const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
  for(const n of[0,13]){b(n,1,11.5);b(n,2,11.5);b(n+1,3,10);b(n+2,4,8.2);b(n+3,5,6.2);for(const[x,y]of[[1,1],[3,1],[2,2],[4,2],[3,3],[5,3],[4,4]])b(n+x,y,1,'#fff')}c.restore()}
 /* ---------- пепел ----------
-   Уголь покрывается серой коркой, прогорает пятнами от краёв и сверху вниз, хлопья сносит вбок, они ложатся горкой. Очки падают последними.
-   Q: сторона рабочего кадра, D: когда прогорает каждая точка (0..1) */
+   Уголь сереет, по нему идёт тонкая тлеющая кромка, и всё, что она прошла, рассыпается: тело режет один шейдер, пепел летит вторым.
+   У каждой крупинки своё место в рисунке, свой миг отрыва и свой вес: лёгкие сносит струями, тяжёлые осыпаются в горку.
+   Q: сторона рабочего кадра, шаг крупинок 2 точки */
 const Q=480,K=Q/180;
-const nz=(()=>{const h=(x,y)=>{const v=sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},n=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return(h(i,j)*(1-f)+h(i+1,j)*f)*(1-g)+(h(i,j+1)*(1-f)+h(i+1,j+1)*f)*g};return(x,y)=>n(x,y)*.5+n(x*2.1+7,y*2.1)*.26+n(x*4.3,y*4.3+3)*.15+n(x*9,y*9)*.09})();
-let DM=null;const dm=()=>{if(DM)return DM;DM=new Float32Array(Q*Q);for(let y=0;y<Q;y++)for(let x=0;x<Q;x++){const X=x/K,Y=y/K,h=clamp((Y-22)/136),e=clamp(Math.abs(X-89)/66);DM[y*Q+x]=clamp(.56*h+.62*(nz(X*.075,Y*.075)-.5)-.12*e+.24)}return DM};
-function pepel(im,m){const cv=document.createElement('canvas');cv.width=cv.height=Q;const g=cv.getContext('2d',{willReadFrequently:true});g.setTransform(K,0,0,K,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});
- const src=g.getImageData(0,0,Q,Q),S=src.data,out=g.createImageData(Q,Q),O=out.data,D=dm(),F=[];let t=0,B=null,lit=0;
- const L={y:55.6+13.5,v:0,r:-.08,w:0,x:70.4+13.5,n:0,on:0},GY=143;
- return{get t(){return t},end(){t=9;L.y=GY;L.r=-.13;L.on=2},
- tick(c,dt,W,img){t+=dt;const s=W/180,grey=ease(t/1.1),f=clamp((t-.75)/2.7)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
-  /* горка растёт снизу, пока сыплется пепел */const pk=ease((t-1.15)/2.5);if(pk>0&&img){const w=126*s,h=w*img.height/img.width,x=89*s-w/2,y=159.5*s-h;c.save();c.globalAlpha=clamp(pk*3);c.translate(89*s,159.5*s);c.scale(.52+.48*pk,.10+.90*pk);c.translate(-89*s,-159.5*s);c.drawImage(img,x,y,w,h);c.restore()}
-  if(f<1.1){for(let i=0,p=0;i<D.length;i++,p+=4){const a=S[p+3];if(!a){O[p+3]=0;continue}const d=D[i]-f;if(d<=0){O[p+3]=0;continue}const l=(S[p]*.4+S[p+1]*.4+S[p+2]*.2),q=grey*clamp(1.25-d*1.7),b=92+l*.72;let r=S[p]+(b-S[p])*q,G=S[p+1]+(b*.975-S[p+1])*q,z=S[p+2]+(b*.95-S[p+2])*q;
-    /* тлеющая кромка тонкая: белый жар, оранжевый, тёмная полоса */if(d<.07&&f>0){const e=1-d/.07;if(d<.022){r=255;G=150+90*(1-d/.022);z=60+90*(1-d/.022)}else{r=r*(1-e)+(200*e+30);G=G*(1-e)+70*e*e;z*=1-e}}O[p]=r;O[p+1]=G;O[p+2]=z;O[p+3]=a;
-    if(d<.02&&f>.02&&F.length<900&&Math.random()<.020)F.push({x:(i%Q)/K,y:(i/Q|0)/K,vx:0,vy:0,t:0,l:1.1+Math.random()*1.7,r:.35+Math.random()**2*1.5,a:Math.random()*6.28,w:(Math.random()-.5)*5,h:Math.random()<.24?1:0,g:70+Math.random()*110|0,k:Math.random()})}
-   g.putImageData(out,0,0);const sl=ease((t-1.6)/2)*.10;c.save();c.imageSmoothingQuality='high';c.translate(0,157.5*s);c.scale(1,1-sl);c.translate(0,-157.5*s);c.drawImage(cv,0,0,W,W);c.restore()}
-  /* хлопья: лёгкие уносит, тяжёлые падают на горку */c.setTransform(s,0,0,s,0,0);for(let i=F.length;i--;){const p=F[i];p.t+=dt;if(p.t>p.l){F.splice(i,1);continue}const u=p.t/p.l,T=t*1.7,up=p.k>.55?-15:30;p.vx+=((7+13*nz(p.x*.03+T,p.y*.03)*(p.k>.55?1.8:.5)-6)-p.vx)*dt*2.2;p.vy+=((up+22*(nz(p.x*.04,p.y*.04-T)-.5))-p.vy)*dt*2;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>153+p.k*4){p.y=153+p.k*4;p.vx*=.6}p.a+=p.w*dt;const hot=p.h?clamp(1-u*2.1):0,v=p.g;c.globalAlpha=Math.min(1,p.t*9,(1-u)*2.4)*.92;c.fillStyle=hot>.05?`rgb(255,${120+90*hot|0},${40*hot|0})`:`rgb(${v},${v*.97|0},${v*.94|0})`;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(1,.35+.5*Math.abs(Math.sin(p.a*1.3)));c.beginPath();c.moveTo(-p.r,-.2*p.r);c.lineTo(-.2*p.r,-.8*p.r);c.lineTo(p.r,-.1*p.r);c.lineTo(.3*p.r,.8*p.r);c.closePath();c.fill();c.restore()}
-  /* тонкий дым над пеплом */if(t>2.2)for(let j=0;j<4;j++){const p=(t*.16+j*.25)%1,x=74+j*10+6*sin(p*5+j*2)+10*p*p,y=146-74*p,R=5+15*p,a=.13*sin(p*pi)*clamp((t-2.2)/1.5);const G=c.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,`rgba(190,184,178,${a})`);G.addColorStop(1,'rgba(190,184,178,0)');c.globalAlpha=1;c.fillStyle=G;c.fillRect(x-R,y-R,R*2,R*2)}
-  /* очки держатся на голове, потом падают, подскакивают и ложатся чуть боком */if(L.on<2&&t>1.75){L.on=1;L.v+=330*dt;L.y+=L.v*dt;L.r+=L.w*dt;L.x+=(89-L.x)*dt*2.4;if(L.y>GY&&L.v>0){L.y=GY;L.n++;if(L.n===1)lit=1;L.v*=-.30;L.w=L.n===1?-.75:0;if(L.n>2||Math.abs(L.v)<14){L.on=2;L.v=0}}}if(L.on===2)L.r+=(-.13-L.r)*Math.min(1,dt*9);
-  c.globalAlpha=1;c.save();c.translate(L.x,L.y);c.rotate(L.r);ochki(c);c.restore();const q=lit;lit=0;return q}}}
+const NOI=`float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){return n(p)*.5+n(p*2.03+7.)*.26+n(p*4.1+3.)*.15+n(p*8.7)*.09;}
+/* когда прогорает точка: сверху и с подветренной стороны раньше, край рваный */
+float bt(vec2 u){vec2 X=u*180.;float v=clamp((X.y-20.)/138.,0.,1.),e=clamp((X.x-24.)/130.,0.,1.);return clamp(.50*v+.20*(1.-e)+.74*(fb(X*.062)-.5)+.10*(n(X*.9)-.5)+.17,0.,1.);}`;
+const V1=`#version 300 es
+in vec2 a;out vec2 u;void main(){u=a;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0,1);}`;
+const F1=`#version 300 es
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform float T,F;${NOI}
+void main(){vec2 q=vec2(u.x,u.y);float sl=.10*smoothstep(1.4,3.8,T);q.y=.875-(.875-u.y)/(1.-sl);vec4 c=texture(s,q);if(c.a<.02)discard;vec3 k=c.rgb/c.a;float d=bt(q)-F;if(d<0.)discard;
+ float l=dot(k,vec3(.3,.5,.2)),g=smoothstep(0.,1.3,T)*clamp(1.3-d*1.5,0.,1.),gr=fb(q*70.);
+ vec3 ash=vec3(.40,.385,.37)*(.62+.75*gr)+l*.55;k=mix(k,ash,g*.94);
+ /* трещины с жаром внутри, у самой кромки тёмный нагар и тонкий свет */
+ float cr=abs(fb(q*17.)-.47);k+=vec3(1.,.30,.05)*smoothstep(.018,.0,cr)*smoothstep(.30,.02,d)*.85*step(.001,F);
+ k*=1.-.55*smoothstep(.075,.02,d)*step(.001,F);float e=smoothstep(.012,.002,d)*step(.001,F);k=mix(k,vec3(.95,.40,.10)+vec3(.05,.40,.30)*smoothstep(.006,.0,d),e*.85);
+ o=vec4(k*c.a,c.a);}`;
+const V2=`#version 300 es
+in vec2 a;out vec4 vc;out vec2 rt;uniform sampler2D s;uniform float T,F,S;${NOI}
+/* время, когда кромка дошла до крупинки: F растёт равномерно от .75 с */
+void main(){vec2 r=vec2(h(a*917.),h(a*631.+4.)),r2=vec2(h(a*413.+9.),h(a*271.+2.));vec4 c=texture(s,a);float t0=.75+bt(a)/1.12*3.0,t=T-t0-r.x*.16,L=mix(1.3,3.0,r.y*r.y);
+ if(c.a<.4||t<=0.||t>L){gl_Position=vec4(9.);gl_PointSize=0.;vc=vec4(0.);rt=vec2(0.);return;}
+ float u=t/L,hv=step(.58,r2.x);vec2 p=a*180.;
+ /* сперва крупинка только отходит от тела, потом её подхватывает воздух */
+ float k=1.-exp(-t*1.5),go=t-k/1.5;vec2 w=vec2(17.+15.*r.x,-6.-17.*r2.y);
+ vec2 q=p*.022+vec2(-T*.22,T*.10);vec2 cu=vec2(n(q+vec2(0,.35))-n(q-vec2(0,.35)),n(q-vec2(.35,0))-n(q+vec2(.35,0)));
+ vec2 q2=p*.075+vec2(-T*.5,r.x);cu+=.42*vec2(n(q2+vec2(0,.35))-n(q2-vec2(0,.35)),n(q2-vec2(.35,0))-n(q2+vec2(.35,0)));
+ vec2 li=p+w*go*(.8+.5*go)+cu*58.*go+(r-.5)*3.*t;
+ float g=min(t,1.4);vec2 he=p+vec2((89.-p.x)*.20*smoothstep(0.,1.1,t)+(r.x-.5)*7.*t,34.*g*g*(.6+.6*r.y));he+=cu*13.*t;float md=exp(-pow((he.x-89.)/36.,2.))*smoothstep(1.2,4.2,T),fl=157.5-2.5*r2.y-17.*md*r.y;if(he.y>fl)he.y=fl;
+ p=mix(li,he,hv);float hot=smoothstep(.42,.0,t)*step(.86,r2.y),v=.27+.36*r.y*r.y+.10*r.x+.16*dot(c.rgb,vec3(.33));
+ vec3 col=mix(vec3(v,v*.975,v*.95),vec3(1.,.52,.16),hot);float al=smoothstep(0.,.05,t)*(1.-smoothstep(.45,1.,u))*mix(.72,.92,hv);al*=smoothstep(180.,158.,p.x)*smoothstep(0.,14.,p.y)*smoothstep(0.,10.,p.x);
+ vc=vec4(col*al,al);rt=vec2(r.x*6.28+t*(r.y-.5)*7.,.45+.55*abs(sin(t*3.+r.x*9.)));
+ gl_Position=vec4(p.x/90.-1.,1.-p.y/90.,0,1);gl_PointSize=S*mix(.62,2.1,pow(r.y,5.)*.8+.18*r2.x+.2*hv*r2.y)*(1.-.5*u);}`;
+const F2=`#version 300 es
+precision highp float;in vec4 vc;in vec2 rt;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float c=cos(rt.x),s=sin(rt.x);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);p.y/=rt.y;float d=dot(p,p);if(d>1.)discard;o=vc*smoothstep(1.,.55,d);}`;
+/* мельчайшая пыль, которую глаз видит дымкой: берётся с того места, где только что было тело, и уходит по ветру */
+const F3=`#version 300 es
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform float T,F;${NOI}
+void main(){float A=0.;for(int i=0;i<9;i++){float a=.08+float(i)*.17+.10*h(u*431.+float(i));vec2 w=vec2(.10,-.075)*a*(.7+.5*a),c=vec2(n(u*5.+T*.3)-.5,n(u*5.+9.-T*.3)-.5)*.16*a;vec2 q=u-w-c;float b=texture(s,q).a,d=bt(q),k=F-d;A+=b*smoothstep(0.,.03,k)*smoothstep(.10+.05*a,.0,abs(k-a*.36))*(1.-a*.55);}
+ float x=fb(u*9.+vec2(-T*.35,T*.12));A*=.085*smoothstep(.22,.72,x)*2.;A*=smoothstep(1.,.86,u.x)*smoothstep(0.,.08,u.y);A=min(A,.42);o=vec4(vec3(.60,.575,.55)*A,A);}`;
+let GP=null;
+const gpu=()=>{if(GP!==null)return GP;const cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)return GP=0;
+ const pr=(v,f)=>{const p=g.createProgram();for(const[t,c]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(t);g.shaderSource(s,c);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(p,s)}g.bindAttribLocation(p,0,'a');g.linkProgram(p);return{p,u:n=>g.getUniformLocation(p,n)}};
+ try{const A=pr(V1,F1),B=pr(V2,F2),C=pr(V1,F3),buf=d=>{const v=g.createVertexArray();g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,d,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);return v},qd=buf(new Float32Array([0,0,1,0,0,1,1,1])),P=[];
+  for(let y=18;y<160;y+=.62)for(let x=14;x<166;x+=.62)P.push((x+Math.random()*.6)/180,(y+Math.random()*.6)/180);const pt=buf(new Float32Array(P)),tx=g.createTexture();
+  return GP={cv,load(src){g.bindTexture(g.TEXTURE_2D,tx);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)},
+   draw(W,T,F){if(cv.width!==W)cv.width=cv.height=W;g.viewport(0,0,W,W);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindTexture(g.TEXTURE_2D,tx);
+    if(F<1.02){g.useProgram(A.p);g.uniform1f(A.u('T'),T);g.uniform1f(A.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
+    if(F>0){g.useProgram(C.p);g.uniform1f(C.u('T'),T);g.uniform1f(C.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.useProgram(B.p);g.uniform1f(B.u('T'),T);g.uniform1f(B.u('S'),W/180);g.bindVertexArray(pt);g.drawArrays(g.POINTS,0,P.length/2)}return cv}}}catch(e){return GP=0}};
+function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=cv.height=Q*2;const g=cv.getContext('2d');g.setTransform(K*2,0,0,K*2,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});if(G)G.load(cv);
+ let t=G?0:9,lit=0;const GY=139.5,L={y:55.6+13.5,v:0,r:-.08,w:0,x:70.4+13.5,n:0,on:G?0:2};if(!G){L.y=GY;L.r=-.10;L.x=89}
+ return{get t(){return t},end(){t=9;L.y=GY;L.r=-.10;L.x=89;L.on=2},
+ tick(c,dt,W,img){t+=dt;const s=W/180,f=clamp((t-.75)/3.0)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
+  /* горка растёт, пока сыплется пепел */const pk=ease((t-1.2)/3.0),w=132*s,h=img?w*img.height/img.width:0,px=89*s-w/2,py=160*s-h,pile=()=>{c.save();c.globalAlpha=clamp(pk*2.4);c.translate(89*s,160*s);c.scale(.45+.55*pk,.05+.95*pk);c.translate(-89*s,-160*s);c.drawImage(img,px,py,w,h);c.restore()};
+  if(pk>0&&img)pile();
+  /* очки держатся на голове, потом падают, подскакивают и увязают в пепле */if(L.on<2&&t>2.05){L.on=1;L.v+=330*dt;L.y+=L.v*dt;L.r+=L.w*dt;L.x+=(89-L.x)*dt*2.4;if(L.y>GY&&L.v>0){L.y=GY;L.n++;if(L.n===1)lit=1;L.v*=-.20;L.w=L.n===1?-.6:0;if(L.n>2||Math.abs(L.v)<14){L.on=2;L.v=0}}}if(L.on===2)L.r+=(-.10-L.r)*Math.min(1,dt*9);
+  const og=()=>{c.save();c.setTransform(s,0,0,s,0,0);c.translate(L.x,L.y);c.rotate(L.r);ochki(c);c.restore()};
+  if(t<6.6&&G)c.drawImage(G.draw(W,t,f),0,0);og();if(L.on){
+   /* передний край горки лежит поверх очков: они утонули в пепле, а не наклеены */if(img&&pk>.2&&L.n){c.save();c.beginPath();c.moveTo(0,W);for(let x=0;x<=180;x+=3)c.lineTo(x*s,(150.2+1.5*sin(x*.31)+1.1*sin(x*.83+2)+.6*sin(x*1.9))*s);c.lineTo(W,W);c.closePath();c.clip();pile();c.restore()}
+   }
+  /* тонкий дым над пеплом */c.setTransform(s,0,0,s,0,0);if(t>2.6)for(let j=0;j<4;j++){const p=(t*.13+j*.25)%1,x=80+j*7+7*sin(p*5+j*2+t*.3)+12*p*p,y=147-78*p,R=4+17*p,a=.10*sin(p*pi)*clamp((t-2.6)/1.5);const G=c.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,`rgba(190,184,178,${a})`);G.addColorStop(1,'rgba(190,184,178,0)');c.fillStyle=G;c.fillRect(x-R,y-R,R*2,R*2)}
+  const q=lit;lit=0;return q}}}
 
 const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0};let im=null,T={st:0,gl:0,ml:0},hold=0,J=-1,JA=8,sv=0,v=0,B=null,heat=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
  const near=(a,b,s)=>a<b?Math.min(b,a+s):Math.max(b,a-s);
@@ -312,7 +359,7 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:
   else{sv+=(-430*o.sq-17*sv)*d;o.sq+=sv*d;if(Math.abs(o.sq)+Math.abs(sv)<.002)o.sq=sv=0}};
  /* сколько жара на каждом количестве, тысячи ПП */
  const ST=k=>k<200?0:k>=1000?9:[[200,1.7],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
- return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},hop(a=7){if(!B&&J<0){JA=a;J=0}},
+ return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},/* сколько огня сейчас и насколько прогорела */get heat(){return o.st},get ash(){return B?clamp((B.t-.6)/2.6):0},hat(h){o.hat=h},hop(a=7){if(!B&&J<0){JA=a;J=0}},
   look(x,y,w){o.lx=x;o.ly=y;o.lw=w},
   /* вспышка камеры добавляет жара */flash(){heat=Math.min(1,heat+.5)},
   get hot(){return T.st>0&&o.st<T.st-.05},
@@ -322,5 +369,5 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:
   tick(dt){if(!im)return;const d=Math.min(dt,.05);if(B){if(B.tick(c,d,cv.width,im[1]))ev('drop');return}
    o.gl=near(o.gl,T.gl,d*(T.gl?1.7:4));if(T.gl&&o.gl>=1||!T.gl){const a=o.st;heat=Math.max(0,heat-d*.35);o.st=near(o.st,T.st,d*(T.st<a?9:1.0+heat*2.6));if(o.st>a&&Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}
    if(T.ml&&o.st>=9){hold+=d;if(hold>.45){B=pepel(im,o.m);ev('ash');return}}
-   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
+   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);if(o.hat){/* шлем выше головы: курица чуть меньше, чтобы он вошёл в кадр */c.clearRect(0,0,180,180);c.translate(89,157.5);c.scale(.85,.85);c.translate(-89,-157.5)}hen(c,im,o)}}};
 Hen_.load=load;return Hen_})();

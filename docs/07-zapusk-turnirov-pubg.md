@@ -58,6 +58,8 @@ Open и Series в их списке прямо не названы, но пох�
 
 Документы: [условия](https://esports.pubgmobile.com/Documents/Terms%20of%20Use%20Third%20Party%20Events%20License%20for%20all%20Tournaments_CLEAN.pdf), [руководство](https://esports.pubgmobile.com/Documents/Esports%20Hub%20Guideline.pdf), [правила соревнований](https://esports.pubgmobile.com/static/doc/Competition_Rulebook_PUBGM_-_Version_1.7.0.pdf).
 
+После каждого стороннего турнира PUBG MOBILE ждёт номера матчей в течение 36 часов и общий отчёт в течение месяца. Без отчёта новые заявки не принимают полгода. Правила в [руководстве Esports Hub](https://esports.pubgmobile.com/Documents/Esports%20Hub%20Guideline.pdf). Номера и отчёт собирает пульт организатора.
+
 ## 2. Разработка
 
 Порядок и адреса запросов описаны в [03](03-server.md). Для первого турнира хватит трёх шагов.

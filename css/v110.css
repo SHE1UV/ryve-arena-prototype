@@ -1,0 +1,56 @@
+/* v110 */
+/* ПП: огонь освещает студию */
+.svx .fgl{opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(30% 16% at 50% 81%,#ff8a2ea8,#ff6a1a40 55%,#0000),radial-gradient(34% 58% at 50% 56%,#ff7a2478,#ff5a1426 60%,#0000)}
+.svr.gift .fgl{display:none}
+/* подписки: штурвал на двери сейфа */
+.svx .sjd i:first-child{transform-style:preserve-3d}
+.sjw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:url(../assets/sceny/shturval.webp) 50%/100% 100%;filter:drop-shadow(.1vw .4vw .4vw #000a)}
+.svx .sjd i{background:radial-gradient(#171d1b 0 60%,#28302d 78%,#0f1412 92%,#454e4a)}
+.svx .sjd i:last-child{background:radial-gradient(#1f2724 0 34%,#101513 35% 38%,#2b3431 39% 70%,#141a18 71% 74%,#36403c 75%)}
+.svx .sjv{position:absolute;inset:0;display:block}
+.svx.opn>.svtn{opacity:0;transition:opacity 1s .75s}
+.svx .sjd i:last-child{background:linear-gradient(90deg,#0009,#0004 60%,#0008),url(../assets/sceny/dver.webp) 50%/100% 100%}
+/* наборы: стеллаж */
+.svx .sty{opacity:0;will-change:transform}
+.sty i{position:absolute;top:0;bottom:0;overflow:hidden}
+.sty img{position:absolute;top:0;height:100%;max-width:none}
+.svx .styb{pointer-events:none}
+/* шапка турнира: низкая. Картинка справа целиком по смыслу, влево продолжается её же размытый фон */
+@media(min-width:861px){
+ .cupage,.cupage.evpg,.cupage.csw{height:clamp(176px,13.4vw,236px);padding:20px 24px 20px 80px}
+ .cupage>img:not(.cbl),.cupage>picture,.cupage.evpg>img:not(.cbl),.cupage.csw>img{left:auto!important;right:0;width:60%!important;z-index:0;-webkit-mask:linear-gradient(90deg,#0000,#000 34%);mask:linear-gradient(90deg,#0000,#000 34%)}
+ .cupage::after{content:"";position:absolute;inset:-40px;z-index:-1!important;box-shadow:none;background-image:inherit;background-size:cover;background-position:30% 50%;filter:blur(30px) brightness(.72);pointer-events:none}
+ .cupage{isolation:isolate}
+
+ .cupage::before{background:linear-gradient(90deg,#07080bc8 0,#07080b80 30%,#07080b00 56%)}
+}
+/* баннеры главной: сюжет справа крупно и целиком, слева его же размытое продолжение, без пустой половины */
+.promo .pr .pr-bg[style*="/b-"]{inset:0;width:100%;background-size:0;-webkit-mask:none;mask:none;overflow:hidden}
+.pr-bg[style*="/b-"]::before,.pr-bg[style*="/b-"]::after{content:"";position:absolute;background-image:inherit;background-repeat:no-repeat}
+.pr-bg[style*="/b-"]::before{inset:-30px;background-size:cover;background-position:30% 50%;filter:blur(26px) brightness(.9) saturate(1.1)}
+.pr-bg[style*="/b-"]::after{inset:0 0 0 auto;width:74%;background-size:cover;background-position:100% var(--py,50%);-webkit-mask:linear-gradient(90deg,#0000,#000 30%);mask:linear-gradient(90deg,#0000,#000 30%)}
+.promo .pr .pr-bg[style*="/b-"]{--py:50%}
+@media(max-width:600px){.pr-bg[style*="/b-"]::after{width:82%;background-position:var(--pb,82% 50%);-webkit-mask:linear-gradient(90deg,#0000,#000 46%);mask:linear-gradient(90deg,#0000,#000 46%)}}
+/* пульт организатора: подтверждения и номера матчей */
+.omh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}.omh h2{margin:0}
+.omb{height:6px;border-radius:6px;background:var(--p3);overflow:hidden}.omb i{display:block;height:100%;border-radius:inherit;background:var(--ac,#CCFF3E)}
+.oml{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0 16px}.oml .f{margin:0}
+/* корзина: получатели */
+.bkc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.bkc button{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:inherit;font:600 14px/1 Onest,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bkc button[aria-pressed=true]{border-color:#CCFF3E;background:#CCFF3E1c}.bkc .ad{color:var(--mu,#9aa0a8);border-style:dashed}.bkc svg{width:16px;height:16px}
+.bkr{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 16px;border-radius:14px;background:var(--p2)}.bkr small{display:block;color:var(--mu,#9aa0a8);font-size:12px}.bkr .g{flex:1}
+@media(min-width:991px){.nct:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:990px){.nct>:nth-child(5):last-child{grid-column:1/-1;min-height:0}}
+/* концепты «к концу битвы» с курицей */
+.kkr>div{position:absolute}.krw{aspect-ratio:1;transform:translate(-50%,0)}.krw canvas{width:100%;height:100%;display:block}
+.krs{aspect-ratio:5/1;transform:translate(-50%,-46%);background:radial-gradient(closest-side,#000c,#0006 55%,#0000)}
+.krb img,.krb canvas,.krd img,.krp img{display:block;width:100%;height:auto}.krb{transform-origin:50% 100%}
+.krb canvas{position:absolute;left:12.9%;top:31.4%;width:73.4%;aspect-ratio:1;border-radius:50%}.krb{filter:brightness(.94) saturate(.95)}
+.krb::before,.krd::before{content:"";position:absolute;left:-4%;right:-4%;bottom:-2%;height:15%;background:radial-gradient(closest-side,#000c,#0000);z-index:-1}
+.krp{transform-origin:50% 100%}
+.krz{position:absolute;left:50%;top:9%;translate:-50% 0;font-weight:780;font-size:clamp(34px,5.4vw,84px);line-height:1;letter-spacing:-.01em;text-shadow:0 2px 24px #000a;transition:color .3s}.krz.hot{color:#CEFF43}
+.kkr>.ksm{top:20.5%;font-size:clamp(20px,2.4vw,38px)}
+/* узкий экран: верх и низ ангара уходят в темноту, без ровного среза */
+@media(max-aspect-ratio:1/1){.svx>.gfa{-webkit-mask:linear-gradient(#0000,#000 26% 88%,#0000);mask:linear-gradient(#0000,#000 26% 88%,#0000)}}
+@media(max-width:600px){.pr-bg[style*="/b-mira"]::after{-webkit-mask:linear-gradient(90deg,#0000 4%,#000 32%);mask:linear-gradient(90deg,#0000 4%,#000 32%)}}
+@media(max-width:600px){.pr-bg[style*="/b-car"]::after{-webkit-mask:linear-gradient(90deg,#0000 30%,#000 48%);mask:linear-gradient(90deg,#0000 30%,#000 48%)}}
