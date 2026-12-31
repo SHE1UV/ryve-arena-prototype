@@ -1,8 +1,10 @@
 /* Проверка сервера: node server/test.mjs. Поднимает его на временной базе с пробной оплатой и поставщиком */
-import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import {spawn} from 'node:child_process';import http from 'node:http';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const SRV=fileURLToPath(new URL('index.mjs',import.meta.url)),dir=fs.mkdtempSync(path.join(os.tmpdir(),'ryve-')),PORT=18790,B='http://127.0.0.1:'+PORT,KEY='proverka-proverka-proverka',w=m=>new Promise(r=>setTimeout(r,m));let ok=0,bad=0,p;
 const t=(n,v)=>{v?ok++:bad++;if(!v)console.log('НЕТ',n)};
-const env={...process.env,PORT,HOST:'127.0.0.1',DB:dir+'/t.db',ADMIN_KEY:KEY,SITE:'http://localhost:8080',TICK:'60',PAY:'test',SUP:'test',PUBLIC_URL:B,PROXY:'1',LIVE:''};
+/* вместо бота: запоминает, что ему прислали */
+const BL=[],BS='telegram-telegram-1';let BOK=true;const bot=http.createServer(async(q,s)=>{let b='';for await(const c of q)b+=c;if(BOK)BL.push({...JSON.parse(b),h:q.headers['x-ryve-secret']});s.writeHead(BOK?200:503);s.end('{}')});await new Promise(r=>bot.listen(0,'127.0.0.1',r));
+const env={...process.env,BOT_URL:'http://127.0.0.1:'+bot.address().port,BOT_NAME:'ryve_test_bot',BOT_SECRET:BS,PORT,HOST:'127.0.0.1',DB:dir+'/t.db',ADMIN_KEY:KEY,SITE:'http://localhost:8080',TICK:'60',PAY:'test',SUP:'test',PUBLIC_URL:B,PROXY:'1',LIVE:''};
 const run=(x={})=>spawn(process.execPath,['--no-warnings',SRV],{env:{...env,...x},stdio:['ignore','ignore',x.LIVE?'ignore':'inherit']});
 const up=async()=>{p=run();for(let i=0;i<60;i++){await w(50);try{await fetch(B+'/health');return}catch{}}throw new Error('не запустился')};
 const down=()=>new Promise(r=>{p.on('exit',r);p.kill('SIGKILL')});
@@ -86,6 +88,19 @@ try{
  t('время прихода',new Date(o.tm.due+108e5+6e4).toISOString().slice(11,16)===end);
  await payIt(o);await w(300);t('раньше срока не уходит',(await get(o)).st===1);
  t('прошедшее время на завтра',(await mk([{k:'pubg/pp/k100',q:1}],undefined,{end:msk(-6e4),min:5})).tm.due>Date.now()+20*36e5);
+
+ /* сообщения в Telegram: бот на время проверки не отвечает, потом оживает */
+ const bget=e=>BL.filter(x=>x.event===e),bt=async f=>{for(let i=0;i<80&&!f();i++)await w(50);return f()};
+ o=await mk([{k:uc,q:1}]);t('бот включён',o.tg===true);r=await q(`/orders/${o.id}/tg`,{},o.key);const tok=(/^https:\/\/t\.me\/ryve_test_bot\?start=ord_([\w-]{32})$/.exec(r.url)||[])[1];
+ t('ссылка на бота',tok&&!o.key.includes(tok)&&BL.at(-1).tok===tok&&BL.at(-1).event==='new'&&BL.at(-1).h===BS);
+ t('чужой ссылку не получит',(await q(`/orders/${o.id}/tg`,{},'x')).c===404);
+ BL.length=0;BOK=false;await payIt(o);await till(o,x=>x.st===3);await w(200);BOK=true;t('бот молчал, итог дошёл',!!await bt(()=>bget('done').length));await w(300);t('без повторов',BL.filter(x=>x.id===o.id&&x.event==='done').length===1);
+ t('лишнего боту не отдаём',BL.every(x=>Object.keys(x).sort().join()==='event,h,id,tok'));
+ o=await mk([{k:'pubg/uc-code/c660',q:1}],{});await q(`/orders/${o.id}/tg`,{},o.key);await payIt(o);t('код: бот зовёт на сайт',!!await bt(()=>BL.some(x=>x.id===o.id&&x.event==='code')));
+ o=await mk([{k:uc,q:1}],{pubg:'5123456888'});await q(`/orders/${o.id}/tg`,{},o.key);await q(`/orders/${o.id}/cancel`,{why:'x'},o.key);t('отмена',!!await bt(()=>BL.some(x=>x.id===o.id&&x.event==='cancel')));
+ o=await mk([{k:'pubg/pp/k100',q:1}],undefined,{end:msk(2*36e5),min:1});await q(`/orders/${o.id}/tg`,{},o.key);t('неоплаченный не вернуть',(await q('/admin/orders/'+o.id,{do:'back'},KEY)).c===409);await payIt(o);
+ t('вернули деньги',(await q('/admin/orders/'+o.id,{do:'back'},KEY)).ok===1&&(await get(o)).x==='Деньги возвращены'&&!!await bt(()=>BL.some(x=>x.id===o.id&&x.event==='back')));
+ t('после возврата не выдаём',(await q(`/orders/${o.id}/retry`,{},o.key)).c===409&&(await q('/admin/orders/'+o.id,{do:'back'},KEY)).c===409);
 
  /* внезапная остановка */
  o=await mk([{k:uc,q:1}],{pubg:'5123450009'});await payIt(o);await w(80);await down();await up();r=await till(o,x=>x.st===3);

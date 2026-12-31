@@ -15,6 +15,7 @@ db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=4000;
 CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,key TEXT NOT NULL,req TEXT UNIQUE,sum INTEGER NOT NULL,off INTEGER NOT NULL DEFAULT 0,promo TEXT,st INTEGER NOT NULL DEFAULT 0,x TEXT,pe TEXT,mail TEXT,pid TEXT,purl TEXT,payn INTEGER NOT NULL DEFAULT 0,c INTEGER NOT NULL,p INTEGER,d INTEGER);
 CREATE TABLE IF NOT EXISTS pays(pid TEXT PRIMARY KEY,oid TEXT NOT NULL,sum INTEGER NOT NULL,st TEXT NOT NULL DEFAULT 'wait',c INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS jobs(ref TEXT PRIMARY KEY,oid TEXT NOT NULL,k TEXT NOT NULL,base TEXT NOT NULL,units INTEGER NOT NULL,name TEXT,sub TEXT,img TEXT,p INTEGER NOT NULL,q INTEGER NOT NULL,kind TEXT NOT NULL,game TEXT,gid TEXT,zone TEXT,due INTEGER NOT NULL DEFAULT 0,st TEXT NOT NULL DEFAULT 'new',er TEXT,tries INTEGER NOT NULL DEFAULT 0,next INTEGER NOT NULL DEFAULT 0,code TEXT);
+CREATE TABLE IF NOT EXISTS tg(oid TEXT PRIMARY KEY,sent TEXT,tries INTEGER NOT NULL DEFAULT 0,next INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS j1 ON jobs(oid);CREATE INDEX IF NOT EXISTS j2 ON jobs(st,next);CREATE INDEX IF NOT EXISTS j3 ON jobs(base,gid);`);
 const Q={},sql=s=>Q[s]||(Q[s]=db.prepare(s)),one=(s,...a)=>sql(s).get(...a),all=(s,...a)=>sql(s).all(...a),run=(s,...a)=>sql(s).run(...a);
 const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
@@ -51,10 +52,24 @@ function make(b){
   l.forEach((x,n)=>run('INSERT INTO jobs(ref,oid,k,base,units,name,sub,img,p,q,kind,game,gid,zone,due) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',id+'-'+(n+1),id,x.k,x.base,x.units,x.name,x.sub,x.img,x.p,x.q,x.kind,x.g,x.gid,x.zone,x.last?when:0));
   return one('SELECT * FROM orders WHERE id=?',id)})}
 function view(o){const j=all('SELECT * FROM jobs WHERE oid=? ORDER BY ref',o.id),bad=j.find(x=>x.st==='er')||j.find(x=>x.er&&x.st!=='ok'),due=Math.max(0,...j.map(x=>x.due));
- return{id:o.id,sum:o.sum/100,off:o.off/100,promo:o.promo||'',st:o.st,x:o.x||'',pe:o.pe||(!o.st&&!o.x&&Date.now()-o.c>OLD?'old':''),test:pay.name==='test',
+ return{id:o.id,sum:o.sum/100,off:o.off/100,promo:o.promo||'',st:o.st,x:o.x||'',pe:o.pe||(!o.st&&!o.x&&Date.now()-o.c>OLD?'old':''),test:pay.name==='test',tg:tgOn,
   tm:{n:o.c,...(o.p?{p:o.p}:{}),...(o.d?{d:o.d}:{}),...(due?{due}:{})},to:[...new Set(j.map(x=>x.gid).filter(Boolean))].join(', '),
   act:{n:Math.max(1,...j.map(x=>x.tries)),...(o.st&&o.st<3&&bad?{er:bad.er}:{})},
   items:j.map(x=>({k:x.k,name:x.name,sub:x.sub,q:x.q,p:x.p/100,img:x.img})),codes:o.st>2?j.flatMap(x=>x.code?x.code.split('\n'):[]):[]}}
+
+/* ---------- сообщения в Telegram ----------
+   Боту уходит только номер заказа, его состояние и ключ для ссылки. Ни кода, ни игрового ID, ни суммы.
+   Ключ ссылки получен из ключа заказа, но открыть по нему заказ нельзя */
+const BOT=(E.BOT_URL||'').replace(/\/$/,''),BNAME=E.BOT_NAME||'',tgOn=!!(BOT&&/^\w{4,32}$/.test(BNAME)&&(E.BOT_SECRET||'').length>=16);
+if(BOT&&!tgOn){console.error('Для сообщений в Telegram нужны BOT_URL, BOT_NAME и BOT_SECRET от 16 знаков');process.exit(1)}
+const tgTok=o=>crypto.createHash('sha256').update('tg:'+o.key).digest('base64url').slice(0,32);
+function tgState(o){if(o.x)return o.st?'back':'cancel';if(!o.st)return'new';const j=all('SELECT st,er,kind FROM jobs WHERE oid=?',o.id);if(o.st>2)return j.some(x=>x.kind==='code')?'code':'done';const e=j.filter(x=>x.st==='er');return e.some(x=>x.er==='id')?'id':e.length?'hand':'paid'}
+async function tgSend(o){const ev=tgState(o),r=await fetch(BOT+'/site/order',{method:'POST',headers:{'Content-Type':'application/json','x-ryve-secret':E.BOT_SECRET},body:JSON.stringify({tok:tgTok(o),id:o.id,event:ev}),signal:AbortSignal.timeout(8e3)});if(!r.ok)throw new Error('бот ответил '+r.status);run('UPDATE tg SET sent=?,tries=0,next=0 WHERE oid=?',ev,o.id)}
+/* состояние сверяем с последним отправленным: после обрыва связи или остановки ничего не теряется */
+let tgBusy=0;
+async function tgTick(){if(!tgOn||tgBusy)return;tgBusy=1;try{const n=Date.now(),l=all(`SELECT o.*,t.sent,t.tries FROM tg t JOIN orders o ON o.id=t.oid WHERE t.next<=? AND o.c>? AND (t.sent IS NULL OR o.x IS NULL AND t.sent NOT IN('done','code') OR o.x IS NOT NULL AND t.sent NOT IN('back','cancel')) ORDER BY t.next`,n,n-60*DAY).filter(o=>o.sent!==tgState(o)).slice(0,20);
+ for(const o of l)await tgSend(o).catch(e=>{run('UPDATE tg SET tries=tries+1,next=? WHERE oid=?',Date.now()+Math.min(36e5,TICK*2.5*2**Math.min(o.tries,10)),o.id);console.error('Telegram:',e.message)})}finally{tgBusy=0}}
+setInterval(()=>tgTick().catch(e=>console.error('Telegram:',e.message)),TICK).unref();
 
 /* ---------- оплата ---------- */
 async function payStart(o,ret){
@@ -123,9 +138,10 @@ async function route(q,u){const p=u.pathname.split('/').filter(Boolean),m=q.meth
   if(m==='POST'&&!b){slow(q,'new',20);const o=make(await body(q));return{...view(o),key:o.key}}
   slow(q,'ord',240);let o=mine(q,b);
   if(m==='GET'&&!c){if(!o.st&&o.pid){await settle(o.pid).catch(()=>0);o=one('SELECT * FROM orders WHERE id=?',b)}return view(o)}
+  if(m==='POST'&&c==='tg'){await body(q);need(tgOn,404,'none');run('INSERT OR IGNORE INTO tg(oid) VALUES(?)',o.id);try{await tgSend(o)}catch{throw new Er(503,'net')}return{url:`https://t.me/${BNAME}?start=ord_${tgTok(o)}`}}
   if(m==='POST'&&c==='pay'){await body(q);return payStart(o,PAGE+'#/order/'+o.id)}
   if(m==='POST'&&c==='cancel'){const d=await body(q);need(run('UPDATE orders SET x=? WHERE id=? AND st=0 AND x IS NULL',String(d.why||'Отменил покупатель').slice(0,80),o.id).changes,409,'state');return view(one('SELECT * FROM orders WHERE id=?',o.id))}
-  if(m==='POST'&&c==='retry'){const d=await body(q);need(o.st&&o.st<3,409,'state');const l=all(`SELECT * FROM jobs WHERE oid=? AND st<>'ok'`,o.id);
+  if(m==='POST'&&c==='retry'){const d=await body(q);need(o.st&&o.st<3&&!o.x,409,'state');const l=all(`SELECT * FROM jobs WHERE oid=? AND st<>'ok'`,o.id);
    if(d.id){need(ID.test(d.id),400,'id');const bad=l.filter(x=>x.st==='er'&&x.er==='id');need(bad.length,409,'state');const nick=await checkId({game:bad[0].game,id:d.id,zone:bad[0].zone});need(nick,400,'noid');
     /* поставщик отказал по этому ID, значит товар не ушёл: с новым ID это новая отправка, поэтому и ref новый */
     tx(()=>{limits(bad.map(x=>({...x,gid:d.id})),o.id);for(const x of bad)if(x.game===bad[0].game)run(`UPDATE jobs SET ref=?,gid=?,st='new',er=NULL,next=0 WHERE ref=? AND st='er' AND er='id'`,x.ref.replace(/(~\d+)?$/,'~'+(x.tries+1)),d.id,x.ref)})}
@@ -136,9 +152,11 @@ async function route(q,u){const p=u.pathname.split('/').filter(Boolean),m=q.meth
   if(m==='POST'){pay.set(b,c==='ok');await settle(b);return{go:back}}
   return{html:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Пробная оплата</title><style>body{font:16px system-ui;background:#0b0f14;color:#fff;display:grid;place-content:center;min-height:100vh;margin:0;text-align:center;gap:10px}button{font:inherit;width:260px;padding:14px;border:0;border-radius:12px;margin:4px;cursor:pointer}.y{background:#c8f04a}</style><h1>${(x.sum/100).toLocaleString('ru-RU')} ₽</h1><p>Пробная оплата, деньги не списываются</p><form method="post" action="/test-pay/${encodeURIComponent(b)}/ok"><button class="y">Оплатить</button></form><form method="post" action="/test-pay/${encodeURIComponent(b)}/no"><button>Банк отказал</button></form>`}}
  if(a==='admin'){slow(q,'adm',60);need(E.ADMIN_KEY&&same(E.ADMIN_KEY,bearer(q)),404,'none');
-  if(m==='GET'&&b==='orders')return{wait:all(`SELECT j.ref,j.oid,j.name,j.sub,j.q,j.gid,j.er,j.tries,j.code,o.p FROM jobs j JOIN orders o ON o.id=j.oid WHERE o.st IN(1,2) AND j.st='er' ORDER BY o.p LIMIT 200`),back:all(`SELECT pid,oid,sum,st FROM pays WHERE st IN('double','bad') LIMIT 200`)};
-  if(m==='POST'&&b==='jobs'&&c){const d=await body(q);need(['done','again'].includes(d.do),400,'do');const n=tx(()=>{const j=one('SELECT * FROM jobs WHERE ref=?',c);need(j,404,'none');need(d.do==='again'||j.kind!=='code'||d.code,400,'code');
-    const r=d.do==='done'?run(`UPDATE jobs SET st='ok',er=NULL,code=? WHERE ref=? AND st='er'`,d.code?String(d.code):null,c):run(`UPDATE jobs SET st='new',er=NULL,next=0 WHERE ref=? AND st='er' AND kind<>'hand'`,c);need(r.changes,409,'state');done(j.oid);return r.changes});return{ok:n}}}
+  if(m==='GET'&&b==='orders')return{wait:all(`SELECT j.ref,j.oid,j.name,j.sub,j.q,j.gid,j.er,j.tries,j.code,o.p FROM jobs j JOIN orders o ON o.id=j.oid WHERE o.st IN(1,2) AND o.x IS NULL AND j.st='er' ORDER BY o.p LIMIT 200`),back:all(`SELECT pid,oid,sum,st FROM pays WHERE st IN('double','bad') LIMIT 200`)};
+  if(m==='POST'&&b==='jobs'&&c){const d=await body(q);need(['done','again'].includes(d.do),400,'do');const n=tx(()=>{const j=one('SELECT * FROM jobs WHERE ref=?',c);need(j,404,'none');need(!one('SELECT x FROM orders WHERE id=?',j.oid).x,409,'state');need(d.do==='again'||j.kind!=='code'||d.code,400,'code');
+    const r=d.do==='done'?run(`UPDATE jobs SET st='ok',er=NULL,code=? WHERE ref=? AND st='er'`,d.code?String(d.code):null,c):run(`UPDATE jobs SET st='new',er=NULL,next=0 WHERE ref=? AND st='er' AND kind<>'hand'`,c);need(r.changes,409,'state');done(j.oid);return r.changes});return{ok:n}}
+  /* деньги вернул оператор в кабинете оплаты: здесь закрываем заказ. Пока выдача идёт сама, закрыть нельзя, иначе товар уйдёт после возврата */
+  if(m==='POST'&&b==='orders'&&c){const d=await body(q);need(d.do==='back',400,'do');const n=tx(()=>{const o=one('SELECT * FROM orders WHERE id=?',c);need(o,404,'none');need(o.st&&!o.x&&(o.st>2||!one(`SELECT 1 x FROM jobs WHERE oid=? AND (st='go' OR st='new' AND due<=?)`,c,Date.now())),409,'state');return run('UPDATE orders SET x=? WHERE id=?','Деньги возвращены',c).changes});return{ok:n}}}
  throw new Er(404,'none')}
 
 const srv=http.createServer(async(q,s)=>{

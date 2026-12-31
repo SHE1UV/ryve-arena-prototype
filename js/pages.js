@@ -225,6 +225,8 @@ const SHO=['uc-id','uc-code','pp','sets','miravix','bentley','metro','prime','ho
 /* быстрая покупка: по одному ходовому товару из раздела */
 const SHQ=['uc-id/i660','pp/p100','prime/prime1m','sets/ice','home/h100','uc-code/c1800','uc-id/i325'];
 /* сначала то, что игрок уже покупал, потом популярное. Последний заказ не повторяем: он стоит выше с кнопкой «Повторить» */
+/* купленное раньше: каждый товар один раз, свежие первыми */
+const wasL=()=>guest()?[]:[...new Set(S.orders.filter(o=>!o.x&&o.st>0).flatMap(o=>o.items.map(i=>i.k)))].filter(k=>k&&rtOn('#/shop/'+k.split('/').slice(0,2).join('/'))).map(itemOf).filter(Boolean);
 const shqL=()=>{const o=lastBuy(),no=o?o.items.map(i=>i.k):[],was=guest()?[]:[...new Set(S.orders.filter(o=>!o.x&&o.st>0).flatMap(o=>o.items.map(i=>i.k)))].filter(k=>k&&!no.includes(k));
  const ok=l=>l.filter(k=>rtOn('#/shop/'+k.split('/').slice(0,2).join('/'))).map(itemOf).filter(Boolean),a=ok(was).slice(0,4).map(i=>Object.assign(i,{was:1}));return a.concat(ok(SHQ.map(k=>'pubg/'+k).filter(k=>!no.includes(k)&&!was.includes(k)))).slice(0,6)};
 const shqC=(i,fv)=>{const q=S.cart[i.k]||0;return`<article class="card shq1" data-key="${fv?'f':'q'}-${i.k}">${i.was&&!fv?'<em>Снова</em>':''}${pic(HD.has(i.img)?i.img.replace('shop/','shop/hd/'):i.img)}${dlTag(i.k)}${favB(i.k,'fvc')}<b>${i.name.replace(' популярности',' ПП')}</b><small>${i.C.id==='pp'?'Популярность':i.C.way?i.C.n.replace('UC ','').replace(/^./,x=>x.toUpperCase()):i.C.n}</small><div>${q?qtyUI(q,i.k):`<button class="b shb" data-a="add" data-v="${i.k}" aria-label="Добавить ${i.name}, ${rub(i.p)}"><span class="num">${rub(i.p)}</span>${ic('plus')}</button>`}</div></article>`};
