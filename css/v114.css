@@ -14,7 +14,7 @@
 /* ---------- сторис: соседние истории по бокам, на телефоне куб ---------- */
 .strk{position:relative;width:100%;height:100%;display:grid;place-items:center;transform-style:preserve-3d}.strk>*{grid-area:1/1;backface-visibility:hidden;will-change:transform}.sview.cube{perspective:1200px}
 .strk>*>img{animation:none!important}.sin{display:contents}.spv{cursor:pointer}.spv .stxt .b{pointer-events:none}
-.spo{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#07080bc7;opacity:var(--v,0);pointer-events:none}.spo .sring{width:170px;height:170px;padding:7px}.spo .sring .gmt{width:52px;height:52px;border-radius:16px;right:0;bottom:0}.spo .gmt svg{width:30px;height:30px}.spo b{font-size:34px;font-weight:700;max-width:12em;line-height:1.15}.spo small{font-size:24px;color:#ffffffb8}
+.spo{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#07080b8f;opacity:var(--v,0);pointer-events:none}.spo .sring{width:170px;height:170px;padding:7px}.spo .sring .gmt{width:52px;height:52px;border-radius:16px;right:0;bottom:0}.spo .gmt svg{width:30px;height:30px}.spo b{font-size:34px;font-weight:700;max-width:12em;line-height:1.15}.spo small{font-size:24px;color:#ffffffb8}
 .sview.cube .spo{display:none}.sbox.wait .sbar .on u{animation-play-state:paused}.sarr[hidden]{display:none}.sarr{z-index:5}
 .sadd .sring{background:none;display:grid;place-items:center;border:2px dashed #ffffff40;color:var(--lime)}.sadd .sring svg{width:28px;height:28px}.srow .sadd{flex:none;width:98px;padding:6px 4px;display:grid;justify-items:center;gap:8px;text-align:center;align-content:start}
 /* ---------- редактор новостей ---------- */
@@ -38,7 +38,7 @@
 .nrr .ib{width:40px;padding:0;gap:0}
 
 /* ---------- избранное ---------- */
-.shop .infb.fv,.infb.fv{translate:0 calc(100% + 10px)}.infb.fv[aria-pressed=true] svg,.fvc[aria-pressed=true] svg{fill:currentColor}
+.fvn[aria-pressed=true] svg,.fvc[aria-pressed=true] svg{fill:currentColor}
 .fvc{position:absolute!important;right:6px;top:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--t2);z-index:2}.fvc svg{width:20px;height:20px}.fvc[aria-pressed=true]{color:var(--lime)}@media(hover:hover){.fvc:hover{color:var(--tx)}}
 .shq1 .dlt{right:auto!important;left:12px}.shq1>em+img+.dlt{left:70px}.shq .shq1,.shq:has(.dlt) .shq1{padding-top:40px}.sec h2 small{margin-left:8px;color:var(--t3);font-weight:500}
 

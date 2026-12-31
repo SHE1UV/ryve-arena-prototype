@@ -1,7 +1,7 @@
 /* пояснение перед кнопкой: одинаковый воздух во всех окнах */
 .sh-b .note+:is(.b,.row),.sh-b .err+:is(.b,.row){margin-top:20px}
 /* «Мои товары» */
-.shop .infb.mn,.infb.mn{translate:0 calc(200% + 20px)}.shop .infb.mn.up,.infb.mn.up{translate:0 calc(100% + 10px)}
+.shop .infb.mn,.infb.mn{translate:0 calc(100% + 10px)}
 #mine h3{font-size:15px;font-weight:600;margin:20px 0 8px}#mine .rep{margin:0}#mine>h3:first-child{margin-top:0}#mine>.b.w{margin-top:20px;gap:8px}
 .mnl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.mnl .qty{flex:none}.mnl article{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#ffffff08}.mnl article>span{flex:none;width:52px;height:52px;display:grid;place-items:center}.mnl img{max-width:100%;max-height:100%;object-fit:contain}.mnl article>div:not(.qty){flex:1;min-width:0}.mnl b,.mnl small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mnl article>div:not(.qty) b{font-size:15px;font-weight:600}.mnl small{font-size:13px;color:var(--t2)}.mnl em{font-style:normal;font-size:14px;font-weight:600}.mnl .b{flex:none}
 @media(max-width:700px){#mine .rep .b{width:100%}.mnl .qty{transform:scale(.86);transform-origin:right}.mnl article>div:not(.qty) b{white-space:normal}}

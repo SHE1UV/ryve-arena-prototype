@@ -1319,4 +1319,11 @@ window.RYVE_LANG={"К содержанию":"İçeriğe geç",
 "О чём вопрос":"Konu ne",
 "Что случилось":"Ne oldu",
 "Вход в один клик":"Tek tıkla giriş",
-"Сообщим, как только откроется регистрация":"Kayıt açılınca haber veririz"};
+"Сообщим, как только откроется регистрация":"Kayıt açılınca haber veririz",
+"Часть новостей пока только на русском":"Bazı haberler şimdilik yalnızca Rusça",
+"Эта новость пока только на русском":"Bu haber şimdilik yalnızca Rusça",
+"Переводы":"Çeviriler",
+"Язык перевода":"Çeviri dili",
+"Язык показа":"Önizleme dili",
+"Пиши своими словами. Пустое поле игрок увидит на русском":"Kendi sözlerinle yaz. Boş alanı oyuncu Rusça görür",
+"Пиши своими словами. Пустое поле игрок увидит на английском":"Kendi sözlerinle yaz. Boş alanı oyuncu İngilizce görür"};

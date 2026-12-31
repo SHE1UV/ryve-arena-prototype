@@ -1319,4 +1319,11 @@ window.RYVE_LANG={"К содержанию":"Skip to content",
 "О чём вопрос":"What is it about",
 "Что случилось":"What happened",
 "Вход в один клик":"One-click sign-in",
-"Сообщим, как только откроется регистрация":"We will tell you when registration opens"};
+"Сообщим, как только откроется регистрация":"We will tell you when registration opens",
+"Часть новостей пока только на русском":"Some news is only in Russian for now",
+"Эта новость пока только на русском":"This story is only in Russian for now",
+"Переводы":"Translations",
+"Язык перевода":"Translation language",
+"Язык показа":"Preview language",
+"Пиши своими словами. Пустое поле игрок увидит на русском":"Use your own words. Players will see an empty field in Russian",
+"Пиши своими словами. Пустое поле игрок увидит на английском":"Use your own words. Players will see an empty field in English"};

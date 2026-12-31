@@ -10,3 +10,24 @@
 .ntp-a{margin:0 0 16px;overflow-wrap:anywhere}
 .ntp .row{margin-top:18px;flex-wrap:wrap}
 @media(max-width:600px){.ntp .row .b:not(.ib){padding-inline:13px}}
+
+/* переводы новостей */
+.nrt .chips{margin:0 0 16px}.nrt .note{margin:-6px 0 12px}.nrt .nrtl{margin:14px 0 8px}.nrvl{margin:0 0 8px}
+.nwa .lnn{margin:0 0 12px}
+/* ПП к концу битвы: земля матовая, тень лежит прямо под курицей и кустом */
+.svr.btl .hsh{height:5%;background:radial-gradient(50% 20% at 50% 46%,#0a0503 0 62%,#0a0503b0 82%,#0000),radial-gradient(closest-side,#0a050399,#0000)}
+
+/* огни оплаченных месяцев на самой двери сейфа */
+.sjl{position:absolute;inset:0;width:100%;height:100%}
+
+/* избранное в панели покупки: сразу после названия выбранного товара */
+.shop .buy .nm>b:has(.fvn){display:flex;align-items:center;gap:3px;overflow:visible}.buy .nm>b>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fvn{position:relative;flex:none;width:26px;height:26px;margin:-4px 0;display:grid;place-items:center;border-radius:50%;color:var(--dim,#A7ABB3);transition:color .15s}.fvn svg{width:17px;height:17px}.fvn[aria-pressed=true]{color:var(--ac)}.fvn::after{content:"";position:absolute;inset:-9px}
+@media(hover:hover){.fvn:hover{color:#fff}.fvn[aria-pressed=true]:hover{color:var(--ac)}}
+@media(max-width:600px) and (min-height:601px){.shop .buy .nm>b:has(.fvn)>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}}
+main img[src*="b-solo"]:not(.cupage>*){object-position:96% 50%!important}
+/* «Большое соло»: в широкой полосе видны и ящик, и весь дым над ним */
+.promo .pr .pr-bg[style*="b-solo"]{--py:26%}
+@media(max-width:600px){.promo .pr .pr-bg[style*="b-solo"]{background-size:auto 150%!important;background-position:92% 30%!important}}
+@media(min-width:1001px){.promo .pr .pr-bg[style*="b-solo"]{background-size:auto 195%!important;background-position:100% 45%!important;-webkit-mask:linear-gradient(90deg,#0000 36%,#000 60%)!important;mask:linear-gradient(90deg,#0000 36%,#000 60%)!important}
+.cupage>img[src*="b-solo"]:not(.cbl){left:auto!important;width:66%!important;object-position:100% 30%!important;-webkit-mask:linear-gradient(90deg,#0000,#000 38%)!important;mask:linear-gradient(90deg,#0000,#000 38%)!important}}

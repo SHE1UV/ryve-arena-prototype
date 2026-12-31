@@ -1132,4 +1132,11 @@ window.RYVE_LANG={"Гость":"Mehmon",
 "О чём вопрос":"Savol nima haqida",
 "Что случилось":"Nima bo‘ldi",
 "Вход в один клик":"Bir bosishda kirish",
-"Сообщим, как только откроется регистрация":"Ro‘yxat ochilishi bilan xabar beramiz"};
+"Сообщим, как только откроется регистрация":"Ro‘yxat ochilishi bilan xabar beramiz",
+"Часть новостей пока только на русском":"Ba’zi yangiliklar hozircha faqat ruscha",
+"Эта новость пока только на русском":"Bu yangilik hozircha faqat ruscha",
+"Переводы":"Tarjimalar",
+"Язык перевода":"Tarjima tili",
+"Язык показа":"Ko‘rsatish tili",
+"Пиши своими словами. Пустое поле игрок увидит на русском":"O‘z so‘zlaring bilan yoz. Bo‘sh maydonni o‘yinchi ruscha ko‘radi",
+"Пиши своими словами. Пустое поле игрок увидит на английском":"O‘z so‘zlaring bilan yoz. Bo‘sh maydonni o‘yinchi inglizcha ko‘radi"};

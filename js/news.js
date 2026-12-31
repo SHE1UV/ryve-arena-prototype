@@ -40,7 +40,12 @@ const NEWS=[
  {id:'mlight',g:'clash',at:'2026-11-01',fz:'Сезон 2026',n:'Mohamed Light четвёртый раз чемпион мира по Clash Royale',s:'Новый титул он взял в Шанхае.',img:'news/clash.webp',pos:'46% 22%',b:['Раньше он выигрывал чемпионат мира в 2022, 2024 и 2025 годах.'],f:[['Титулов','4'],['Город','Шанхай'],['Годы','2022, 2024, 2025, 2026']],src:['Orange Sports','https://sports.orange.fr/plus-de-sport/esport/article/esport-clash-royale-mohamed-light-champion-du-monde-pour-la-4e-fois-exclu-CNT000002tDj9a.html']}];
 NEWS.forEach(n=>{if(n.pos)NPOS[n.img]=n.pos});
 
-const nwI=n=>{const a=n.off!=null?n.off:n.at?dayOff(n.at):null,f=n.from?dayOff(n.from):null,t=n.to?dayOff(n.to):null;
+/* переводы новости лежат в tr: {en:{n,s,b,f,lb,bt}}. Пустое поле берётся из запасного языка: у турецкого и арабского это английский, потом русский */
+const nwLs=L=>L==='ru'?[]:L==='tr'||L==='ar'?[L,'en']:[L];
+const nwLn=(n,L=LNG)=>nwLs(L).find(k=>n.tr&&n.tr[k]&&n.tr[k].n)||'ru';
+const nwT=(n,L=LNG)=>{const T=nwLs(L).map(k=>n.tr&&n.tr[k]).filter(Boolean);if(!T.length)return n;const g=f=>{for(const t of T){const v=f(t);if(v&&v.length)return v}},f=n.f_||n.f;
+  return Object.assign({},n,{n:g(t=>t.n)||n.n,s:g(t=>t.s)||n.s,b:g(t=>t.b)||n.b,lb:g(t=>t.lb)||n.lb,go:n.go&&[g(t=>t.bt)||n.go[0],n.go[1]]},Array.isArray(f)?{f_:f.map((r,i)=>r.map((x,j)=>g(t=>t.f&&t.f[i]&&t.f[i][j])||x))}:{})};
+const nwI=n=>{n=nwT(n);const a=n.off!=null?n.off:n.at?dayOff(n.at):null,f=n.from?dayOff(n.from):null,t=n.to?dayOff(n.to):null;
   return Object.assign({},n,{a,f,t,live:f!==null&&f<=0&&t>=0,soon:f!==null&&f>0,
     w:a!==null?n.fz||(a===0?'Сегодня':a===-1?'Вчера':dm(a)):f>0?(n.fz?'Старт: '+n.fz:'Начало '+dm(f)):t>=0?'До '+dm(t):'Завершено '+dm(t)})};
 /* порядок ленты: сначала важное и свежее, потом по дате */
@@ -61,7 +66,7 @@ const nwG=n=>n.rg||n.g;
 const nwSt=n=>n.st==='cup'?!!S.cups:n.st?dayOff(n.st)>=0&&(!n.stf||dayOff(n.stf)<=0):false;
 const nwTag=n=>`<span class="nwk">${gt(n.g)}<b>${ESP[n.g].s}</b><time>${n.w}</time>${n.live?'<i class="nwl">Идёт</i>':''}</span>`;
 
-const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Мировые турниры']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)||k==='news/live'&&!nwWorld().length&&!wtOn()?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>${lnNote('Новости выходят на русском. Перевод появится позже')}`;
+const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Мировые турниры']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)||k==='news/live'&&!nwWorld().length&&!wtOn()?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>${LNG!=='ru'&&nwAll().some(n=>nwLn(n)==='ru')?lnNote('Часть новостей пока только на русском'):''}`;
 const nwStories=()=>{const l=nwAll().filter(n=>nwSt(n)&&nwOk(nwG(n)));const lv=nwLv();if(!l.length&&!lv&&!adOn()||!secOn('stories'))return'';const sn=n=>!!(S.sts||{})[n.id];
   return`<div class="srow" role="list" aria-label="Важное">${adOn()?`<a role="listitem" class="sadd" data-key="s-add" href="#/admin/news/new"><span class="sring">${ic('plus')}</span><b>Добавить</b></a>`:''}${lv?`<a role="listitem" class="slv" data-key="s-live" href="#/live/${lv.id}" aria-label="Прямой эфир: ${lv.n}"><span class="sring">${pic(lv.img)}<i>Эфир</i></span><b>${lv.n}</b></a>`:''}${nrOrd(l).sort((a,b)=>sn(a)-sn(b)).map(n=>`<button role="listitem" data-key="s-${n.id}" class="${sn(n)?'seen':''}" data-a="story" data-v="${n.id}" aria-label="${esc(n.n)}${sn(n)?', просмотрено':''}"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${n.lb||NST[n.id]||ESP[n.g].s}</b></button>`).join('')}</div>`};
 /* наш эфир по играм игрока: виден в сторис, рядом с лентой и внутри новости. Отдельного раздела для него в новостях нет */
@@ -137,7 +142,7 @@ AWT.wltab=v=>{U.wl=v;U.wp='';render()};
 function newsOne(id){const x=NEWS.find(n=>n.id===id);if(!x)return`<div style="margin-top:26px">${empty('brand/guest-matches.webp','Новость не найдена','Возможно, её убрали или в ссылке опечатка','<a class="b go" href="#/news">Все новости</a>')}</div>`;
  const n=nwI(x),more=nwAll().filter(m=>m.id!==id).sort((a,b)=>(b.g===n.g)-(a.g===n.g)).slice(0,4),rs=x.from&&n.t>=0;
  return`<section class="cupage nwp" style="background-size:0;background-image:url(${imU(n.img)})">${pic(n.img)}<a class="ib" href="${U.nFrom||'#/news'}" aria-label="Назад">${ic('l')}</a>${adOn()?`<a class="b s nwed" href="#/admin/news/${id}">${ic('pen')}Изменить</a>`:''}${nwTag(n)}<h1>${n.n}</h1><p class="nwd">${n.s}</p></section>
- <div class="two"><div><article class="card pane nwa">${n.b.map(p=>`<p>${p}</p>`).join('')}${n.src?`<a class="lnk" href="${n.src[1]}" target="_blank" rel="noopener">Источник: ${n.src[0]}${ic('ne')}</a>`:''}</article></div>
+ <div class="two"><div><article class="card pane nwa" lang="${nwLn(x)}">${LNG!=='ru'&&nwLn(x)==='ru'?lnNote(Lang.t('Эта новость пока только на русском')):''}${n.b.map(p=>`<p dir="auto">${p}</p>`).join('')}${n.src?`<a class="lnk" href="${n.src[1]}" target="_blank" rel="noopener">Источник: ${n.src[0]}${ic('ne')}</a>`:''}</article></div>
  <aside class="card pane side"><h2>Коротко</h2><dl class="kv" style="margin-top:0">${n.f_.map(([a,b])=>`<div><dt>${a}</dt><b>${b}</b></div>`).join('')}</dl><div class="row">${n.go?`<a class="b go" href="${n.go[1]}">${n.go[0]}</a>`:n.ch?`<a class="b go" href="${n.ch[1]}" target="_blank" rel="noopener">${ic('play')}Смотреть на ${n.ch[0]}</a>`:''}${rs&&!n.live?`<button class="b ${S.remind['nw-'+id]?'on':''}" data-a="remind" data-v="nw-${id}">${ic(S.remind['nw-'+id]?'ok':'bell')}${S.remind['nw-'+id]?'Напомним':'Напомнить'}</button>`:''}</div><div class="alinks">${n.g==='ryve'||isMy(n.g)?'':`<button class="lnk" data-a="nwsub" data-v="${n.g}">${ic(nwSub(n.g)?'ok':'plus')}${nwSub(n.g)?'Подписка на '+ESP[n.g].n+' включена':'Подписаться на '+ESP[n.g].n}</button>`}<button class="lnk" data-a="nwsnd" data-v="${id}">${ic('send')}Отправить в чат</button><button class="lnk" data-a="share" data-v="#/news/${id}">${ic('copy')}Скопировать ссылку</button></div>${nwJoin()}</aside></div>
  <div class="sec"><h2>Ещё новости</h2><a class="lnk" href="#/news">Все${ic('r')}</a></div><div class="tcg nwmo">${more.map(nwCard).join('')}</div>`}
 /* f в данных это факты; в разобранной новости f занято датой начала */
@@ -157,7 +162,7 @@ addEventListener('hashchange',()=>stEnd());
 const STO={l:[],i:0,p:0,el:null,back:null,x:0,raf:0};
 const stSl=n=>[{h:n.n,p:n.s},...(n.f_&&n.f_.length?[{h:n.f_[0][1],k:n.f_[0][0],f:n.f_.slice(1)}]:[])];
 /* одна история: полосы, шапка, текст и кнопка. Из неё же собран предпросмотр в редакторе */
-const stIn=(n,p,on)=>{const s=stSl(n),c=s[p]||s[0];return`<div class="sbar">${s.map((_,i)=>`<i class="${i<p?'d':i===p&&on?'on':''}"><u></u></i>`).join('')}</div><header>${gt(n.g,1)}<span><b>${ESP[n.g].n}</b><small>${n.w}</small></span>${on===1&&adOn()?`<button class="ib" data-st="ed" aria-label="Изменить">${ic('pen')}</button>`:''}${on===1?`<button class="ib" data-st="x" aria-label="Закрыть">${ic('x')}</button>`:''}</header>
+const stIn=(n,p,on)=>{const s=stSl(n),c=s[p]||s[0];/* полоска на каждую историю: сразу видно, сколько их всего. Второй экран той же истории доливает её полоску */const al=on===1&&STO.l.length>1,N=s.length;return`<div class="sbar">${al?STO.l.map((_,i)=>`<i class="${i<STO.i?'d':i===STO.i?'on':''}"${i===STO.i?` style="--a:${100*p/N}%;--b:${100*(p+1)/N}%"`:''}><u></u></i>`).join(''):s.map((_,i)=>`<i class="${i<p?'d':i===p&&on?'on':''}"><u></u></i>`).join('')}</div><header>${gt(n.g,1)}<span><b>${ESP[n.g].n}</b><small>${n.w}</small></span>${on===1&&adOn()?`<button class="ib" data-st="ed" aria-label="Изменить">${ic('pen')}</button>`:''}${on===1?`<button class="ib" data-st="x" aria-label="Закрыть">${ic('x')}</button>`:''}</header>
  ${on===1?'<button class="szone l" data-st="-1" aria-label="Назад" tabindex="-1"></button><button class="szone r" data-st="1" aria-label="Дальше" tabindex="-1"></button>':''}
  <div class="stxt ${p?'two2':''}">${c.k?`<small>${c.k}</small>`:''}<h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}${c.f?`<dl>${c.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}<a class="b go w" href="${n.go?n.go[1]:'#/news/'+n.id}" data-st="go"${on===1?'':' tabindex="-1"'}>${n.go?n.go[0]:'Читать'}</a></div>`};
 /* телефон листает истории кубом во весь экран, широкий экран показывает соседние по бокам */
@@ -170,7 +175,7 @@ function stDraw(){if(STO.l[STO.i].draw)return STO.l[STO.i].draw();const e=STO.el
   c.className=on?'sbox':'spv';if(on){const im=c.firstChild;c.classList.toggle('wait',!im.complete);im.onload=im.onerror=()=>c.classList.remove('wait')}
   c.lastChild.setAttribute('aria-hidden','true');c.children[1].innerHTML=stIn(n,on?STO.p:0,on?1:0)}
  for(const c of[...t.children])if(Math.abs(c.dataset.i-STO.i)>3)c.remove();
- const n=STO.l[STO.i];(S.sts=S.sts||{})[n.id]=1;e.setAttribute('aria-label',n.n);
+ const n=nwT(STO.l[STO.i]);(S.sts=S.sts||{})[n.id]=1;e.setAttribute('aria-label',n.n);
  const[a,b]=e.querySelectorAll('.sarr');a.hidden=!STO.i;b.hidden=STO.i===STO.l.length-1;if(f){const q=t.querySelector(`.sbox [data-st="${f}"]`);q&&q.focus({preventScroll:true})}
  stTo()}
 /* где стоят карточки: STO.x это плавное место, STO.i цель */

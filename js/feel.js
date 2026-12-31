@@ -42,7 +42,7 @@ const swN=()=>{const c=ctx();return c.l.length>1&&!(c.build&&(U.own||boxOn()))},
 const swBack=()=>{if(tile&&tile.view)tile.view.grab=0;if(box&&box.drop)box.drop();const i=$('.stg .itm');if(i&&i.style.translate&&i.animate){i.animate([{translate:i.style.translate,rotate:i.style.rotate||'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'});i.style.translate='';i.style.rotate='';i.style.animation='none'}};
 const swStep=d=>{if(ctx().build)A.uf(d);else A.st(d)};
 /* одна общая точка: пальцем, мышкой, стрелками и подсказкой */
-function flip(d,from=0){if(busy||!swCan(d))return swBack();busy=1;setTimeout(()=>busy=0,420);if(!seen('sw'))mark('sw');
+function flip(d,from=0){if(busy||!swCan(d))return swBack();busy=1;flip.at=performance.now();flip.d=d;setTimeout(()=>busy=0,420);if(!seen('sw'))mark('sw');
  const solo=$('.stg.solo');if(solo&&boxOn()){box.drop();return}if(solo&&tile){tile.view.grab=0;return swStep(d)}
  const i=$('.stg .itm');if(calm.matches||!i||!i.animate)return swStep(d);const w=$('.stg').clientWidth;
  i.animate([{translate:from+'px 0',rotate:from/40+'deg',opacity:1},{translate:-d*w*.55+'px 0',rotate:-d*14+'deg',opacity:0}],{duration:190,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).onfinish=()=>swStep(d)}

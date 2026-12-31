@@ -28,8 +28,8 @@
 .yit>img[role]{filter:brightness(.96) saturate(.98) drop-shadow(0 0 1px #000)}
 /* курица стоит на полу студии: узкая тень под самым низом и широкая мягкая вокруг, ниже слабое отражение */
 .svx .hsh{height:5.4%;background:radial-gradient(50% 24% at 50% 46%,#000 0 55%,#000b 78%,#0000),radial-gradient(closest-side,#000a,#0000)}
-.svx .hrf{opacity:.26;filter:blur(1.6px);pointer-events:none;-webkit-mask:linear-gradient(#000,#0000 88%);mask:linear-gradient(#000,#0000 88%)}
-.svr.gift .hrf{display:none}
+
+
 /* сейф */
 .svx .sjo{perspective:110vw;perspective-origin:50% 47%}
 .svx .sjv{background:url(../assets/sceny/sejf-otkryt.webp) 50%/100% 100%}

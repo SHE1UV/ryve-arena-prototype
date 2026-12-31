@@ -3,7 +3,7 @@
 'use strict';
 const LNS=[['ru','Русский'],['en','English'],['kk','Қазақша'],['uz','O‘zbekcha'],['tr','Türkçe'],['ar','العربية']];
 const LNG=(()=>{let v=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';try{if(v)localStorage.setItem('ryve-lang',v);else v=localStorage.getItem('ryve-lang')||''}catch(e){}return LNS.some(x=>x[0]===v)?v:'ru'})();
-if(LNG!=='ru'){document.documentElement.lang=LNG;if(LNG==='ar')document.documentElement.dir='rtl';document.write('<script src="js/lang/'+LNG+'.js?v=119"><\/script>')}
+if(LNG!=='ru'){document.documentElement.lang=LNG;if(LNG==='ar')document.documentElement.dir='rtl';document.write('<script src="js/lang/'+LNG+'.js?v=120"><\/script>')}
 const Lang=(()=>{const RU=/[А-Яа-яЁё]/,NO='.bub .tx,script,style,textarea,.nwa,.wdoc,[data-notr]',AT=['aria-label','placeholder','title','data-tip','alt'],C=new Map;let D=null,L=null;
  const MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],WR=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
  /* слова после числа: три русские формы и перевод. Для английского два числа */
