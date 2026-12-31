@@ -46,7 +46,7 @@ localStorage.clear(); sessionStorage.clear(); location.reload()
 
 ## Выложить
 
-1. Измени номер версии `?v=115` на следующий во всех строках `dev.html`, `koncepty.html` и `widget.html`. Иначе у людей останутся старые файлы.
+1. Измени номер версии `?v=118` на следующий во всех строках `dev.html`, `koncepty.html` и `widget.html`. Иначе у людей останутся старые файлы.
 2. Собери сайт: `node tools/build.mjs`. Без этого правки в `css` и `js` на сайт не попадут.
 3. Отправь изменения в ветку `main`.
 4. Через пару минут GitHub Pages обновит сайт.

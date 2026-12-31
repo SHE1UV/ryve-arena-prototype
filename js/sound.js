@@ -42,6 +42,8 @@ const FX={
  open(c,o,t){for(const[d,f]of[[0,300],[.05,380],[.13,260]]){tik(c,o,t+d,.3,1800);EV.metal(c,o,f,.045,t+d)}hit(c,o,t+.12,.35,120,.35);[0,2,3,5].forEach((n,i)=>EV.bell(c,o,NT[n],.05,t+.22+i*.07))},
  engine(c,o,t){const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.Q.value=2;sw(f.frequency,900,170,t,1.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34,t+.3);g.gain.setValueAtTime(.34,t+.9);g.gain.linearRampToValueAtTime(.16,t+1.4);g.gain.exponentialRampToValueAtTime(1e-4,t+3.2);f.connect(g).connect(o);for(const[k,w,d]of[[1,'sawtooth',0],[1.5,'triangle',7],[.5,'square',-5]]){const x=osc(c,f,92*k,t,3.3,w);x.detune.value=d;sw(x.frequency,92*k,37*k,t,1.35)}
   const r=nz(c,ge(c,o,t,.5,.12,.9),t,1.6,'bandpass',700,.7);sw(r.frequency,900,240,t,1.3);const b=nz(c,ge(c,o,t+.8,.12,.1,.38),t+.8,.6,'bandpass',1500,5);sw(b.frequency,1700,1050,t+.8,.45)},
+ /* вертолёт: низкие глухие хлопки винта, ближе, тише и медленнее после посадки */
+ vert(c,o,t){for(let i=0,x=t;x<t+3.3;i++){const u=(x-t)/3.3,v=Math.sin(Math.min(1,u*1.15)*Math.PI)*.16+.004,a=osc(c,ge(c,o,x,.012,v,.09),62-u*8,x,.11,'triangle').frequency;sw(a,66,40,x,.09);x+=.095+Math.max(0,u-.72)*.32}},
  leave(c,o,t){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=520;f.connect(ge(c,o,t,.12,.28,.55));for(const k of[1,1.5])sw(osc(c,f,42*k,t,.8,'sawtooth').frequency,42*k,118*k,t,.55)},
  lamps(c,o,t){for(const d of[.06,.31,.42]){tik(c,o,t+d,.28,2100);const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.connect(ge(c,o,t+d,.004,.09,d>.4?.9:.1));osc(c,f,100,t+d,1.1,'sawtooth')}},
  rise(c,o,t){const b=nz(c,ge(c,o,t,1,.16,.2),t,1.4,'bandpass',320,1.4);sw(b.frequency,300,2400,t,1.1);for(const f of[110,164.8])osc(c,ge(c,o,t,1,.09,.3),f,t,1.5,'triangle')},
@@ -61,7 +63,7 @@ const FX={
  salute(c,o,t){sw(osc(c,env(c,o,t,.05,.016,.3),900,t,.45).frequency,700,1500,t,.35);nz(c,env(c,o,t+.38,.003,.17,.7),t+.38,.9,'lowpass',900,.6);for(let k=0;k<7;k++)tik(c,o,t+.55+k*.06,.03,4200)}
 };
 /* громкость каждого звука: чуть выше фона, без резких пиков */
-const FV={belt:.42,jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,turn:.7,dark:.6,crown:.45,token:.7,build:.4,salute:1.4};
+const FV={vert:.5,belt:.42,jump:.6,ko:.4,fall:.8,land:.33,open:.42,engine:.13,leave:.3,lamps:1.3,rise:.36,flash:.36,shine:.6,turn:.7,dark:.6,crown:.45,token:.7,build:.4,salute:1.4};
 const play=(c,o,k,t,n)=>{const g=c.createGain();g.gain.value=FV[k]||1;g.connect(o);FX[k](c,g,t,n)};
 const ev=(c,o,s,t)=>{const[k,f,,v]=s.e;EV[k](c,o,f[Math.random()*f.length|0],v,t)};
 /* собрать сцену в любом контексте: и для звука, и для проверки громкости */

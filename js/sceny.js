@@ -178,19 +178,35 @@ const prime={init(r){this.r=r;el(r,'<img class="sf bg on" src="'+P+'sejf.webp" a
   for(let i=0;i<12;i++){const on=cl(this.k-i);if(on<=0)continue;g.globalCompositeOperation='lighter';bar(i,.034,this.ac,on*.07);bar(i,.020,this.ac,on*.13);g.globalCompositeOperation='source-over';g.shadowColor=this.ac;g.shadowBlur=W*.010;bar(i,.0074,this.ac,on);g.shadowBlur=0;bar(i,.0028,'#fff',on*.9)}
   if(this.k>11){const d=g.createRadialGradient(cx,cy,R*.4,cx,cy,R*1.5);g.globalCompositeOperation='lighter';g.globalAlpha=(this.k-11)*.22;d.addColorStop(0,this.ac+'00');d.addColorStop(.55,this.ac);d.addColorStop(1,this.ac+'00');g.fillStyle=d;g.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3);g.globalCompositeOperation='source-over'}g.globalAlpha=1}};
 
-/* ---------- Дом: особняк вечером. Чем больше голосов, тем больше в нём света ---------- */
-/* два одинаковых кадра, тёмный и со светом. ZN: какие части загораются на каждом количестве, пятна [x, y, полуширина, полувысота] в долях кадра */
-const ZN=[[[.498,.53,.066,.078]],[[.347,.56,.062,.068],[.253,.535,.014,.04]],[[.347,.42,.062,.066],[.498,.42,.042,.060]],[[.647,.41,.042,.056]],[[.722,.565,.078,.080],[.817,.53,.014,.04]],[[.48,.315,.27,.055],[.80,.235,.12,.075]],0];
-const home={init(r){this.r=r;this.c0=el(r,'<img class="sf bg on" src="'+P+'dom-noch.webp" alt="">');this.v=cv(r);this.v.c.setAttribute('role','img');this.L=Object.assign(new Image(),{src:P+'dom-svet.webp'});this.L.decode().then(()=>{this.ok=1;this.w=0}).catch(()=>0);this.a=ZN.map(()=>0);this.k=-1;this.bt=pbt(r)},
- reset(){this.L5=0;this.a.fill(0);this.w=0},
- /* светлый кадр, вырезанный мягким пятном: готовим один раз на размер холста */
- zone(i,W,H){const z=ZN[i],c=document.createElement('canvas'),q=.5;c.width=W*q;c.height=H*q;const g=c.getContext('2d');for(const[x,y,a,b]of z){g.save();g.translate(x*c.width,y*c.height);g.scale(a*c.width*1.25,b*c.height*1.35);const d=g.createRadialGradient(0,0,0,0,0,1);d.addColorStop(0,'#000');d.addColorStop(.62,'#000');d.addColorStop(1,'#0000');g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore()}g.globalCompositeOperation='source-in';g.drawImage(this.L,0,0,c.width,c.height);return c},
- go(o,i){this.r.style.setProperty('--mz',Math.min(1,fr()*.99/.68));this.v.c.setAttribute('aria-label',o[0]);const up=i>this.k;/* к концу битвы: часы доходят до времени прихода, и только тогда загорается свет */if(o[5]){const nw=!this.L5;this.L5=1;this.bt.on('Голоса',nw?1300:500);if(nw){this.a.fill(0);this.k=i;this.t=calm.matches?9:-1.35;this.w=0;later(()=>{fx('gate',0,4);fx('gate',.2,7)},1350);return}}else{this.L5=0;this.bt.off()}this.k=i;this.t=0;this.w=0;if(!calm.matches&&up)for(let j=0;j<=Math.min(2,i>>1);j++)fx('gate',j*.22,4+i-j)},
- tick(dt){if(!this.ok||this.k<0&&!this.zz)return;const D=Math.min(dt,.05),sz=st.clientWidth+'x'+st.clientHeight;this.t+=D;let mv=0;
-  for(let i=0;i<7;i++){const on=this.zz?0:i<=this.k?1:0,dl=on?Math.min(.9,i*.12):0,s=calm.matches?1:D/(on?.55:.35);if(this.zz&&(this.zt+=D/7)<(6-i)*.08)continue;if(this.t<dl&&!calm.matches){if(this.a[i]!==on)mv=1;continue}if(this.a[i]!==on){this.a[i]=on?Math.min(1,this.a[i]+s):Math.max(0,this.a[i]-s);mv=1}}
-  if(!mv&&this.w&&this.sz===sz)return;const[W,H]=this.v.fit(),g=this.v.g;if(this.sz!==sz||!this.Z){this.sz=sz;this.Z=ZN.map((z,i)=>z&&this.zone(i,W,H))}this.w=1;
-  /* лампы разгораются с лёгким запаздыванием, последнее количество открывает весь участок */
-  for(let i=0;i<7;i++){const a=sm(this.a[i]);if(a<=0||this.a[6]===1&&i<6)continue;g.globalAlpha=a;if(this.Z[i])g.drawImage(this.Z[i],0,0,W,H);else g.drawImage(this.L,0,0,W,H)}g.globalAlpha=1}};
+/* ---------- Дом: пустая база, которую голоса понемногу обживают ---------- */
+/* два одинаковых кадра 1920 на 1080: пустой и обжитой. Маски ступеней 1-6 лежат в dom-maski.webp одна под другой, ZB это их рамки.
+   По порядку: крыльцо и дорожка; первый этаж и мотоцикл; костёр; второй этаж и склад слева; спальня, балкон и склад справа; гараж, груз, мешки и вышка; вертолёт */
+const ZB=[[524,479,872,609],[389,509,459,239],[212,692,580,180],[0,368,1114,496],[1066,360,854,526],[0,156,1920,924]],HX=636,HY=126,HT=2.7;
+const home={init(r){this.r=r;this.c0=el(r,'<img class="sf bg on" src="'+P+'dom-pusto.webp" alt="">');this.v=cv(r);this.v.c.setAttribute('role','img');const im=n=>Object.assign(new Image(),{src:P+n+'.webp'});this.L=im('dom-polnyj');this.M=im('dom-maski');this.V=im('dom-vert');Promise.all([this.L,this.M,this.V].map(i=>i.decode())).then(()=>{this.ok=1;this.w=0}).catch(()=>0);this.a=Array(7).fill(0);this.k=-1;this.h=0;this.T=0;this.sp=[];this.bt=pbt(r)},
+ reset(){this.L5=0;this.a.fill(0);this.h=0;this.w=0;this.sp=[]},
+ /* обжитый кадр, вырезанный маской ступени: готовим один раз на размер холста */
+ zone(i,W,H){const[x,y,w,h]=ZB[i],q=W/1920,p=H/1080,c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.ceil(w*q);c.height=Math.ceil(h*p);g.imageSmoothingQuality='high';g.drawImage(this.M,x/4,y/4+270*i,w/4,h/4,0,0,w*q,h*p);g.globalCompositeOperation='source-in';g.drawImage(this.L,x,y,w,h,0,0,w*q,h*p);return c},
+ go(o,i){this.r.style.setProperty('--mz',Math.min(1,fr()*.99/.68));this.v.c.setAttribute('aria-label',o[0]);const up=i>this.k;/* к концу битвы: часы доходят до времени прихода, и только тогда база оживает */if(o[5]){const nw=!this.L5;this.L5=1;this.bt.on('Голоса',nw?1300:500);if(nw){this.a.fill(0);this.h=0;this.k=i;this.t=calm.matches?9:-1.35;this.w=0;later(()=>{fx('gate',0,4);fx('gate',.2,7)},1350);return}}else{this.L5=0;this.bt.off()}this.k=i;this.t=0;this.w=0;if(!calm.matches&&up)for(let j=0;j<=Math.min(2,i>>1);j++)fx('gate',j*.22,4+i-j)},
+ /* вертолёт: заходит справа, зависает и садится. h от 0 до 1, обратно улетает тем же путём */
+ vert(g,q,p){const u=this.h,e=1-Math.pow(1-Math.min(1,u/.92),3),S=.72+.28*e,x=HX+(1-e)*760,y=HY-Math.pow(1-e,1.25)*330-(u<.92?Math.sin(this.T*2.1)*5*(1-e*.6):0),cx=286,al=Math.min(1,u*7),st=1-cl((u-.93)/.07);g.save();g.scale(q,p);g.globalAlpha=al;g.translate(x+cx,y+118);g.rotate(-.075*(1-e));g.scale(S,S);g.translate(-cx,-118);g.drawImage(this.V,0,0);
+  /* винт в движении: мягкий диск и две смазанные лопасти */
+  g.globalAlpha=al*.30;const d=g.createLinearGradient(-6,0,578,0);d.addColorStop(0,'#1a1d1500');d.addColorStop(.12,'#1a1d15');d.addColorStop(.88,'#1a1d15');d.addColorStop(1,'#1a1d1500');g.fillStyle=d;g.beginPath();g.ellipse(286,47,292,9,0,0,7);g.fill();g.globalAlpha=al*.42;for(const f of[0,1.57]){const r=Math.cos(this.T*31+f)*286;g.beginPath();g.ellipse(286+r/2,47,Math.abs(r/2),3,0,0,7);g.fill()}
+  g.globalAlpha=al*.26;const b=g.createRadialGradient(663,53,4,663,53,56);b.addColorStop(0,'#1a1d15');b.addColorStop(.8,'#1a1d1588');b.addColorStop(1,'#1a1d1500');g.fillStyle=b;g.beginPath();g.arc(663,53,56,0,7);g.fill();g.restore();g.globalAlpha=1},
+ /* костёр: язычки ведёт в стороны, свет на траве дышит, изредка летит искра */
+ koster(g,q,p,D){const X=290,Y=738,w=280,h=112,T=this.T;g.save();g.beginPath();g.rect(X*q,Y*p,w*q,h*p);g.clip();g.drawImage(this.L,X,Y,w,h,X*q,Y*p,w*q,h*p);
+  for(let y=758;y<806;y+=2){const k=(806-y)/48,s=Math.sin(y*.21+T*11)*2.6*k+Math.sin(y*.47-T*17)*1.5*k,z=1+Math.sin(T*13+y*.1)*.05*k;g.drawImage(this.L,402,y,54,2,(429+s-27*z)*q,y*p,54*z*q,2.6*p)}
+  g.globalCompositeOperation='lighter';const f=.055+.03*Math.sin(T*7.3)+.022*Math.sin(T*12.7+1),d=g.createRadialGradient(0,0,0,0,0,1);g.save();g.translate(430*q,802*p);g.scale(136*q,46*p);d.addColorStop(0,'rgba(255,150,50,'+Math.max(0,f*2)+')');d.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore();
+  if(this.sp.length<5&&Math.random()<D*2.4)this.sp.push([426+Math.random()*10,772,Math.random()*6-3,-22-Math.random()*16,0]);this.sp=this.sp.filter(s=>(s[4]+=D)<1.1&&s[1]>742);for(const s of this.sp){s[0]+=(s[2]+Math.sin(T*5+s[3])*8)*D;s[1]+=s[3]*D;g.globalAlpha=(1-s[4]/1.1)*.9;g.fillStyle='#FFC46A';g.fillRect(s[0]*q,s[1]*p,Math.max(1,1.6*q),Math.max(1,1.6*q))}g.restore();g.globalAlpha=1},
+ tick(dt){if(!this.ok||this.k<0&&!this.zz)return;const D=Math.min(dt,.05),sz=st.clientWidth+'x'+st.clientHeight,A=this.a;this.t+=D;this.T+=D;let mv=0;
+  for(let i=0;i<7;i++){const on=this.zz?0:i<=this.k?1:0,dl=on?Math.min(.9,i*.12):0,s=calm.matches?1:D/(on?.55:.35);if(this.zz&&(this.zt+=D/7)<(6-i)*.08)continue;
+   /* последняя ступень ждёт, пока вертолёт сядет, и уходит раньше, чем он взлетит */
+   if(i===6&&!this.zz&&!calm.matches){const h0=this.h;if(on&&this.t>=.5){if(!h0)fx('vert');this.h=Math.min(1,h0+D/HT)}else if(!on&&!A[6])this.h=Math.max(0,h0-D/(HT*.6));if(this.h!==h0)mv=1;if(on&&this.h<1)continue}
+   if(this.t<dl&&!calm.matches){if(A[i]!==on)mv=1;continue}if(A[i]!==on){A[i]=on?Math.min(1,A[i]+s):Math.max(0,A[i]-s);mv=1}}
+  const fire=A[2]===1&&!calm.matches&&!this.zz;if(!mv&&this.w&&this.sz===sz){if(fire&&(this.ft=(this.ft||0)+D)>.032){this.koster(this.v.g,this.v.c.width/1920,this.v.c.height/1080,this.ft);this.ft=0}return}
+  const[W,H]=this.v.fit(),g=this.v.g,q=W/1920,p=H/1080;if(this.sz!==sz||!this.Z){this.sz=sz;this.Z=ZB.map((z,i)=>this.zone(i,W,H))}this.w=1;
+  if(A[6]<1)for(let i=0;i<6;i++){const a=sm(A[i]);if(a<=0)continue;g.globalAlpha=a;g.drawImage(this.Z[i],Math.round(ZB[i][0]*q),Math.round(ZB[i][1]*p))}g.globalAlpha=1;
+  if(this.h>0&&A[6]<1&&!this.zz)this.vert(g,q,p);if(A[6]>0){g.globalAlpha=sm(A[6]);g.drawImage(this.L,0,0,W,H);g.globalAlpha=1}
+  if(fire)this.koster(g,q,p,D)}};
 /* ---------- Наборы: стеллаж, каждый набор снят на своей полке ---------- */
 const nbk=o=>{const k=/([\w-]+)\.webp/.exec(o[2])[1];return k==='crate'||k==='nabor-ugol'?'lednik':k.replace('set-','')};
 const sets={KS:['lednik','first','materials','emblem','mythic'],PT:.90,X0:.05,

@@ -3,8 +3,8 @@ import {spawn} from 'node:child_process';import http from 'node:http';import fs 
 const SRV=fileURLToPath(new URL('index.mjs',import.meta.url)),dir=fs.mkdtempSync(path.join(os.tmpdir(),'ryve-')),PORT=18790,B='http://127.0.0.1:'+PORT,KEY='proverka-proverka-proverka',w=m=>new Promise(r=>setTimeout(r,m));let ok=0,bad=0,p;
 const t=(n,v)=>{v?ok++:bad++;if(!v)console.log('НЕТ',n)};
 /* вместо бота: запоминает, что ему прислали */
-const BL=[],BS='telegram-telegram-1';let BOK=true;const bot=http.createServer(async(q,s)=>{let b='';for await(const c of q)b+=c;if(BOK)BL.push({...JSON.parse(b),h:q.headers['x-ryve-secret']});s.writeHead(BOK?200:503);s.end('{}')});await new Promise(r=>bot.listen(0,'127.0.0.1',r));
-const env={...process.env,BOT_URL:'http://127.0.0.1:'+bot.address().port,BOT_NAME:'ryve_test_bot',BOT_SECRET:BS,PORT,HOST:'127.0.0.1',DB:dir+'/t.db',ADMIN_KEY:KEY,SITE:'http://localhost:8080',TICK:'60',PAY:'test',SUP:'test',PUBLIC_URL:B,PROXY:'1',LIVE:''};
+const AL=[],BL=[],BS='telegram-telegram-1';let BOK=true;const bot=http.createServer(async(q,s)=>{let b='';for await(const c of q)b+=c;if(BOK)(q.url==='/site/alert'?AL:BL).push({...JSON.parse(b),h:q.headers['x-ryve-secret']});s.writeHead(BOK?200:503);s.end('{}')});await new Promise(r=>bot.listen(0,'127.0.0.1',r));
+const env={...process.env,BOT_URL:'http://127.0.0.1:'+bot.address().port,BOT_NAME:'ryve_test_bot',BOT_SECRET:BS,PORT,HOST:'127.0.0.1',DB:dir+'/t.db',ADMIN_KEY:KEY,SITE:'http://localhost:8080',TICK:'60',LATE:'400',PAY:'test',SUP:'test',PUBLIC_URL:B,PROXY:'1',LIVE:''};
 const run=(x={})=>spawn(process.execPath,['--no-warnings',SRV],{env:{...env,...x},stdio:['ignore','ignore',x.LIVE?'ignore':'inherit']});
 const up=async()=>{p=run();for(let i=0;i<60;i++){await w(50);try{await fetch(B+'/health');return}catch{}}throw new Error('не запустился')};
 const down=()=>new Promise(r=>{p.on('exit',r);p.kill('SIGKILL')});
@@ -62,13 +62,14 @@ try{
  await q(`/orders/${o.id}/retry`,{id:'5123456781'},o.key);r=await till(o,x=>x.st===3);
  t('исправленный ID',r.st===3&&r.to==='5123456781');
  o=await mk([{k:uc,q:1}],{pubg:'5123456888'});await payIt(o);r=await till(o,x=>x.act.er);
+ await w(900);t('поставщик молчит: сигнал',AL.filter(x=>x.text.includes(o.id)&&/не отвечает/.test(x.text)).length===1);
  t('игра не отвечает',r.act.er==='busy'&&r.st===2);
  o=await mk([{k:'pubg/uc-code/c660',q:3}],{});await payIt(o);r=await till(o,x=>x.st===3);
  t('кодов столько, сколько куплено',new Set(r.codes).size===3);
  t('активация',(await q('/codes/activate',{code:r.codes[0],id:'5123456789'})).ok===1);
  t('код использован',(await q('/codes/activate',{code:'USED-0000-0000',id:'5123456789'})).er==='used');
  o=await mk([{k:'pubg/metro/sw',q:1}]);await payIt(o);r=await till(o,x=>x.act.er);
- t('ручная выдача',r.act.er==='hand');
+ t('ручная выдача',r.act.er==='hand');await w(500);{const l=AL.filter(x=>x.text.includes(o.id));t('сигнал сотрудникам один раз',l.length===1&&l[0].h===BS&&/вручную/.test(l[0].text));t('в сигнале нет ID игрока и ключа',!/\d{9,}/.test(l[0].text)&&!l[0].text.includes(o.key))}
  t('оператору нужен ключ',(await q('/admin/orders',0,'net')).c===404);
  const j=(await q('/admin/orders',0,KEY)).wait.find(x=>x.oid===o.id);t('список оператора',!!j);
  await q('/admin/jobs/'+j.ref,{do:'done'},KEY);t('оператор закрыл',(await get(o)).st===3);

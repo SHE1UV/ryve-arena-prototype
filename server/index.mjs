@@ -7,7 +7,7 @@ import {CFG,configText,item,LIMS,PRC} from './katalog.mjs';
 import {pay,post} from './postavshchiki.mjs';
 
 const E=process.env,PORT=+(E.PORT||8790),SITE=(E.SITE||'http://localhost:8080').replace(/\/$/,''),PAGE=E.SITE_PAGE||SITE+'/',ORIGIN=new URL(SITE).origin;
-const LIVE=E.LIVE==='1',OLD=30*6e4,DAY=864e5,TICK=+(E.TICK||2000);
+const LIVE=E.LIVE==='1',OLD=30*6e4,DAY=864e5,TICK=+(E.TICK||2000),LATE=+(E.LATE||15*6e4);
 if(LIVE&&(pay.name==='test'||post.name==='test'||!E.ADMIN_KEY||E.ADMIN_KEY.length<24)){console.error('LIVE=1: нужны настоящие PAY и SUP и ADMIN_KEY от 24 знаков');process.exit(1)}
 
 const db=new DatabaseSync(E.DB||'ryve.db');
@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,key TEXT NOT NULL,req TEXT
 CREATE TABLE IF NOT EXISTS pays(pid TEXT PRIMARY KEY,oid TEXT NOT NULL,sum INTEGER NOT NULL,st TEXT NOT NULL DEFAULT 'wait',c INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS jobs(ref TEXT PRIMARY KEY,oid TEXT NOT NULL,k TEXT NOT NULL,base TEXT NOT NULL,units INTEGER NOT NULL,name TEXT,sub TEXT,img TEXT,p INTEGER NOT NULL,q INTEGER NOT NULL,kind TEXT NOT NULL,game TEXT,gid TEXT,zone TEXT,due INTEGER NOT NULL DEFAULT 0,st TEXT NOT NULL DEFAULT 'new',er TEXT,tries INTEGER NOT NULL DEFAULT 0,next INTEGER NOT NULL DEFAULT 0,code TEXT);
 CREATE TABLE IF NOT EXISTS tg(oid TEXT PRIMARY KEY,sent TEXT,tries INTEGER NOT NULL DEFAULT 0,next INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY,c INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS j1 ON jobs(oid);CREATE INDEX IF NOT EXISTS j2 ON jobs(st,next);CREATE INDEX IF NOT EXISTS j3 ON jobs(base,gid);`);
 const Q={},sql=s=>Q[s]||(Q[s]=db.prepare(s)),one=(s,...a)=>sql(s).get(...a),all=(s,...a)=>sql(s).all(...a),run=(s,...a)=>sql(s).run(...a);
 const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
@@ -70,6 +71,17 @@ let tgBusy=0;
 async function tgTick(){if(!tgOn||tgBusy)return;tgBusy=1;try{const n=Date.now(),l=all(`SELECT o.*,t.sent,t.tries FROM tg t JOIN orders o ON o.id=t.oid WHERE t.next<=? AND o.c>? AND (t.sent IS NULL OR o.x IS NULL AND t.sent NOT IN('done','code') OR o.x IS NOT NULL AND t.sent NOT IN('back','cancel')) ORDER BY t.next`,n,n-60*DAY).filter(o=>o.sent!==tgState(o)).slice(0,20);
  for(const o of l)await tgSend(o).catch(e=>{run('UPDATE tg SET tries=tries+1,next=? WHERE oid=?',Date.now()+Math.min(36e5,TICK*2.5*2**Math.min(o.tries,10)),o.id);console.error('Telegram:',e.message)})}finally{tgBusy=0}}
 setInterval(()=>tgTick().catch(e=>console.error('Telegram:',e.message)),TICK).unref();
+
+/* сигнал сотрудникам: оплачено, но само не выдастся, поставщик молчит больше 15 минут, платёж задвоился. Каждый случай один раз */
+let alBusy=0,alNext=0;
+async function alTick(){const n=Date.now();if(!tgOn||alBusy||n<alNext)return;alBusy=1;try{const l=[
+  ...all(`SELECT j.oid,MAX(j.tries) t,GROUP_CONCAT(j.name||' ×'||j.q,', ') g FROM jobs j JOIN orders o ON o.id=j.oid WHERE j.st='er' AND j.er='hand' AND o.st IN(1,2) AND o.x IS NULL GROUP BY j.oid`).map(x=>[`h-${x.oid}-${x.t}`,`Заказ ${x.oid} ждёт выдачи вручную.\n${x.g}`]),
+  ...all(`SELECT DISTINCT j.oid FROM jobs j JOIN orders o ON o.id=j.oid WHERE j.st='new' AND j.er='busy' AND j.due<=? AND o.p<? AND o.st IN(1,2) AND o.x IS NULL`,n-LATE,n-LATE).map(x=>[`b-${x.oid}`,`Заказ ${x.oid} оплачен, но поставщик не отвечает. Повторяем сами, проверь поставщика.`]),
+  ...all(`SELECT pid,oid,st FROM pays WHERE st IN('double','bad')`).map(x=>[`p-${crypto.createHash('sha256').update(x.pid).digest('hex').slice(0,24)}`,x.st==='double'?`Заказ ${x.oid} оплачен дважды. Второй платёж нужно вернуть.`:`Заказ ${x.oid}: сумма или номер платежа не совпали. Проверь в кабинете оплаты.`])
+ ].filter(x=>!one('SELECT 1 FROM alerts WHERE id=?',x[0])).slice(0,20);
+ for(const[id,text]of l){const r=await fetch(BOT+'/site/alert',{method:'POST',headers:{'Content-Type':'application/json','x-ryve-secret':E.BOT_SECRET},body:JSON.stringify({id,text}),signal:AbortSignal.timeout(8e3)});if(!r.ok)throw new Error('бот ответил '+r.status);run('INSERT OR IGNORE INTO alerts(id,c) VALUES(?,?)',id,n)}
+ }catch(e){alNext=n+TICK*20;console.error('Сигнал сотрудникам:',e.message)}finally{alBusy=0}}
+setInterval(alTick,TICK*2).unref();
 
 /* ---------- оплата ---------- */
 async function payStart(o,ret){
