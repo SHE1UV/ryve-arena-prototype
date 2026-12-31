@@ -15,7 +15,6 @@ window.RYVE_CONFIG={
  sections:{
   /* ждут живой аудитории */
   league:false,  /* большие серии */
-  clans:false,   /* кланы, войны и рейтинг кланов */
   recap:false,   /* итоги месяца */
   pass:false,    /* RYVE Pass */
   wheel:false,   /* колесо оформления и бонус дня */

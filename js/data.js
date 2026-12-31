@@ -48,18 +48,18 @@ const CUPS=[
  {id:'duo3',g:'pubg',n:'Дуэт на острове',f:'Дуо',off:4,at:'20:00',c:17,max:32,prize:'2 400 UC',img:'cups/river.webp',map:'Livik',len:'2 карты'},
  {id:'squad2',g:'pubg',n:'Сквады по пятницам',f:'Сквад',off:7,wkd:5,at:'19:30',c:10,max:16,prize:'9 000 UC',img:'cups/pyatnica.webp',map:'Erangel, Vikendi',len:'3 карты'}];
 const TEAMS=[
- {id:'north',lv:'Опытные',mic:1,g:'pubg',n:'North Stars',need:'Снайпер',seats:1,at:'18:00',c:['#7DD3FC','#1D4ED8'],k:0,size:4,about:'Играем сквадом пять вечеров в неделю, готовимся к «Зимней битвы».'},
- {id:'black',lv:'Средний',mic:1,g:'pubg',n:'Blackout',need:'Штурмовик',seats:2,at:'20:30',c:['#E5E7EB','#4B5563'],k:1,size:4,about:'Агрессивный стиль, ранние высадки. Нужен микрофон.'},
- {id:'red',lv:'Средний',mic:0,g:'pubg',n:'Red Drop',need:'Поддержка',seats:1,at:'21:00',c:['#FCA5A5','#B91C1C'],k:2,size:4,about:'Спокойный состав без крика. Кастомки по выходным.'},
- {id:'shift',lv:'Опытные',mic:1,g:'cs2',n:'Night Shift',need:'AWP',seats:1,at:'22:00',c:['#C4B5FD','#5B21B6'],k:3,size:5,about:'Собираем пятёрку на Турнир пятёрок.'},
- {id:'smoke',lv:'Средний',mic:1,g:'cs2',n:'Smoke Line',need:'Капитан',seats:2,at:'19:30',c:['#FDBA74','#C2410C'],k:1,size:5,about:'Разбираем раскиды, играем дважды в неделю.'},
- {id:'fifth',lv:'Средний',mic:0,g:'dota',n:'Fifth Seat',need:'Пятая позиция',seats:1,at:'20:00',c:['#6EE7B7','#047857'],k:0,size:5,about:'3–4 тысячи MMR, вечерние паки.'},
- {id:'roshan',lv:'Опытные',mic:1,g:'dota',n:'Roshan Club',need:'Оффлейн',seats:1,at:'21:30',c:['#FDE68A','#B45309'],k:2,size:5,about:'Готовимся к Aegis Weekend.'},
- {id:'frost',lv:'Новички',mic:0,g:'pubg',n:'Frostbite',need:'Любая роль',seats:3,at:'19:00',c:['#A5F3FC','#155E75'],k:3,size:4,about:'Только собираемся. Учимся вместе, без токсичности.'},
- {id:'night',lv:'Опытные',mic:1,g:'pubg',n:'Midnight Four',need:'Снайпер',seats:1,at:'23:00',c:['#C4B5FD','#4C1D95'],k:2,size:4,about:'Играем поздно вечером, наша цель: призовые места в дуо и скваде.'},
- {id:'sand',lv:'Средний',mic:1,g:'pubg',n:'Sandstorm',need:'Капитан',seats:2,at:'20:00',c:['#FDE68A','#92400E'],k:0,size:4,about:'Любим Miramar. Нужен человек, который поведёт за собой.'},
- {id:'eco',lv:'Новички',mic:0,g:'cs2',n:'Eco Round',need:'Поддержка',seats:3,at:'18:30',c:['#BBF7D0','#166534'],k:2,size:5,about:'Пять друзей по чату, трое уже ушли. Играем для удовольствия.'},
- {id:'tower',lv:'Новички',mic:1,g:'dota',n:'Tower Dive',need:'Керри',seats:2,at:'19:00',c:['#FCA5A5','#7F1D1D'],k:1,size:5,about:'До двух тысяч MMR, учимся играть от карты.'}];
+ {id:'north',lv:'Опытные',mic:1,g:'pubg',n:'North Stars',need:'Снайпер',seats:1,at:'18:00',c:['#7DD3FC','#1D4ED8'],k:0,sh:0,mk:24,size:4,about:'Играем сквадом пять вечеров в неделю, готовимся к «Зимней битвы».'},
+ {id:'black',lv:'Средний',mic:1,g:'pubg',n:'Blackout',need:'Штурмовик',seats:2,at:'20:30',c:['#E5E7EB','#4B5563'],k:1,sh:1,mk:7,size:4,about:'Агрессивный стиль, ранние высадки. Нужен микрофон.'},
+ {id:'red',lv:'Средний',mic:0,g:'pubg',n:'Red Drop',need:'Поддержка',seats:1,at:'21:00',c:['#FCA5A5','#B91C1C'],k:2,sh:2,mk:25,size:4,about:'Спокойный состав без крика. Кастомки по выходным.'},
+ {id:'shift',lv:'Опытные',mic:1,g:'cs2',n:'Night Shift',need:'AWP',seats:1,at:'22:00',c:['#C4B5FD','#5B21B6'],k:3,sh:3,mk:4,size:5,about:'Собираем пятёрку на Турнир пятёрок.'},
+ {id:'smoke',lv:'Средний',mic:1,g:'cs2',n:'Smoke Line',need:'Капитан',seats:2,at:'19:30',c:['#FDBA74','#C2410C'],k:1,sh:5,mk:6,size:5,about:'Разбираем раскиды, играем дважды в неделю.'},
+ {id:'fifth',lv:'Средний',mic:0,g:'dota',n:'Fifth Seat',need:'Пятая позиция',seats:1,at:'20:00',c:['#6EE7B7','#047857'],k:0,sh:0,mk:5,size:5,about:'3–4 тысячи MMR, вечерние паки.'},
+ {id:'roshan',lv:'Опытные',mic:1,g:'dota',n:'Roshan Club',need:'Оффлейн',seats:1,at:'21:30',c:['#FDE68A','#B45309'],k:2,sh:3,mk:23,size:5,about:'Готовимся к Aegis Weekend.'},
+ {id:'frost',lv:'Новички',mic:0,g:'pubg',n:'Frostbite',need:'Любая роль',seats:3,at:'19:00',c:['#A5F3FC','#155E75'],k:3,sh:6,mk:19,size:4,about:'Только собираемся. Учимся вместе, без токсичности.'},
+ {id:'night',lv:'Опытные',mic:1,g:'pubg',n:'Midnight Four',need:'Снайпер',seats:1,at:'23:00',c:['#C4B5FD','#4C1D95'],k:2,sh:4,mk:10,size:4,about:'Играем поздно вечером, наша цель: призовые места в дуо и скваде.'},
+ {id:'sand',lv:'Средний',mic:1,g:'pubg',n:'Sandstorm',need:'Капитан',seats:2,at:'20:00',c:['#FDE68A','#92400E'],k:0,sh:7,mk:11,size:4,about:'Любим Miramar. Нужен человек, который поведёт за собой.'},
+ {id:'eco',lv:'Новички',mic:0,g:'cs2',n:'Eco Round',need:'Поддержка',seats:3,at:'18:30',c:['#BBF7D0','#166534'],k:2,sh:4,mk:12,size:5,about:'Пять друзей по чату, трое уже ушли. Играем для удовольствия.'},
+ {id:'tower',lv:'Новички',mic:1,g:'dota',n:'Tower Dive',need:'Керри',seats:2,at:'19:00',c:['#FCA5A5','#7F1D1D'],k:1,sh:1,mk:8,size:5,about:'До двух тысяч MMR, учимся играть от карты.'}];
 /* игроки, которые ищут команду */
 const PLAYERS=[
  {n:'Kite',g:'pubg',role:'Штурмовик',lv:'Опытные',at:'19:00',mic:1,c:'#B45309',about:'Ранние высадки, хорошо держу первую линию.'},
