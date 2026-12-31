@@ -31,7 +31,7 @@ vec3 one(sampler2D h,sampler2D f,vec2 b,vec3 ac){vec3 c=texture(h,(q-.5)*.972+.5
 /* смена формы: зал мягко темнеет, образ меняется, свет возвращается */
 void main(){float u=uS.x;vec3 c;if(u<=0.)c=one(uHa,uFa,uMa,uCa);else if(u>=1.)c=one(uHb,uFb,uMb,uCb);else{float m=smoothstep(.34,.66,u);c=mix(one(uHa,uFa,uMa,uCa),one(uHb,uFb,uMb,uCb),m);c*=1.-.55*sin(3.14159*u);}
  o=vec4(c,1.);}`);m=o.buf([-1,-1,3,-1,-1,3],[2],2);T={};Object.keys(L).forEach(k=>T[k]=o.tex(L[k],true,/^f/.test(k)))});o.up();
- return Object.assign(o,{OB,load(k,src){return L[k]?Promise.resolve():Sc3.img(src).then(i=>{L[k]=i;if(o.ok)T[k]=o.tex(i,true,/^f/.test(k))})},has:k=>!!T[k],
+ return Object.assign(o,{OB,load(k,src){return L[k]?Promise.resolve():Sc3.img(src).then(i=>{L[k]=i;if(o.ok)T[k]=o.tex(i,true,/^f/.test(k))})},has:k=>!!T[k],/* своя картинка или ссылка на уже загруженную */put(k,c,as){if(as){T[k]=T[as];L[k]=L[as]}else if(o.ok){L[k]=c;T[k]=o.tex(c,true,/^f/.test(k))}},
  draw(q){if(!o.ok||!T['f'+q.b])return;const g=o.g,[w,h]=o.fit(1.6),u=P.u,a=T['f'+q.a]?q.a:q.b;g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.useProgram(P.p);[['uHa','h'+a],['uHb','h'+q.b],['uFa','f'+a],['uFb','f'+q.b]].forEach(([n,k],i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,T[k]);g.uniform1i(u[n],i)});
   g.uniform4f(u.uS,q.u,q.t,q.mx,q.my);g.uniform4f(u.uF,q.y,q.h,q.h*2/3/1.7775,q.y+q.h);g.uniform2f(u.uMa,...OB[a]);g.uniform2f(u.uMb,...OB[q.b]);g.uniform3f(u.uCa,...q.ca);g.uniform3f(u.uCb,...q.cb);g.bindVertexArray(m.v);g.drawArrays(g.TRIANGLES,0,3)}})}
 return{ruka,obraz}})();

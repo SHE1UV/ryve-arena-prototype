@@ -49,6 +49,7 @@ const FX={
  latch(c,o,t){for(const d of[0,.07])(tik(c,o,t+d,.4,2300),EV.metal(c,o,420+d*900,.035,t+d));const b=nz(c,ge(c,o,t+.12,.18,.12,.25),t+.12,.6,'bandpass',200,7);sw(b.frequency,170,420,t+.18,.6)},
  unlock(c,o,t){for(const d of[.10,.21]){tik(c,o,t+d,.42,2100);EV.metal(c,o,d>.15?455:410,.045,t+d);hit(c,o,t+d,.12,190,.12)}},
  lid(c,o,t){nz(c,ge(c,o,t,.02,.10,.22),t,.3,'highpass',2600,.6);tik(c,o,t+.02,.16,900);const b=nz(c,ge(c,o,t+.18,.38,.10,.28),t+.18,.8,'bandpass',190,6);sw(b.frequency,170,330,t+.18,.6)},
+ leaf(c,o,t){for(const[d,v]of[[0,.16],[.09,.22],[.2,.13],[.34,.08]])nz(c,ge(c,o,t+d,.015,v,.14),t+d,.2,'bandpass',2600+d*2400,.7)},
  stop(c,o,t){hit(c,o,t,.42,92,.4);EV.metal(c,o,205,.05,t+.005);tik(c,o,t+.13,.10,1500)},
  turn(c,o,t){const b=nz(c,ge(c,o,t,.16,.12,.4),t,.9,'bandpass',500,1.1);sw(b.frequency,380,1900,t,.32);EV.metal(c,o,520,.03,t+.42);[2,4].forEach((n,i)=>EV.bell(c,o,NT[n],.035,t+.5+i*.07))},
  dark(c,o,t){hit(c,o,t,.4,95,.4);tik(c,o,t,.35,1500);tik(c,o,t+.11,.2,1900)},

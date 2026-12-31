@@ -139,7 +139,7 @@ const time=o.F||0,pose=o.bo?1:undefined;
 const main=c;let layer;function layerStart(){layer=hen.layer;if(!layer||layer.width!==main.canvas.width)layer=hen.layer=typeof document==="undefined"?createCanvas(main.canvas.width,main.canvas.width):document.createElement("canvas");if(layer.width!==main.canvas.width)layer.width=layer.height=main.canvas.width;c=layer.getContext("2d");c.save();let r=layer.width/180;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,180,180);c.translate(13.5,13.5);c.lineJoin=c.lineCap="round"}
 function layerEnd(k){c.restore();c=main;c.save();c.globalAlpha=k;c.drawImage(layer,-13.5,-13.5,180,180);c.restore()}
 const t=o.m,e=.3+((t%11.55)+11.55)%11.55;
-c.save();c.clearRect(0,0,180,180);c.translate(13.5,13.5);if(o.hy||o.sq){const q=o.sq||0;c.translate(76,144-(o.hy||0));c.scale(1+q*.8,1-q);c.translate(-76,-144)}c.lineJoin=c.lineCap='round';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+c.save();c.clearRect(0,0,180,180);c.translate(13.5,13.5);const BU=o.bu&&hen.bu,kv=()=>{if(!BU)return;const B=o.bu,w=B.w;c.save();c.setTransform(o.ba);for(const[x,y,h,q,i]of[[36,147,78,-1,0],[117,147,76,1,1],[76,149.5,66,0,2]]){const W=h*BU.width/BU.height;c.save();c.translate(x+q*4*w,y-1.5*w*(1-abs(q)));c.rotate(q*.05*w+B.r*(1-.25*i)*(i%2?-1:1));c.scale(q>0?-1:1,1-.10*w);c.drawImage(BU,-W/2,-h,W,h);c.restore()}c.restore()};if(BU)o.ba=c.getTransform();if(BU&&o.bu.z)kv();if(o.hy||o.sq){const q=o.sq||0;c.translate(76,144-(o.hy||0));c.scale(1+q*.8,1-q);c.translate(-76,-144)}c.lineJoin=c.lineCap='round';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
 const save=()=>c.save(),pop=()=>c.restore(),move=(x,y)=>c.translate(x,y),turn=x=>c.rotate(x),scale=(x,y=x)=>c.scale(x,y),alpha=x=>c.globalAlpha*=clamp(x);
 const black='#10090a';
 function shape(d,fill,w=0,line=black){let p=paths.get(d);if(!p){p=new Path2D(d);if(paths.size<750)paths.set(d,p)}if(fill){c.fillStyle=fill;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle=line;c.stroke(p)}return p}
@@ -149,7 +149,7 @@ function grad(x,y,u,v,...colors){let g=c.createLinearGradient(x,y,u,v);colors.fo
 function light(x,y,R,...colors){let g=c.createRadialGradient(x,y,0,x,y,R);colors.forEach((f,i)=>g.addColorStop(i/(colors.length-1),f));return g}
 function shine(x,y,r,A=0){if(r<.01)return;save();move(x,y);turn(A);scale(r);shape('M0 -1 Q.06 -.07 .83 0 Q.06 .07 0 1 Q-.06 .07 -.83 0 Q-.06 -.07 0 -1','#fffadc');pop()}
 const stage=o.st;
-const toast=smooth(4.85,6.1,stage),scorch=smooth(6.89,8.08,stage),coal=smooth(8.12,9,stage),iris=smooth(5.1,5.9,stage)*(1-smooth(6.08,6.86,stage)),red=smooth(6,7,stage),small=smooth(4,5,stage)*(1-smooth(7,8,stage)),blaze=smooth(2,5,stage);
+const toast=smooth(4.85,6.1,stage),scorch=smooth(6.89,8.08,stage),coal=smooth(8.12,9,stage),iris=smooth(5.1,5.9,stage)*(1-smooth(6.08,6.86,stage)),red=smooth(6,7,stage),small=0,blaze=smooth(2,5,stage);
 const ash=mix(0x3c2927,0x382f2a,coal),bodyColor=grad(50,46,49,143,mix(0xffa500,0x362827,scorch),mix(0xff9d00,0x342525,scorch),mix(0xff9307,0x3c3028,scorch),mix(0xff7c12,0x332722,scorch));
 const down=0,push=0,knock=0;
 
@@ -254,8 +254,8 @@ function helmA(eyes){helmT();
  oval(35.9,52.8,.95,.95,'#13171b');oval(104.1,52.8,.95,.95,'#13171b');pop()}
 function bird(){bird0()}
 function bird0(){
-save();move(76+1.85*small-1.9*coal+.44*sin(t*3.6),144-hop+1.24*small+.45*scorch-.78*coal-43*down);
-scale((1-.107*small-.023*scorch-.008*breath)*(1-.17*down-.104*push+.019*knock), (1-.079*small+.034*scorch-.038*coal+.010*breath+.009*flap)*(1-.285*down-.306*push-.041*knock));
+save();move(76+.44*sin(t*3.6),144-hop-43*down);
+/* размер не меняется, пока курица горит: только уголь чуть оседает */scale((1-.010*coal-.008*breath)*(1-.17*down-.104*push+.019*knock), (1-.018*coal+.010*breath+.009*flap)*(1-.285*down-.306*push-.041*knock));
 turn(.01*sin(t*3.04)+.019*flap-.01*drag-.045*down);move(-76,-144);
 save();move(38,79);turn(farFlap*1.29-.052*sin(t*3.57));scale(.98-.096*farFlap,1+.058*farFlap);shape('M3 -6 Q-25 16 -17 34 Q-12 40 -10 32 Q-6 39 -5 30 Q1 35 1 23 L8 0Z',grad(-17,5,-11,35,mix(0xffba39,0x453636,scorch),mix(0xd0782a,0x211c1a,scorch),mix(0x71442d,0x1d1415,scorch)),2.2);edge('M-16 20 Q-12 11 -6 5',.82,'#ffc25288');pop();
 let body=shape('M32 144.55 C14 131 30 98 39.9 68 Q45 43.8 65 26 C95 19.3 98 71 117 86.8 C125.7 94.4 128.1 92.4 135.9 77.3 Q140.9 84 138.3 95 L142 90.1 Q144 94 141.3 101.9 L144.2 97.4 Q150 124 126 144.5Z',bodyColor,2.55+.51*toast);
@@ -290,10 +290,10 @@ edge('M-6 -4 L-.4 -7.4 L9 -5.5',.96,mix(0xfffee6,0x675648,scorch));if(toast){sav
 save();c.clip(new Path2D('M57 66.3 L68.6 58.55 L80.5 61.55 L77.8 63.6 L68 65.8Z'));texture(54,56,31,15,.8);pop();
 /* в шлеме курица без очков */if(o.hat){pop();helmA(eyes)}else if(o.gl>.002)specs();
 
-pop();wing();pop()
+pop();if(BU&&!o.bu.z)kv();wing();pop()
 }
 /* сила огня по ступеням: каждая следующая заметно выше и ярче, к углю огонь краснеет и садится */
-const G=stage>0&&pose===undefined&&gpu();if(G&&!G.has){const q=document.createElement('canvas');q.width=q.height=360;const x=q.getContext('2d');x.setTransform(2,0,0,2,0,0);hen(x,imgs,{m:2,st:0,F:0,gl:0,bo:1});G.sil(q)}
+const G=stage>0&&pose===undefined&&gpu();/* силуэт для огня берём с самой курицы: поднятое крыло горит вместе с ней, а не торчит из огня */if(G&&(!G.has||(hen.sn=(hen.sn||0)+1)%2===0)){const q=hen.sq=hen.sq||document.createElement('canvas');if(q.width!==240)q.width=q.height=240;const x=q.getContext('2d');x.setTransform(240/180,0,0,240/180,0,0);hen(x,imgs,{m:o.m,st:0,F:0,gl:0,bo:1,wr:o.wr,wm:o.wm,wz:o.wz,we:o.we,hat:o.hat});G.sil(q)}
 const ogon=f=>{if(!G)return drawFire(c,t,stage,f);const p=[[0,0,0],[1.2,.10,0],[2.35,.36,.12],[3.1,.45,.22],[4.3,.53,.32],[5.2,.66,.46],[6,.82,.66],[6.9,1,.95],[7.7,.86,.86],[8.6,.50,.62],[9,.20,.34]];let k=1;while(k<p.length-1&&stage>p[k][0])k++;const a=p[k-1],b=p[k],u=clamp((stage-a[0])/(b[0]-a[0])),i=f?2:1,I=a[i]+(b[i]-a[i])*u;if(I<.02)return;save();alpha(smooth(.02,.12,I));c.drawImage(G.fire(Math.min(560,main.canvas.width),t,I,smooth(7.1,8.7,stage),f),-13.5,-13.5,180,180);pop()};
 const clock=time;
 if(pose!==undefined){bird();pop();return}
@@ -329,7 +329,7 @@ void main(){vec2 q=vec2(u.x,u.y);float sl=.10*smoothstep(1.4,3.8,T);q.y=.875-(.8
  float l=dot(k,vec3(.3,.5,.2)),g=smoothstep(0.,1.3,T)*clamp(1.3-d*1.5,0.,1.),gr=fb(q*70.);
  vec3 ash=vec3(.205,.19,.185)*(.55+1.05*gr)+l*.34;k=mix(k,ash,g*.92);
  /* трещины с жаром внутри, у самой кромки тёмный нагар и тонкий свет */
- float cr=abs(fb(q*13.)-.47),cs=abs(fb(q*29.+5.)-.47),pu=.72+.28*sin(T*7.+q.y*22.);k+=(vec3(1.,.34,.05)*smoothstep(.030,.0,cr)+vec3(1.,.62,.22)*smoothstep(.009,.0,cr)+vec3(.9,.22,.03)*.55*smoothstep(.020,.0,cs))*pu*smoothstep(.0,.5,T)*mix(1.,smoothstep(.62,.03,d),smoothstep(.5,2.2,T));
+ float cr=abs(fb(q*13.)-.47),cs=abs(fb(q*29.+5.)-.47),pu=.72+.28*sin(T*7.+q.y*22.);k+=(vec3(.95,.27,.04)*smoothstep(.022,.0,cr)+vec3(1.,.55,.18)*.8*smoothstep(.006,.0,cr)+vec3(.8,.18,.03)*.22*smoothstep(.014,.0,cs))*pu*smoothstep(.0,1.0,T)*(1.-.45*smoothstep(1.,2.6,T))*mix(1.,smoothstep(.62,.03,d),smoothstep(.5,2.2,T));
  k*=1.-.55*smoothstep(.075,.02,d)*step(.001,F);float e=smoothstep(.012,.002,d)*step(.001,F);k=mix(k,vec3(.95,.40,.10)+vec3(.05,.40,.30)*smoothstep(.006,.0,d),e*.85);
  o=vec4(k*c.a,c.a);}`;
 const V2=`#version 300 es
@@ -344,7 +344,7 @@ void main(){vec2 r=vec2(h(a*917.),h(a*631.+4.)),r2=vec2(h(a*413.+9.),h(a*271.+2.
  vec2 q2=p*.075+vec2(-T*.5,r.x);cu+=.42*vec2(n(q2+vec2(0,.35))-n(q2-vec2(0,.35)),n(q2-vec2(.35,0))-n(q2+vec2(.35,0)));
  vec2 li=p+w*go*(.8+.5*go)+cu*58.*go+(r-.5)*3.*t;
  float g=min(t,1.4);vec2 he=p+vec2((89.-p.x)*.20*smoothstep(0.,1.1,t)+(r.x-.5)*7.*t,34.*g*g*(.6+.6*r.y));he+=cu*13.*t;float md=exp(-pow((he.x-89.)/36.,2.))*smoothstep(1.2,4.2,T),fl=157.5-2.5*r2.y-17.*md*r.y;if(he.y>fl)he.y=fl;
- p=mix(li,he,hv);float hot=smoothstep(1.25,.1,t)*step(.70,r2.y),v=.10+.26*r.y*r.y+.07*r.x+.16*dot(c.rgb,vec3(.33));
+ p=mix(li,he,hv);float hot=smoothstep(.55,.05,t)*step(.84,r2.y),v=.10+.26*r.y*r.y+.07*r.x+.16*dot(c.rgb,vec3(.33));
  vec3 col=mix(vec3(v,v*.96,v*.93),mix(vec3(.95,.24,.04),vec3(1.,.66,.24),hot),hot);float al=smoothstep(0.,.05,t)*(1.-smoothstep(.45,1.,u))*mix(.72,.92,hv);al*=smoothstep(180.,158.,p.x)*smoothstep(0.,14.,p.y)*smoothstep(0.,10.,p.x);
  vc=vec4(col*al,al);rt=vec2(r.x*6.28+t*(r.y-.5)*7.,.45+.55*abs(sin(t*3.+r.x*9.)));
  gl_Position=vec4(p.x/90.-1.,1.-p.y/90.,0,1);gl_PointSize=S*mix(.62,2.1,pow(r.y,5.)*.8+.18*r2.x+.2*hv*r2.y)*(1.-.5*u);}`;
@@ -380,18 +380,18 @@ const gpu=()=>{if(GP!==null)return GP;const cv=document.createElement('canvas'),
    draw(W,T,F){if(cv.width!==W)cv.width=cv.height=W;g.viewport(0,0,W,W);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindTexture(g.TEXTURE_2D,tx);
     if(F<1.02){g.useProgram(A.p);g.uniform1f(A.u('T'),T);g.uniform1f(A.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
     if(F>0){g.useProgram(C.p);g.uniform1f(C.u('T'),T);g.uniform1f(C.u('F'),F);g.bindVertexArray(qd);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.useProgram(B.p);g.uniform1f(B.u('T'),T);g.uniform1f(B.u('S'),W/180);g.bindVertexArray(pt);g.drawArrays(g.POINTS,0,P.length/2)}return cv}}}catch(e){return GP=0}};
-function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=cv.height=Q*2;let gk=null;const ug=Array.from({length:26},(_,i)=>{const a=(i*.618)%1,b=(i*.377)%1;return[89+(a-.5)*96*(1-b*.55),157.5-b*b*13-1.5*(1-abs(a-.5)*2),.5+1.1*((i*.291)%1),i*1.7]});const g=cv.getContext('2d');g.setTransform(K*2,0,0,K*2,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});if(G)G.load(cv);
+function pepel(im,m){const G=gpu(),cv=document.createElement('canvas');cv.width=cv.height=Q*2;let gk=null;const ug=Array.from({length:11},(_,i)=>{const a=(i*.618)%1,b=.35+.65*((i*.377)%1);return[89+(a-.5)*74*(1-b*.5),156-b*13,.5+1.1*((i*.291)%1),i*1.7]});const g=cv.getContext('2d');g.setTransform(K*2,0,0,K*2,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});if(G)G.load(cv);
  let t=G?0:9,lit=0;const GY=139.5,L={y:55.6+13.5,v:0,r:-.08,w:0,x:70.4+13.5,n:0,on:G?0:2};if(!G){L.y=GY;L.r=-.10;L.x=89}
  return{get t(){return t},end(){t=9;L.y=GY;L.r=-.10;L.x=89;L.on=2},
  tick(c,dt,W,im0){t+=dt;if(im0&&!gk){gk=document.createElement('canvas');gk.width=im0.width;gk.height=im0.height;const x=gk.getContext('2d');x.drawImage(im0,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(24,17,15,.46)';x.fillRect(0,0,gk.width,gk.height)}const img=gk;const s=W/180,f=clamp((t-.75)/3.0)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
   /* горка растёт, пока сыплется пепел */const pk=ease((t-1.2)/3.0),w=132*s,h=img?w*img.height/img.width:0,px=89*s-w/2,py=160*s-h,pile=()=>{c.save();c.globalAlpha=clamp(pk*2.4);c.translate(89*s,160*s);c.scale(.45+.55*pk,.05+.95*pk);c.translate(-89*s,-160*s);c.drawImage(img,px,py,w,h);c.restore()};
   if(pk>0&&img)pile();
+  /* угольки тлеют в глубине горки, за очками: перед стёклами огня нет */if(pk>.35){c.save();c.setTransform(s,0,0,s,0,0);c.globalCompositeOperation='lighter';for(const[x,y,r,q]of ug){const k=clamp((pk-.35)*2)*(.12+.5*(.5+.5*sin(t*1.1+q))**2)*(1-.35*clamp((t-7)/4)),R=r*3.4,z=c.createRadialGradient(x,y,0,x,y,R);z.addColorStop(0,`rgba(255,128,50,${.7*k})`);z.addColorStop(.3,`rgba(235,70,20,${.3*k})`);z.addColorStop(1,'rgba(235,50,10,0)');c.fillStyle=z;c.fillRect(x-R,y-R,R*2,R*2)}c.restore()}
   /* очки держатся на голове, потом падают, подскакивают и увязают в пепле */if(L.on<2&&t>2.05){L.on=1;L.v+=330*dt;L.y+=L.v*dt;L.r+=L.w*dt;L.x+=(89-L.x)*dt*2.4;if(L.y>GY&&L.v>0){L.y=GY;L.n++;if(L.n===1)lit=1;L.v*=-.20;L.w=L.n===1?-.6:0;if(L.n>2||Math.abs(L.v)<14){L.on=2;L.v=0}}}if(L.on===2)L.r+=(-.10-L.r)*Math.min(1,dt*9);
   const og=()=>{c.save();c.setTransform(s,0,0,s,0,0);c.translate(L.x,L.y);c.rotate(L.r);ochki(c);c.restore()};
   if(t<6.6&&G)c.drawImage(G.draw(W,t,f),0,0);og();if(L.on){
    /* передний край горки лежит поверх очков: они утонули в пепле, а не наклеены */if(img&&pk>.2&&L.n){c.save();c.beginPath();c.moveTo(0,W);for(let x=0;x<=180;x+=3)c.lineTo(x*s,(150.2+1.5*sin(x*.31)+1.1*sin(x*.83+2)+.6*sin(x*1.9))*s);c.lineTo(W,W);c.closePath();c.clip();pile();c.restore()}
    }
-  /* угольки в горке ещё живые: каждый разгорается в своём ритме */if(pk>.35){c.setTransform(s,0,0,s,0,0);c.globalCompositeOperation='lighter';for(const[x,y,r,q]of ug){const k=clamp((pk-.35)*2)*(.25+.75*(.5+.5*sin(t*1.9+q))**2)*(t<8?1:.85),R=r*5,z=c.createRadialGradient(x,y,0,x,y,R);z.addColorStop(0,`rgba(255,150,60,${.85*k})`);z.addColorStop(.22,`rgba(255,84,20,${.45*k})`);z.addColorStop(1,'rgba(255,60,10,0)');c.fillStyle=z;c.fillRect(x-R,y-R,R*2,R*2)}c.globalCompositeOperation='source-over'}
   /* тонкий дым над пеплом */c.setTransform(s,0,0,s,0,0);if(t>2.6)for(let j=0;j<4;j++){const p=(t*.13+j*.25)%1,x=80+j*7+7*sin(p*5+j*2+t*.3)+12*p*p,y=147-78*p,R=4+17*p,a=.10*sin(p*pi)*clamp((t-2.6)/1.5);const G=c.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,`rgba(190,184,178,${a})`);G.addColorStop(1,'rgba(190,184,178,0)');c.fillStyle=G;c.fillRect(x-R,y-R,R*2,R*2)}
   const q=lit;lit=0;return q}}}
 
@@ -403,8 +403,10 @@ const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:
  /* сколько жара на каждом количестве, тысячи ПП */
  const ST=k=>k<200?0:k>=1000?9:[[200,2.35],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
  return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},/* сколько огня сейчас и насколько прогорела */get heat(){return o.st},get ash(){return B?clamp((B.t-.6)/2.6):0},hat(h){o.hat=h;if(h)o.gl=T.gl=0},hop(a=7){if(!B&&J<0){JA=a;J=0}},
+  /* сидит тихо: без прыжков и взмахов */still(){JN=WV=0;J=-1;o.hy=0},
   look(x,y,w){/* сквозь окно шлема зрачки видно всегда */if(o.hat)y*=.3;o.lx=x;o.ly=y;o.lw=w},
-  /* крыло: угол, минуты на часах (null: часов нет) и дрожь звонка */wing(a,m,z,e=60){o.wr=a;o.wm=m;o.wz=z;o.we=e},
+  /* крыло: угол, минуты на часах (null: часов нет) и дрожь звонка *//* куст: null убрать, иначе {z: позади ли он, w: насколько раздвинут, r: дрожь} */bush(b){o.bu=b;if(b&&!hen.bu&&!hen.bl){hen.bl=1;const i=new Image;i.src='assets/sceny/k/h-kust.webp';i.decode().then(()=>{/* уменьшаем один раз, чтобы не мельчил */const q=document.createElement('canvas');q.width=560;q.height=Math.round(560*i.height/i.width);const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,q.width,q.height);hen.bu=q}).catch(()=>0)}},
+  wing(a,m,z,e=60){o.wr=a;o.wm=m;o.wz=z;o.we=e},
   /* вспышка камеры добавляет жара */flash(){heat=Math.min(1,heat+.5)},
   get hot(){return T.st>0&&o.st<T.st-.05},
   set(k,now){if(o.hat)k=Math.min(k,700);const w=v;v=k;T={ml:k>=1000?1:0,st:ST(k),gl:k>=100&&!o.hat?1:0};hold=0;if(B){B=null;o.st=0;o.gl=0}

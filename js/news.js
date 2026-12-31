@@ -45,7 +45,7 @@ const nwI=n=>{const a=n.off!=null?n.off:n.at?dayOff(n.at):null,f=n.from?dayOff(n
     w:a!==null?n.fz||(a===0?'Сегодня':a===-1?'Вчера':dm(a)):f>0?(n.fz?'Старт: '+n.fz:'Начало '+dm(f)):t>=0?'До '+dm(t):'Завершено '+dm(t)})};
 /* порядок ленты: сначала важное и свежее, потом по дате */
 const nwKey=n=>n.st&&nwSt(n)?n.st==='cup'?200:100+(n.a||0):n.live?60:n.a!==null?40+n.a:20-n.f/10;
-const nwAll=()=>NEWS.filter(n=>S.cups||n.id!=='cup').map(nwI).sort((a,b)=>nwKey(b)-nwKey(a));
+const nwAll=()=>NEWS.filter(n=>(S.cups||n.id!=='cup')&&!(n.pub&&dayOff(n.pub)>0)).map(nwI).sort((a,b)=>nwKey(b)-nwKey(a));
 /* новости и мировые турниры идут по всем играм, даже если для турниров и магазина игра ещё закрыта (раздел worldnews) */
 const nwV=()=>nwWide()?fl('news').g||'all':fgV('news'),nwOk=g=>{if(!nwWide())return gOk('news',g);const v=nwV();return v==='all'||v===g};
 /* ряд игр над лентой: сначала свои, потом те, где новостей больше */
@@ -58,12 +58,12 @@ const nwSub=g=>g==='ryve'||isMy(g)||!!(S.ng||{})[g];
 /* новость RYVE ARENA относится к игре своего турнира */
 const nwG=n=>n.rg||n.g;
 /* в сторис только важное и пока не вышел срок, сама новость остаётся в ленте */
-const nwSt=n=>n.st==='cup'?!!S.cups:n.st?dayOff(n.st)>=0:false;
+const nwSt=n=>n.st==='cup'?!!S.cups:n.st?dayOff(n.st)>=0&&(!n.stf||dayOff(n.stf)<=0):false;
 const nwTag=n=>`<span class="nwk">${gt(n.g)}<b>${ESP[n.g].s}</b><time>${n.w}</time>${n.live?'<i class="nwl">Идёт</i>':''}</span>`;
 
-const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Мировые турниры']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)||k==='news/live'&&!nwWorld().length&&!wtOn()?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>`;
-const nwStories=()=>{const l=nwAll().filter(n=>nwSt(n)&&nwOk(nwG(n)));const lv=nwLv();if(!l.length&&!lv||!secOn('stories'))return'';const sn=n=>!!(S.sts||{})[n.id];
-  return`<div class="srow" role="list" aria-label="Важное">${lv?`<a role="listitem" class="slv" data-key="s-live" href="#/live/${lv.id}" aria-label="Прямой эфир: ${lv.n}"><span class="sring">${pic(lv.img)}<i>Эфир</i></span><b>${lv.n}</b></a>`:''}${[...l].sort((a,b)=>sn(a)-sn(b)).map(n=>`<button role="listitem" data-key="s-${n.id}" class="${sn(n)?'seen':''}" data-a="story" data-v="${n.id}" aria-label="${esc(n.n)}${sn(n)?', просмотрено':''}"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${NST[n.id]||ESP[n.g].s}</b></button>`).join('')}</div>`};
+const nwHead=on=>`<div class="ph lgh"><div class="lgt">${[['news','Новости'],['news/live','Мировые турниры']].map(([k,n],i)=>i===on?`<h1>${n}</h1>`:!rtOn('#/'+k)||k==='news/live'&&!nwWorld().length&&!wtOn()?'':`<a class="h1b" href="#/${k}">${n}</a>`).join('')}</div><span class="sp"></span><a class="b" href="#/calendar">${ic('cal')}Календарь</a></div>${lnNote('Новости выходят на русском. Перевод появится позже')}`;
+const nwStories=()=>{const l=nwAll().filter(n=>nwSt(n)&&nwOk(nwG(n)));const lv=nwLv();if(!l.length&&!lv&&!adOn()||!secOn('stories'))return'';const sn=n=>!!(S.sts||{})[n.id];
+  return`<div class="srow" role="list" aria-label="Важное">${adOn()?`<a role="listitem" class="sadd" data-key="s-add" href="#/admin/news/new"><span class="sring">${ic('plus')}</span><b>Добавить</b></a>`:''}${lv?`<a role="listitem" class="slv" data-key="s-live" href="#/live/${lv.id}" aria-label="Прямой эфир: ${lv.n}"><span class="sring">${pic(lv.img)}<i>Эфир</i></span><b>${lv.n}</b></a>`:''}${nrOrd(l).sort((a,b)=>sn(a)-sn(b)).map(n=>`<button role="listitem" data-key="s-${n.id}" class="${sn(n)?'seen':''}" data-a="story" data-v="${n.id}" aria-label="${esc(n.n)}${sn(n)?', просмотрено':''}"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${n.lb||NST[n.id]||ESP[n.g].s}</b></button>`).join('')}</div>`};
 /* наш эфир по играм игрока: виден в сторис, рядом с лентой и внутри новости. Отдельного раздела для него в новостях нет */
 const nwLv=()=>secOn('live')?myL(lvL())[0]:null;
 /* мостик из новости: идёт наш эфир, зовём смотреть; эфира нет, зовём на ближайший турнир */
@@ -122,9 +122,9 @@ function newsLive(){const a=nwWorld(),l=nwWide()?a.filter(n=>nwOk(n.g)):a,wt=wtO
 
 function newsOne(id){const x=NEWS.find(n=>n.id===id);if(!x)return`<div style="margin-top:26px">${empty('brand/guest-matches.webp','Новость не найдена','Возможно, её убрали или в ссылке опечатка','<a class="b go" href="#/news">Все новости</a>')}</div>`;
  const n=nwI(x),more=nwAll().filter(m=>m.id!==id).sort((a,b)=>(b.g===n.g)-(a.g===n.g)).slice(0,4),rs=x.from&&n.t>=0;
- return`<section class="cupage nwp" style="background-size:0;background-image:url(${IMG+n.img})">${pic(n.img)}<a class="ib" href="${U.nFrom||'#/news'}" aria-label="Назад">${ic('l')}</a>${nwTag(n)}<h1>${n.n}</h1><p class="nwd">${n.s}</p></section>
+ return`<section class="cupage nwp" style="background-size:0;background-image:url(${imU(n.img)})">${pic(n.img)}<a class="ib" href="${U.nFrom||'#/news'}" aria-label="Назад">${ic('l')}</a>${adOn()?`<a class="b s nwed" href="#/admin/news/${id}">${ic('pen')}Изменить</a>`:''}${nwTag(n)}<h1>${n.n}</h1><p class="nwd">${n.s}</p></section>
  <div class="two"><div><article class="card pane nwa">${n.b.map(p=>`<p>${p}</p>`).join('')}${n.src?`<a class="lnk" href="${n.src[1]}" target="_blank" rel="noopener">Источник: ${n.src[0]}${ic('ne')}</a>`:''}</article></div>
- <aside class="card pane side"><h2>Коротко</h2><dl class="kv" style="margin-top:0">${n.f_.map(([a,b])=>`<div><dt>${a}</dt><b>${b}</b></div>`).join('')}</dl><div class="row">${n.go?`<a class="b go" href="${n.go[1]}">${n.go[0]}</a>`:n.ch?`<a class="b go" href="${n.ch[1]}" target="_blank" rel="noopener">${ic('play')}Смотреть на ${n.ch[0]}</a>`:''}${rs&&!n.live?`<button class="b ${S.remind['nw-'+id]?'on':''}" data-a="remind" data-v="nw-${id}">${ic(S.remind['nw-'+id]?'ok':'bell')}${S.remind['nw-'+id]?'Напомним':'Напомнить'}</button>`:''}</div><div class="alinks">${n.g==='ryve'||isMy(n.g)?'':`<button class="lnk" data-a="nwsub" data-v="${n.g}">${ic(nwSub(n.g)?'ok':'plus')}${nwSub(n.g)?'Подписка на '+ESP[n.g].n+' включена':'Подписаться на '+ESP[n.g].n}</button>`}<button class="lnk" data-a="share" data-v="#/news/${id}">${ic('copy')}Скопировать ссылку</button></div>${nwJoin()}</aside></div>
+ <aside class="card pane side"><h2>Коротко</h2><dl class="kv" style="margin-top:0">${n.f_.map(([a,b])=>`<div><dt>${a}</dt><b>${b}</b></div>`).join('')}</dl><div class="row">${n.go?`<a class="b go" href="${n.go[1]}">${n.go[0]}</a>`:n.ch?`<a class="b go" href="${n.ch[1]}" target="_blank" rel="noopener">${ic('play')}Смотреть на ${n.ch[0]}</a>`:''}${rs&&!n.live?`<button class="b ${S.remind['nw-'+id]?'on':''}" data-a="remind" data-v="nw-${id}">${ic(S.remind['nw-'+id]?'ok':'bell')}${S.remind['nw-'+id]?'Напомним':'Напомнить'}</button>`:''}</div><div class="alinks">${n.g==='ryve'||isMy(n.g)?'':`<button class="lnk" data-a="nwsub" data-v="${n.g}">${ic(nwSub(n.g)?'ok':'plus')}${nwSub(n.g)?'Подписка на '+ESP[n.g].n+' включена':'Подписаться на '+ESP[n.g].n}</button>`}<button class="lnk" data-a="nwsnd" data-v="${id}">${ic('send')}Отправить в чат</button><button class="lnk" data-a="share" data-v="#/news/${id}">${ic('copy')}Скопировать ссылку</button></div>${nwJoin()}</aside></div>
  <div class="sec"><h2>Ещё новости</h2><a class="lnk" href="#/news">Все${ic('r')}</a></div><div class="tcg nwmo">${more.map(nwCard).join('')}</div>`}
 /* f в данных это факты; в разобранной новости f занято датой начала */
 NEWS.forEach(n=>n.f_=n.f);
@@ -140,25 +140,45 @@ const nwEvR=e=>`<article class="nwr" data-key="ne-${e.id}"><span class="nwi">${p
 /* ---------- сторис ---------- */
 /* смена адреса (кнопка «Назад») закрывает окно */
 addEventListener('hashchange',()=>stEnd());
-const STO={l:[],i:0,p:0,el:null,back:null};
-const stSl=n=>[{h:n.n,p:n.s},{h:n.f_[0][1],k:n.f_[0][0],f:n.f_.slice(1)}];
-function stDraw(){if(STO.l[STO.i].draw)return STO.l[STO.i].draw();const n=nwI(STO.l[STO.i]),s=stSl(n),c=s[STO.p],e=STO.el;(S.sts=S.sts||{})[n.id]=1;
- e.innerHTML=`<div class="sbox" data-g="${n.g}">${pic(n.img)}<div class="sbar">${s.map((_,i)=>`<i class="${i<STO.p?'d':i===STO.p?'on':''}"><u></u></i>`).join('')}</div><header>${gt(n.g,1)}<span><b>${ESP[n.g].n}</b><small>${n.w}</small></span><button class="ib" data-st="x" aria-label="Закрыть">${ic('x')}</button></header>
- <button class="szone l" data-st="-1" aria-label="Назад" tabindex="-1"></button><button class="szone r" data-st="1" aria-label="Дальше" tabindex="-1"></button>
- <div class="stxt ${STO.p?'two2':''}">${c.k?`<small>${c.k}</small>`:''}<h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}${c.f?`<dl>${c.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}<a class="b go w" href="${n.go?n.go[1]:'#/news/'+n.id}" data-st="go">${n.go?n.go[0]:'Читать'}</a></div></div>
- <button class="ib box sarr" data-st="g-1" aria-label="Предыдущая история"${STO.i?'':' disabled'}>${ic('l')}</button><button class="ib box sarr r" data-st="g1" aria-label="Следующая история">${ic('r')}</button>`;
- e.setAttribute('aria-label',n.n);const nx=STO.l[STO.i+1];if(nx)new Image().src=IMG+nx.img}
-function stGo(d,whole){const q=STO.l[STO.i];if(q.sl&&whole)whole=0;const n=(q.sl||stSl(q)).length;if(q.sl&&(STO.p+d<0||STO.p+d>=n))return;if(whole){STO.i+=d;STO.p=0}else{STO.p+=d;if(STO.p>=n){STO.i++;STO.p=0}else if(STO.p<0){STO.i--;STO.p=0}}
- if(STO.i<0){STO.i=0;STO.p=0}if(STO.i>=STO.l.length)return stEnd();stDraw()}
-function stEnd(){if(!STO.el)return;const e=STO.el;STO.el=null;e.close();e.remove();render();const b=document.querySelector(`[data-a=story][data-v="${STO.back}"]`);b&&b.focus({preventScroll:true})}
-function stOpen(id){const l=$$('.srow [data-v]').map(b=>NEWS.find(n=>n.id===b.dataset.v));if(!l.length)return;STO.l=l;STO.i=Math.max(0,l.findIndex(n=>n.id===id));STO.back=id;stShow(0)}
-function stShow(p){STO.p=p;
- const e=STO.el=document.createElement('dialog');e.className='sview'+(calm.matches?' calm':'');document.body.append(e);stDraw();e.showModal();let x=0,y=0,t=0;
+const STO={l:[],i:0,p:0,el:null,back:null,x:0,raf:0};
+const stSl=n=>[{h:n.n,p:n.s},...(n.f_&&n.f_.length?[{h:n.f_[0][1],k:n.f_[0][0],f:n.f_.slice(1)}]:[])];
+/* одна история: полосы, шапка, текст и кнопка. Из неё же собран предпросмотр в редакторе */
+const stIn=(n,p,on)=>{const s=stSl(n),c=s[p]||s[0];return`<div class="sbar">${s.map((_,i)=>`<i class="${i<p?'d':i===p&&on?'on':''}"><u></u></i>`).join('')}</div><header>${gt(n.g,1)}<span><b>${ESP[n.g].n}</b><small>${n.w}</small></span>${on===1&&adOn()?`<button class="ib" data-st="ed" aria-label="Изменить">${ic('pen')}</button>`:''}${on===1?`<button class="ib" data-st="x" aria-label="Закрыть">${ic('x')}</button>`:''}</header>
+ ${on===1?'<button class="szone l" data-st="-1" aria-label="Назад" tabindex="-1"></button><button class="szone r" data-st="1" aria-label="Дальше" tabindex="-1"></button>':''}
+ <div class="stxt ${p?'two2':''}">${c.k?`<small>${c.k}</small>`:''}<h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}${c.f?`<dl>${c.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}<a class="b go w" href="${n.go?n.go[1]:'#/news/'+n.id}" data-st="go"${on===1?'':' tabindex="-1"'}>${n.go?n.go[0]:'Читать'}</a></div>`};
+/* телефон листает истории кубом во весь экран, широкий экран показывает соседние по бокам */
+const stCube=()=>innerWidth<=600||innerHeight<=480;
+function stDraw(){if(STO.l[STO.i].draw)return STO.l[STO.i].draw();const e=STO.el;let t=e.querySelector('.strk');
+ if(!t){e.innerHTML=`<div class="strk"></div><button class="ib box sarr" data-st="g-1" aria-label="Предыдущая история">${ic('l')}</button><button class="ib box sarr r" data-st="g1" aria-label="Следующая история">${ic('r')}</button>`;t=e.firstChild}
+ const f=document.activeElement&&document.activeElement.dataset.st;
+ for(let j=Math.max(0,STO.i-3);j<=Math.min(STO.l.length-1,STO.i+3);j++){let c=t.querySelector(`[data-i="${j}"]`);const n=nwI(STO.l[j]),on=j===STO.i;
+  if(!c){c=document.createElement('div');c.dataset.i=j;c.dataset.g=n.g;c.innerHTML=`${pic(n.img)}<div class="sin"></div><div class="spo"><span class="sring">${pic(n.img)}${gt(n.g)}</span><b>${n.lb||NST[n.id]||ESP[n.g].s}</b><small>${n.w}</small></div>`;t.append(c)}
+  c.className=on?'sbox':'spv';if(on){const im=c.firstChild;c.classList.toggle('wait',!im.complete);im.onload=im.onerror=()=>c.classList.remove('wait')}
+  c.lastChild.setAttribute('aria-hidden','true');c.children[1].innerHTML=stIn(n,on?STO.p:0,on?1:0)}
+ for(const c of[...t.children])if(Math.abs(c.dataset.i-STO.i)>3)c.remove();
+ const n=STO.l[STO.i];(S.sts=S.sts||{})[n.id]=1;e.setAttribute('aria-label',n.n);
+ const[a,b]=e.querySelectorAll('.sarr');a.hidden=!STO.i;b.hidden=STO.i===STO.l.length-1;if(f){const q=t.querySelector(`.sbox [data-st="${f}"]`);q&&q.focus({preventScroll:true})}
+ stTo()}
+/* где стоят карточки: STO.x это плавное место, STO.i цель */
+function stPos(){const e=STO.el,t=e&&e.querySelector('.strk');if(!t)return;const cube=stCube(),on=t.querySelector('.sbox'),w=on.offsetWidth;e.classList.toggle('cube',cube);
+ for(const c of t.children){const o=c.dataset.i-STO.x,a=Math.abs(o);if(cube){c.style.visibility=a<.999?'':'hidden';c.style.transform=a<.001?'':`translateZ(${-w/2}px) rotateY(${o*90}deg) translateZ(${w/2}px)`;c.style.opacity='';c.style.setProperty('--v',0);c.style.filter=a<.001?'':`brightness(${1-.45*Math.min(1,a)})`;continue}
+  const k=.4,m=Math.min(1,a),x=Math.sign(o)*(m*(w/2+92+w*k/2)+Math.max(0,a-1)*(w*k+26));c.style.filter='';c.style.visibility=a<3?'':'hidden';c.style.transform=a<.001?'':`translateX(${x}px) scale(${1-(1-k)*m})`;c.style.opacity=a>2?3-a:1;c.style.zIndex=a<.5?2:1;c.style.setProperty('--v',m)}}
+function stTo(){cancelAnimationFrame(STO.raf);if(calm.matches){STO.x=STO.i;return stPos()}let last=performance.now();const go=t=>{if(!STO.el)return;const d=STO.i-STO.x,dt=Math.min(.05,(t-last)/1e3);last=t;STO.x=Math.abs(d)<.002?STO.i:STO.x+d*(1-Math.exp(-dt*11));stPos();if(STO.x!==STO.i)STO.raf=requestAnimationFrame(go)};go(last)}
+function stGo(d,whole){const q=STO.l[STO.i];if(q.sl&&whole)whole=0;const n=(q.sl||stSl(nwI(q))).length;if(q.sl&&(STO.p+d<0||STO.p+d>=n))return;if(whole){STO.i+=d;STO.p=0}else{STO.p+=d;if(STO.p>=n){STO.i++;STO.p=0}else if(STO.p<0){STO.i--;STO.p=0}}
+ if(STO.i<0){STO.i=0;STO.p=0}if(STO.i>=STO.l.length){STO.i=STO.l.length-1;return stEnd()}stDraw()}
+function stEnd(){if(!STO.el)return;const e=STO.el,id=(STO.l[STO.i]||{}).id;STO.el=null;cancelAnimationFrame(STO.raf);e.close();e.remove();render();const b=document.querySelector(`[data-a=story][data-v="${id}"]`)||document.querySelector(`[data-a=story][data-v="${STO.back}"]`);b&&b.focus({preventScroll:true})}
+function stOpen(id){const l=$$('.srow button[data-a=story]').map(b=>NEWS.find(n=>n.id===b.dataset.v)).filter(Boolean);if(!l.length)return;STO.l=l;STO.i=STO.x=Math.max(0,l.findIndex(n=>n.id===id));STO.back=id;stShow(0)}
+function stShow(p){STO.p=p;if(STO.l[STO.i]===undefined)STO.i=0;STO.x=STO.i;
+ const e=STO.el=document.createElement('dialog');e.className='sview'+(calm.matches?' calm':'');document.body.append(e);e.showModal();stDraw();let x=0,y=0,t=0,dn=0,ax='';
  e.addEventListener('cancel',v=>{v.preventDefault();stEnd()});
  e.addEventListener('animationend',v=>{if(v.target.matches('.sbar .on u'))stGo(1)});
- e.addEventListener('pointerdown',v=>{x=v.clientX;y=v.clientY;t=Date.now();e.classList.add('hold')});
- const up=()=>e.classList.remove('hold');e.addEventListener('pointercancel',up);
- e.addEventListener('pointerup',v=>{up();const dx=v.clientX-x,dy=v.clientY-y;if(dy>80&&dy>Math.abs(dx)){e._sw=1;stEnd()}else if(Math.abs(dx)>60){e._sw=1;setTimeout(()=>e._sw=0,60);stGo(dx<0?1:-1,1)}});
- e.addEventListener('click',v=>{if(e._sw)return v.preventDefault();const b=v.target.closest('[data-st]');if(!b){if(v.target===e)stEnd();return}const k=b.dataset.st;
-  if(k==='go'){v.preventDefault();const h=b.getAttribute('href');stEnd();location.hash=h}else if(k==='x')stEnd();else if(k[0]==='g')stGo(+k.slice(1),1);else if(Date.now()-t<350)stGo(+k)});
+ e.addEventListener('pointerdown',v=>{x=v.clientX;y=v.clientY;t=Date.now();dn=v.button?0:1;ax='';e.classList.add('hold')});
+ const up=()=>{dn=0;e.classList.remove('hold')},tk=()=>e.querySelector('.strk');
+ /* палец ведёт историю: вбок листает, вниз закрывает */
+ e.addEventListener('pointermove',v=>{if(!dn||!tk())return;const dx=v.clientX-x,dy=v.clientY-y;if(!ax){if(Math.hypot(dx,dy)<9)return;ax=Math.abs(dx)>Math.abs(dy)?'x':'y'}
+  if(ax==='x'){cancelAnimationFrame(STO.raf);const w=tk().querySelector('.sbox').offsetWidth,q=-dx/w;STO.x=STO.i+(STO.i+q<0||STO.i+q>STO.l.length-1?q*.3:Math.max(-1,Math.min(1,q)));stPos()}else if(dy>0)tk().style.cssText=`translate:0 ${dy*.7}px;scale:${1-Math.min(.2,dy/1600)}`});
+ e.addEventListener('pointercancel',()=>{up();if(tk()){tk().style.cssText='';stTo()}});
+ e.addEventListener('pointerup',v=>{up();const dx=v.clientX-x,dy=v.clientY-y;if(dy>80&&dy>Math.abs(dx)){e._sw=1;stEnd();return}if(ax){e._sw=1;setTimeout(()=>e._sw=0,60)}if(tk())tk().style.cssText='';if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)&&!(tk()&&dx>0&&!STO.i))stGo(dx<0?1:-1,1);else if(ax&&tk())stTo()});
+ e.addEventListener('click',v=>{if(e._sw)return v.preventDefault();const b=v.target.closest('[data-st]'),sp=v.target.closest('.spv');if(sp){stGo(sp.dataset.i-STO.i,1);return}if(!b){if(v.target===e||v.target.className==='strk')stEnd();return}const k=b.dataset.st;
+  if(k==='go'){v.preventDefault();const h=b.getAttribute('href');stEnd();location.hash=h}else if(k==='x')stEnd();else if(k==='ed'){const id=STO.l[STO.i].id;stEnd();location.hash='#/admin/news/'+id}else if(k[0]==='g')stGo(+k.slice(1),1);else if(Date.now()-t<350)stGo(+k)});
  e.addEventListener('keydown',v=>{if(v.key==='ArrowRight'||v.key==='ArrowLeft'){v.preventDefault();v.stopPropagation();stGo(v.key==='ArrowRight'?1:-1)}})}

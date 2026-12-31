@@ -86,6 +86,7 @@ function body(m,c,q){let h='';
   if(m.voc){const v=m.voc,on=auId===m.id;h+=`<div class="voc" id="v-${m.id}" style="--p:0"><button class="vpl" data-a="cpl" data-v="${m.id}" aria-label="${on&&au&&!au.paused?'Пауза':'Слушать'}">${ic(on&&au&&!au.paused?'pause':'play')}</button><div class="vw">${v.w.map((a,i)=>`<i style="height:${Math.max(12,a)}%;--i:${i/v.w.length}"></i>`).join('')}</div><span class="num">${mmss(v.d)}</span><button class="vr num" data-a="crate" aria-label="Скорость">${rate}×</button></div>`}
   if(m.poll){const p=m.poll,my=X().vt[m.id],n=p.n.map((a,i)=>a+(my===i?1:0)),s=n.reduce((a,b)=>a+b,0),d=my!==undefined;h+=`<div class="pol"><b>${mk(p.q,q)}</b><small>Опрос, ${pl(s,'голос','голоса','голосов')}</small>${p.o.map((o,i)=>`<button data-a="cvote" data-v="${m.id}|${i}" aria-pressed="${my===i}"><span>${esc(o)}</span>${d?`<em class="num">${s?Math.round(n[i]/s*100):0}%</em>`:''}<i style="width:${d&&s?n[i]/s*100:0}%"></i></button>`).join('')}</div>`}
   if(m.t)h+=`<div class="tx${big(m.t)&&!m.img?' bg':''}">${fmt(m.t,q)}</div>`;
+  if(m.nw){const u=NEWS.find(u=>u.id===m.nw);if(u)h+=`<a class="ccup" href="#/news/${u.id}">${pic(u.img)}<div><b>${u.n}</b><span>${ESP[u.g].n}</span></div>${ic('r')}</a>`}
   if(m.cup){const u=CUPS.find(u=>u.id===m.cup);if(u)h+=`<a class="ccup" href="#/cups/${u.id}">${pic(u.img)}<div><b>${u.n}</b><span>${when(u)}</span></div>${ic('r')}</a>`}
   if(m.iv)h+=ivCard(m,isMe(m,c));if(m.go)h+=`<a class="b s cgo" href="${m.go[1]}">${m.go[0]}</a>`;
   return h}
@@ -223,4 +224,4 @@ document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t
 const gEnd=()=>{if(!g)return;clearTimeout(g.h);if(g.m&&g.d){const m=g.m,d=g.d;m.style.transition='transform .2s';m.style.transform='';m.classList.remove('rp');setTimeout(()=>m.style.transition='',220);if(d<-52)A.cre(m.dataset.m)}g=null};document.addEventListener('touchend',gEnd);document.addEventListener('touchcancel',gEnd);
 document.addEventListener('click',e=>{if(Date.now()-held<700&&!e.target.closest('#cm button')){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('hashchange',()=>{shut();if(R)recEnd(0);if(route()[0]!=='chat')V.cid=''});
-return{page,after,un:total_,A,F,push}})();
+return{page,after,av:ava,list:()=>chats().filter(canW),un:total_,A,F,push}})();
