@@ -21,8 +21,9 @@ const pic=(src,alt='',c='')=>`<img${lazy(src)}${FC[src]?` style="object-position
 const rub=n=>{const r=Math.round(n*100)/100;return (r%1?r.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):nf(r)).replace(/[\u00a0\u202f]/g,' ')+'\u00a0₽'};
 
 /* ---------- состояние ---------- */
-const KEY='ryve-proto-1';
+const KEY=NET?'ryve-site-1':'ryve-proto-1';
 const BASE={scn:13,role:'solo',cups:true,rec:true,x:'',game:'pubg',join:{},applied:{},remind:{},notif:false,open:false,full:false,cart:{},pid:{},sent:{},orders:[],read:false,pay:'sbp',games:true,tk:[],mt:{},org:[],inv:{},svc:{},block:{},rd:{},kick:{},sub:{m30:1,m5:1,ord:1},sb:1,ci:0,gave:'',form:'',td:'',cx:{},bo:null,bon:false,snd:1,vol:60,mq:[],ac:null,lg:null,ld:null,vt:{},nr:{},ng:{pubg:1,cs2:1,dota:1},sts:{},ln:{vk:{n:'Vektor'}},nt:{tg:0,mail:0},rg:'',en:0,lx:''};
+if(NET)Object.assign(BASE,{role:'guest',ln:{},cups:false,nk:''});
 let S=JSON.parse(JSON.stringify(BASE));
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 /* новый визит: в сборке UC ничего не выбрано, пока человек сам не нажал. Остальная корзина остаётся */
@@ -42,9 +43,9 @@ const wd=o=>WD[(dayAt(o).getDay()+6)%7];
 const dl=o=>o===0?'Сегодня':o===1?'Завтра':wd(o)+', '+dm(o);
 const tz=-now.getTimezoneOffset()-180;
 const mine=at=>{if(!tz)return'';const[h,m]=at.split(':').map(Number),t=((h*60+m+tz)%1440+1440)%1440;const r=h*60+m+tz;return String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(r>=1440?' (+1 день)':r<0?' (−1 день)':'')};
-const guest=()=>S.role==='guest', me=()=>S.role==='member'?'Osk':'Vektor';
+const guest=()=>S.role==='guest', me=()=>NET?S.nk||'Игрок':S.role==='member'?'Osk':'Vektor';
 const inTeam=()=>S.role==='member'||S.role==='captain';
-const roster=()=>(l=>S.full?l.concat([['Kite','Штурмовик','#B45309']]):l)(S.tnew?MINE.m.slice(0,1):MINE.m).filter(m=>!S.kick[m[0]]).map(m=>S.gave?[m[0],m[0]===S.gave?'Капитан':m[1]==='Капитан'?'Штурмовик':m[1],m[2]]:m);
+const roster=()=>NET?MINE.m:(l=>S.full?l.concat([['Kite','Штурмовик','#B45309']]):l)(S.tnew?MINE.m.slice(0,1):MINE.m).filter(m=>!S.kick[m[0]]).map(m=>S.gave?[m[0],m[0]===S.gave?'Капитан':m[1]==='Капитан'?'Штурмовик':m[1],m[2]]:m);
 const hRole=()=>inTeam()&&S.game!=='pubg'?'solo':S.role;
 const games=()=>Object.fromEntries(myG().map(k=>[k,AG[k]]));
 const cupsOf=g=>S.cups?CUPS.filter(c=>c.g===g):[];
@@ -388,6 +389,6 @@ document.addEventListener('wheel',e=>{const t=e.target.closest('.tl');if(t&&Math
 document.addEventListener('animationend',e=>{if(e.animationName==='prt'&&promos().length>1&&!sheet.open&&!G_)A.pr(1)});
 addEventListener('hashchange',onRoute);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,200)});
 
-Amb.vol(volG());onRoute();net();setTimeout(welTry,300);
+Amb.vol(volG());if(!NET)onRoute();net();setTimeout(welTry,300);
 /* раскрыли раскладушку или повернули экран: чат и списки собираются заново под новую ширину */
 phone.addEventListener('change',()=>{typeof render==='function'&&render()});

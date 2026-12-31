@@ -1,12 +1,18 @@
-/* Сервер магазина RYVE ARENA: проверка ID, заказ, оплата, выдача, активация кода.
+/* Сервер RYVE ARENA. Здесь магазин: проверка ID, заказ, оплата, выдача, активация кода.
+   Аккаунты, команды, кланы и чаты лежат в soc.mjs, вход в vhod.mjs.
    Нужен только Node.js 22.13 или новее, сторонних пакетов нет. Как запустить: server/README.md */
 import http from 'node:http';
 import crypto from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
 import {CFG,configText,item,LIMS,PRC} from './katalog.mjs';
 import {pay,post} from './postavshchiki.mjs';
+import {social} from './soc.mjs';
 
-const E=process.env,PORT=+(E.PORT||8790),SITE=(E.SITE||'http://localhost:8080').replace(/\/$/,''),PAGE=E.SITE_PAGE||SITE+'/',ORIGIN=new URL(SITE).origin;
+const E=process.env,PORT=+(E.PORT||8790),DIR=E.SITE_DIR?path.resolve(E.SITE_DIR):'',SITE=(E.SITE||(DIR?'http://localhost:'+PORT:'http://localhost:8080')).replace(/\/$/,''),PAGE=E.SITE_PAGE||SITE+'/',ORIGIN=new URL(SITE).origin;
+const SELF=(E.PUBLIC_URL||(DIR?SITE+'/api':'http://localhost:'+PORT)).replace(/\/$/,''),ACC=E.ACCOUNTS!=='0';
+E.PUBLIC_URL=SELF;
 const LIVE=E.LIVE==='1',OLD=30*6e4,DAY=864e5,TICK=+(E.TICK||2000),LATE=+(E.LATE||15*6e4);
 if(LIVE&&(pay.name==='test'||post.name==='test'||!E.ADMIN_KEY||E.ADMIN_KEY.length<24)){console.error('LIVE=1: нужны настоящие PAY и SUP и ADMIN_KEY от 24 знаков');process.exit(1)}
 
@@ -18,6 +24,7 @@ CREATE TABLE IF NOT EXISTS jobs(ref TEXT PRIMARY KEY,oid TEXT NOT NULL,k TEXT NO
 CREATE TABLE IF NOT EXISTS tg(oid TEXT PRIMARY KEY,sent TEXT,tries INTEGER NOT NULL DEFAULT 0,next INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY,c INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS j1 ON jobs(oid);CREATE INDEX IF NOT EXISTS j2 ON jobs(st,next);CREATE INDEX IF NOT EXISTS j3 ON jobs(base,gid);`);
+if(!db.prepare('PRAGMA table_info(orders)').all().some(c=>c.name==='uid'))db.exec('ALTER TABLE orders ADD COLUMN uid INTEGER');
 const Q={},sql=s=>Q[s]||(Q[s]=db.prepare(s)),one=(s,...a)=>sql(s).get(...a),all=(s,...a)=>sql(s).all(...a),run=(s,...a)=>sql(s).run(...a);
 const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
 
@@ -38,7 +45,7 @@ function limits(l,not){const by={};for(const j of l)if(LIMS[j.base])(by[j.base+'
 /* ---------- заказ ---------- */
 /* конец битвы по Москве: сегодня, а если прислать уже не успеть, то завтра */
 function due(end,min){need(/^([01]\d|2[0-3]):[0-5]\d$/.test(end||'')&&[1,3,5].includes(min),400,'battle');const[h,m]=end.split(':').map(Number),n=Date.now(),z=Math.floor((n+108e5)/DAY)*DAY-108e5;let t=z+(h*60+m-min)*6e4;if(t<=n)t+=DAY;return t}
-function make(b){
+function make(b,uid=null){
  need(typeof b.req==='string'&&/^[\w-]{16,64}$/.test(b.req),400,'req');
  need(Array.isArray(b.items)&&b.items.length&&b.items.length<=30,400,'items');
  const to=b.to||{},l=b.items.map(x=>{const it=item(x&&x.k),q=x&&x.q;need(it,400,'item',{k:String(x&&x.k).slice(0,60)});need(Number.isInteger(q)&&q>0&&q<=99,400,'q');
@@ -49,7 +56,7 @@ function make(b){
  const full=l.reduce((s,x)=>s+x.p*x.q,0),off=P?Math.floor(full*P.p/100):0,when=l.some(x=>x.last)?due(b.end,b.min):0;
  return tx(()=>{const was=one('SELECT * FROM orders WHERE req=?',b.req);if(was)return was;/* то же нажатие ещё раз: прежний заказ */
   limits(l);const id='R-'+rnd(7),key=crypto.randomBytes(24).toString('base64url');
-  run('INSERT INTO orders(id,key,req,sum,off,promo,mail,c) VALUES(?,?,?,?,?,?,?,?)',id,key,b.req,full-off,off,pr||null,mail,Date.now());
+  run('INSERT INTO orders(id,key,req,sum,off,promo,mail,c,uid) VALUES(?,?,?,?,?,?,?,?,?)',id,key,b.req,full-off,off,pr||null,mail,Date.now(),uid);
   l.forEach((x,n)=>run('INSERT INTO jobs(ref,oid,k,base,units,name,sub,img,p,q,kind,game,gid,zone,due) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',id+'-'+(n+1),id,x.k,x.base,x.units,x.name,x.sub,x.img,x.p,x.q,x.kind,x.g,x.gid,x.zone,x.last?when:0));
   return one('SELECT * FROM orders WHERE id=?',id)})}
 function view(o){const j=all('SELECT * FROM jobs WHERE oid=? ORDER BY ref',o.id),bad=j.find(x=>x.st==='er')||j.find(x=>x.er&&x.st!=='ok'),due=Math.max(0,...j.map(x=>x.due));
@@ -141,13 +148,23 @@ const nicks=new Map();
 const checkId=async b=>{const g=String(b.game||''),id=String(b.id||''),zone=b.zone?String(b.zone):'';need(/^[a-z0-9]{2,12}$/.test(g)&&ID.test(id)&&(g!=='ml'||ZONE.test(zone)),400,'id');
  const k=g+id+':'+zone,h=nicks.get(k);if(h&&h.t>Date.now()-36e5)return h.nick;let nick;try{nick=await post.nick({game:g,id,zone})}catch{throw new Er(503,'off')}if(nicks.size>5e3)nicks.clear();if(nick)nicks.set(k,{nick,t:Date.now()});return nick};
 
-async function route(q,u){const p=u.pathname.split('/').filter(Boolean),m=q.method,[a,b,c]=p;
+/* аккаунты и общение. ACCOUNTS=0 оставляет один магазин */
+const botCall=tgOn?async(kind,o,full)=>{const r=await fetch(BOT+'/site/'+kind,{method:'POST',headers:{'Content-Type':'application/json','x-ryve-secret':E.BOT_SECRET},body:JSON.stringify(o),signal:AbortSignal.timeout(8e3)}),j=await r.json().catch(()=>({}));if(!r.ok&&!(full&&r.status===409))throw new Error('бот ответил '+r.status);return j}:null;
+const alert=(id,text)=>{if(botCall)botCall('alert',{id:id.replace(/[^\w-]/g,''),text}).catch(e=>console.error('Сигнал сотрудникам:',e.message))};
+const soc=ACC?social({db,one,all,run,tx,need,Er,slow,ipOf,same,bearer,body,E,LIVE,ORIGIN,PAGE,SELF,bot:botCall,alert}):null;
+/* турниры ведёт Telegram-бот: сайт читает их через сервер, чтобы бот не торчал наружу */
+const cupsOf=async id=>{need(BOT,503,'off');try{const r=await fetch(BOT+'/site/cups'+(id?'/'+id:''),{signal:AbortSignal.timeout(6e3)});need(r.ok||r.status===404,503,'net');need(r.ok,404,'none');return await r.json()}catch(e){if(e instanceof Er)throw e;throw new Er(503,'net')}};
+
+async function route(q,s,u,h){const p=u.pathname.split('/').filter(Boolean),m=q.method;if(p[0]==='api')p.shift();const[a,b,c]=p;
+ if(soc&&m==='GET'&&a==='me'&&b==='orders'){const me=soc.who(q);need(me,401,'login');return{l:all('SELECT * FROM orders WHERE uid=? ORDER BY c DESC LIMIT 50',me.id).map(o=>({...view(o),key:o.key}))}}
+ if(a==='cups'&&(!b||/^[\w-]{1,64}$/.test(b))){slow(q,'cups',120);if(m==='GET')return cupsOf(b);need(soc&&m==='POST'&&(!q.headers.origin||q.headers.origin===ORIGIN),404,'none');const me=soc.who(q);need(me,401,'login');await body(q);return soc.entry(me,b,c)}
+ if(soc){const r=await soc.route(q,s,u,p,h);if(r!==undefined)return r}
  if(m==='GET'&&a==='health')return{ok:1};
- if(m==='GET'&&a==='config.js')return{js:configText+`\nwindow.RYVE_CONFIG.api=${JSON.stringify(E.PUBLIC_URL||'http://localhost:'+PORT)};window.RYVE_CONFIG.delivery=${JSON.stringify(delivery())};\n`};
+ if(m==='GET'&&a==='config.js')return{js:configText+`\nwindow.RYVE_CONFIG.api=${JSON.stringify(SELF)};${soc?'window.RYVE_CONFIG.accounts=true;':''}${LIVE?'(window.RYVE_CONFIG.sections=window.RYVE_CONFIG.sections||{}).demo=false;':''}window.RYVE_CONFIG.delivery=${JSON.stringify(delivery())};\n`};
  if(m==='POST'&&a==='ids'&&b==='check'){slow(q,'id',40);return{nick:await checkId(await body(q))}}
  if(m==='POST'&&a==='codes'&&b==='activate'){slow(q,'code',10);const d=await body(q),code=String(d.code||'').toUpperCase();need(/^[A-Z0-9-]{8,40}$/.test(code)&&ID.test(d.id||''),400,'bad');try{const r=await post.activate({code,id:d.id});return r&&r.ok?{ok:1}:{er:['used','bad','region'].includes(r&&r.er)?r.er:'net'}}catch{throw new Er(503,'net')}}
  if(a==='orders'){
-  if(m==='POST'&&!b){slow(q,'new',20);const o=make(await body(q));return{...view(o),key:o.key}}
+  if(m==='POST'&&!b){slow(q,'new',20);const d=await body(q),me=soc&&soc.who(q),o=make(d,me?me.id:null);return{...view(o),key:o.key}}
   slow(q,'ord',240);let o=mine(q,b);
   if(m==='GET'&&!c){if(!o.st&&o.pid){await settle(o.pid).catch(()=>0);o=one('SELECT * FROM orders WHERE id=?',b)}return view(o)}
   if(m==='POST'&&c==='tg'){await body(q);need(tgOn,404,'none');run('INSERT OR IGNORE INTO tg(oid) VALUES(?)',o.id);try{await tgSend(o)}catch{throw new Er(503,'net')}return{url:`https://t.me/${BNAME}?start=ord_${tgTok(o)}`}}
@@ -162,7 +179,7 @@ async function route(q,u){const p=u.pathname.split('/').filter(Boolean),m=q.meth
  if(m==='POST'&&a==='pay'&&b==='hook'){const pid=pay.fromHook(await body(q));if(pid)await settle(pid);return{ok:1}}
  if(pay.name==='test'&&a==='test-pay'&&b){const x=one('SELECT * FROM pays WHERE pid=?',b);need(x,404,'none');const back=PAGE+'#/order/'+x.oid;
   if(m==='POST'){pay.set(b,c==='ok');await settle(b);return{go:back}}
-  return{html:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Пробная оплата</title><style>body{font:16px system-ui;background:#0b0f14;color:#fff;display:grid;place-content:center;min-height:100vh;margin:0;text-align:center;gap:10px}button{font:inherit;width:260px;padding:14px;border:0;border-radius:12px;margin:4px;cursor:pointer}.y{background:#c8f04a}</style><h1>${(x.sum/100).toLocaleString('ru-RU')} ₽</h1><p>Пробная оплата, деньги не списываются</p><form method="post" action="/test-pay/${encodeURIComponent(b)}/ok"><button class="y">Оплатить</button></form><form method="post" action="/test-pay/${encodeURIComponent(b)}/no"><button>Банк отказал</button></form>`}}
+  return{html:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Пробная оплата</title><style>body{font:16px system-ui;background:#0b0f14;color:#fff;display:grid;place-content:center;min-height:100vh;margin:0;text-align:center;gap:10px}button{font:inherit;width:260px;padding:14px;border:0;border-radius:12px;margin:4px;cursor:pointer}.y{background:#c8f04a}</style><h1>${(x.sum/100).toLocaleString('ru-RU')} ₽</h1><p>Пробная оплата, деньги не списываются</p><form method="post" action="${encodeURIComponent(b)}/ok"><button class="y">Оплатить</button></form><form method="post" action="${encodeURIComponent(b)}/no"><button>Банк отказал</button></form>`}}
  if(a==='admin'){slow(q,'adm',60);need(E.ADMIN_KEY&&same(E.ADMIN_KEY,bearer(q)),404,'none');
   if(m==='GET'&&b==='orders')return{wait:all(`SELECT j.ref,j.oid,j.name,j.sub,j.q,j.gid,j.er,j.tries,j.code,o.p FROM jobs j JOIN orders o ON o.id=j.oid WHERE o.st IN(1,2) AND o.x IS NULL AND j.st='er' ORDER BY o.p LIMIT 200`),back:all(`SELECT pid,oid,sum,st FROM pays WHERE st IN('double','bad') LIMIT 200`)};
   if(m==='POST'&&b==='jobs'&&c){const d=await body(q);need(['done','again'].includes(d.do),400,'do');const n=tx(()=>{const j=one('SELECT * FROM jobs WHERE ref=?',c);need(j,404,'none');need(!one('SELECT x FROM orders WHERE id=?',j.oid).x,409,'state');need(d.do==='again'||j.kind!=='code'||d.code,400,'code');
@@ -171,11 +188,23 @@ async function route(q,u){const p=u.pathname.split('/').filter(Boolean),m=q.meth
   if(m==='POST'&&b==='orders'&&c){const d=await body(q);need(d.do==='back',400,'do');const n=tx(()=>{const o=one('SELECT * FROM orders WHERE id=?',c);need(o,404,'none');need(o.st&&!o.x&&(o.st>2||!one(`SELECT 1 x FROM jobs WHERE oid=? AND (st='go' OR st='new' AND due<=?)`,c,Date.now())),409,'state');return run('UPDATE orders SET x=? WHERE id=?','Деньги возвращены',c).changes});return{ok:n}}}
  throw new Er(404,'none')}
 
+/* файлы сайта: для запуска одной командой. На рабочем сервере их отдаёт Caddy или nginx */
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2',json:'application/json',mp3:'audio/mpeg',mp4:'video/mp4',webm:'video/webm',ico:'image/x-icon',txt:'text/plain; charset=utf-8',glb:'model/gltf-binary',wasm:'application/wasm'};
+function file(q,s,u){let f;try{f=path.normalize(path.join(DIR,decodeURIComponent(u.pathname)))}catch{f=''}if(u.pathname.endsWith('/'))f=path.join(f,'index.html');const rel=path.relative(DIR,f),x=MIME[path.extname(f).slice(1)];
+ /* код сервера, документы и скрытые файлы наружу не отдаём */
+ if(!f||rel.startsWith('..')||/(^|[\\/])\./.test(rel)||/^(server|tools|docs)([\\/]|$)/.test(rel)||!x){s.writeHead(404);return s.end()}
+ fs.stat(f,(e,t)=>{if(e||!t.isFile()){s.writeHead(404);return s.end()}const tag=`"${t.size}-${Math.round(t.mtimeMs)}"`,h={'Content-Type':x,ETag:tag,'Cache-Control':u.searchParams.has('v')?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes'};
+  if(q.headers['if-none-match']===tag){s.writeHead(304,h);return s.end()}const r=/^bytes=(\d+)-(\d*)$/.exec(q.headers.range||'');let o={};if(r&&+r[1]<t.size){o={start:+r[1],end:Math.min(r[2]?+r[2]:t.size-1,t.size-1)};if(o.end<o.start)o={}}
+  s.writeHead(o.end!==undefined?206:200,{...h,'Content-Length':o.end!==undefined?o.end-o.start+1:t.size,...(o.end!==undefined?{'Content-Range':`bytes ${o.start}-${o.end}/${t.size}`}:{})});if(q.method==='HEAD')return s.end();fs.createReadStream(f,o).on('error',()=>s.destroy()).pipe(s)})}
+
 const srv=http.createServer(async(q,s)=>{
+ const u=new URL(q.url,'http://x');if(DIR&&u.pathname!=='/config.js'&&!/^\/api(\/|$)/.test(u.pathname))return q.method==='GET'||q.method==='HEAD'?file(q,s,u):(s.writeHead(405),s.end());
  const h={'X-Content-Type-Options':'nosniff','Cache-Control':'no-store','Referrer-Policy':'no-referrer'};
- if(q.headers.origin===ORIGIN)Object.assign(h,{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST',Vary:'Origin'});
+ if(q.headers.origin===ORIGIN)Object.assign(h,{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type, Authorization, X-Ryve','Access-Control-Allow-Methods':'GET, POST',Vary:'Origin'});
  const out=(c,t,b)=>{s.writeHead(c,{...h,'Content-Type':t+'; charset=utf-8'});s.end(b)};
  if(q.method==='OPTIONS'){s.writeHead(204,h);return s.end()}
- try{const r=await route(q,new URL(q.url,'http://x'));if(r.html)return out(200,'text/html',r.html);if(r.js)return out(200,'text/javascript',r.js);if(r.go){s.writeHead(303,{...h,Location:r.go});return s.end()}out(200,'application/json',JSON.stringify(r))}
+ try{const r=await route(q,s,u,h);if(r===null)return;if(r.$ck){h['Set-Cookie']=r.$ck;delete r.$ck}if(r.html)return out(200,'text/html',r.html);if(r.js)return out(200,'text/javascript',r.js);if(r.go){s.writeHead(303,{...h,Location:r.go});return s.end()}out(200,'application/json',JSON.stringify(r))}
  catch(e){if(!(e instanceof Er))console.error(q.method,e.message);if(!s.headersSent)out(e.code>=400&&e.code<600?e.code:500,'application/json',JSON.stringify({er:e.er||'server',...(e.x||{})}))}});
-srv.listen(PORT,E.HOST||'127.0.0.1',()=>console.log(`Сервер магазина: http://localhost:${PORT}, оплата ${pay.name}, поставщик ${post.name}`));
+srv.listen(PORT,E.HOST||'127.0.0.1',()=>console.log(`RYVE ARENA: ${DIR?SITE:'http://localhost:'+PORT}, оплата ${pay.name}, поставщик ${post.name}, ${soc?'аккаунты включены':'только магазин'}${tgOn?', Telegram подключён':''}`));
+
+for(const x of['SIGINT','SIGTERM'])process.on(x,()=>{soc&&soc.close();srv.close(()=>{db.close();process.exit(0)});srv.closeIdleConnections();setTimeout(()=>process.exit(0),4e3).unref()});

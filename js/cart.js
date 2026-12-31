@@ -19,7 +19,7 @@ function checkout(){const l=cart();if(!l.length){const o=lastBuy();return`<div c
  <ul class="card crq"><li>${ic('eye')}Статус и коды видно в заказе</li><li>${ic('chat')}Поддержка ответит прямо по заказу</li><li>${ic('shield')}Пароль от игры не нужен</li></ul></aside></form>`}
 
 /* ---------- приглашения ---------- */
-const dmId=n=>n==='Kite'?'dm':'dm-'+n, cupChat=id=>id==='open'?'cup':'cup-'+id;
+const dmId=n=>n==='Kite'&&!NET?'dm':'dm-'+n, cupChat=id=>id==='open'?'cup':'cup-'+id;
 const IVK=[['lobby','pad','В лобби','Сыграть прямо сейчас'],['duel','swords','На дуэль 1×1','Лучший покажет счёт'],['cup','cup','В турнир','Выбрать из открытых'],['team','team','В команду','Капитан увидит заявку'],['clan','crown','В клан','Играть вместе постоянно']];
 const ivOk=k=>k==='team'?inTeam():k==='cup'?secOn('cups'):k==='clan'?secOn('clans')&&!!myClan():true;
 /* что написано на карточке приглашения */
@@ -32,7 +32,7 @@ const ivCard=(m,mine)=>{const x=ivI(m.iv[0],m.iv[1]);if(!x)return'';const s=(S.i
 const ivPick=(h,a,to)=>open_(h,`<div class="cpk">${IVK.filter(x=>ivOk(x[0])).map(x=>`<button data-a="${a}" data-v="${x[0]}|${esc(to)}"><span class="cav ivi">${ic(x[1])}</span><span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('')}</div>`);
 const ivSend=(cid,k,v)=>{const m=CH.push(cid,{iv:[k,v]});if(/^dm/.test(cid))setTimeout(()=>{if(guest()||!(S.sent[cid]||[]).includes(m))return;S.iv=S.iv||{};S.iv[m.id]='y';render()},4200)};
 const frOn=n=>!guest()&&(S.fr||{})[n];
-const frL=()=>[...new Set([...Object.keys(S.fr||{}),'Kite','Nova','Mirra','Osk','Moss','Tenzo','Drax'])].filter(n=>n!==me()&&!S.block[n]);
+const frL=()=>[...new Set([...Object.keys(S.fr||{}),...(NET?PLAYERS.map(p=>p.n):['Kite','Nova','Mirra','Osk','Moss','Tenzo','Drax'])])].filter(n=>n!==me()&&!S.block[n]);
 
 const ACT={
  crcl(){const o=S.cart;S.cart={};render();toast('Корзина пуста',{act:['Вернуть',()=>{S.cart=o;render()}]})},

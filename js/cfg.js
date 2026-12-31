@@ -2,6 +2,10 @@
    Правки со страницы #/admin лежат в браузере и видны только тому, кто их сделал. */
 'use strict';
 const CFG=window.RYVE_CONFIG||{};
+/* рабочий режим: аккаунты и общение на своём сервере, см. js/net.js */
+const NET=!!(CFG.api&&CFG.accounts);
+/* эти разделы пока показывают пример без сервера. В рабочем режиме они закрыты, пока их не включат в config.js явно */
+if(NET)CFG.sections={ladder:false,live:false,battles:false,plan:false,subs:false,picks:false,medals:false,recap:false,create:false,control:false,payouts:false,orgs:false,demo:false,...CFG.sections};
 let CFL=(()=>{try{return JSON.parse(localStorage.getItem('ryve-cfg')||'{}')||{}}catch(e){return{}}})();
 /* путь: 's.shop', 'g.cs2', 'g.cs2.cups', 'i.pubg/uc-id' */
 const cfBase=p=>{const[k,a,b]=p.split('.');if(k==='s')return(CFG.sections||{})[a]!==false;if(k==='i')return(CFG.shop||{})[a]!==false;const g=(CFG.games||{})[a];return g===false?false:!g?true:b?g[b]!==false:g.on!==false};

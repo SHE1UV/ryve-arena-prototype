@@ -33,7 +33,7 @@ const URLS={};let R=null,au=null,auId='',rate=1,uid=0;
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('ryve-chat',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=no});
 const put=async(k,b)=>{URLS[k]=URL.createObjectURL(b);try{(await db()).transaction('f','readwrite').objectStore('f').put(b,k)}catch(e){}};
 const load=async k=>{if(k in URLS)return;URLS[k]='';try{const r=(await db()).transaction('f').objectStore('f').get(k);r.onsuccess=()=>{if(r.result){URLS[k]=URL.createObjectURL(r.result);render()}}}catch(e){}};
-const src=k=>{if(!URLS[k])load(k);return URLS[k]||''};
+const src=k=>{if(NET&&k.length>19&&!URLS[k])return CFG.api+'/files/'+k;if(!URLS[k])load(k);return URLS[k]||''};
 
 /* ---- данные ---- */
 const PAL=['#7C3AED','#0E7490','#B45309','#9F1239','#1D4ED8','#4D7C0F'];
@@ -41,12 +41,12 @@ const col=n=>{const m=MINE.m.find(m=>m[0]===n)||[],p=PLAYERS.find(p=>p.n===n);re
 const dmO=id=>({id,n:id.slice(3),dm:1,un:0,c:col(id.slice(3))});
 const isCh=c=>c.id==='news'||!!c.org, orgBy=n=>n&&Object.keys(ORGS).find(k=>ORGS[k].n===n);
 /* первое сообщение от незнакомого игрока: сначала запрос */
-const RQS=['Tenzo'], rqW=c=>c.dm&&RQS.includes(c.n)&&!(S.rq||{})[c.n]&&!(S.sent['dm-'+c.n]||[]).length;
+const RQS=['Tenzo'], rqW=c=>NET?!!c.dm&&NT.rq(c.n):c.dm&&RQS.includes(c.n)&&!(S.rq||{})[c.n]&&!(S.sent['dm-'+c.n]||[]).length;
 const cuO=id=>{const k=id.slice(4),u=CUPS.find(x=>x.id===k),l=k.startsWith('l-');return u||l?{id,cu:k,n:u?u.n:'Чат матча',un:0,c:'#8A4B0F'}:null}, cuN=c=>{const u=CUPS.find(x=>x.id===c.cu);return u?u.c*perTeam(u.f):2};
 const chats=cur=>{const l=CHATS.filter(c=>!(c.own&&!(c.clan?myClan():inTeam()))&&!(c.dm&&guest())),ids=new Set(l.map(c=>c.id)),add=id=>{if(!id||ids.has(id))return;const o=/^dm-./.test(id)&&!guest()?dmO(id):/^cup-./.test(id)?cuO(id):/^org-./.test(id)&&ORGS[id.slice(4)]?{id,org:id.slice(4),n:ORGS[id.slice(4)].n,un:0}:null;if(o){ids.add(id);l.push(o)}};
-  add('dm-Nova');add('dm-Genesis');if((S.rq||{}).Tenzo!=='n'&&pvMy('msg')==='all')add('dm-Tenzo');if(!guest()&&secOn('orgs'))Object.keys(S.of||{}).forEach(k=>add('org-'+k));Object.keys(S.join).forEach(k=>['joined','ready'].includes(S.join[k])&&k!=='open'&&add('cup-'+k));Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));if(!guest()&&secOn('groups'))grL().forEach(g=>{if(!ids.has(g.id)){ids.add(g.id);l.unshift({id:g.id,n:g.n,gr:g,un:0})}});add(cur);const cl=myClan();return l.map(c=>c.clan&&cl?Object.assign({},c,{n:cwC(cl).n,cid:cl,un:cl==='c-ryve'?c.un:0}):c)};
+  if(!NET)add('dm-Nova'),add('dm-Genesis');if(!NET&&(S.rq||{}).Tenzo!=='n'&&pvMy('msg')==='all')add('dm-Tenzo');if(!guest()&&secOn('orgs'))Object.keys(S.of||{}).forEach(k=>add('org-'+k));Object.keys(S.join).forEach(k=>['joined','ready'].includes(S.join[k])&&k!=='open'&&add('cup-'+k));Object.keys(S.sent).forEach(k=>S.sent[k].length&&add(k));if(!guest()&&secOn('groups'))grL().forEach(g=>{if(!ids.has(g.id)){ids.add(g.id);l.unshift({id:g.id,n:g.n,gr:g,un:0})}});add(cur);const cl=myClan();return l.map(c=>c.clan&&cl?Object.assign({},c,{n:cwC(cl).n,cid:cl,un:cl==='c-ryve'?c.un:0}):c)};
 const chat=id=>chats(id).find(c=>c.id===id);
-const msgs=c=>{const x=X(),seed=(c.clan&&c.cid&&c.cid!=='c-ryve'?[{by:'RYVE ARENA',t:'Чат клана «'+c.n+'» открыт. Здесь удобно договариваться об играх',at:'12:00',pin:1}]:SEED[c.id]||(c.org?[...orgPosts(c.org)].reverse().map(p=>({by:c.n,t:p.t+'\n'+p.d,go:p.go,at:p.at,day:p.off,rx:{'🔥':Math.round((p.l||0)/9)||1}})):c.cu?[{by:'Судья',t:'Добро пожаловать! Комнату откроем за 15 минут до старта, вопросы пишите сюда',at:'12:00',pin:1},{by:'Nova',t:'Всем удачи',at:'12:40',rx:{'❤️':3}}]:[])).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
+const msgs=c=>{const x=X(),seed=NET?[]:(c.clan&&c.cid&&c.cid!=='c-ryve'?[{by:'RYVE ARENA',t:'Чат клана «'+c.n+'» открыт. Здесь удобно договариваться об играх',at:'12:00',pin:1}]:SEED[c.id]||(c.org?[...orgPosts(c.org)].reverse().map(p=>({by:c.n,t:p.t+'\n'+p.d,go:p.go,at:p.at,day:p.off,rx:{'🔥':Math.round((p.l||0)/9)||1}})):c.cu?[{by:'Судья',t:'Добро пожаловать! Комнату откроем за 15 минут до старта, вопросы пишите сюда',at:'12:00',pin:1},{by:'Nova',t:'Всем удачи',at:'12:40',rx:{'❤️':3}}]:[])).map((m,i)=>Object.assign({},m,{id:c.id+'-'+i,re:m.re===undefined?'':c.id+'-'+m.re}));
   return seedDay(seed).concat((S.sent[c.id]||[]).map((m,i)=>Array.isArray(m)?{id:'l'+c.id+i,by:m[0],t:m[1],at:m[2],stk:m[3],own:1}:m)).filter(m=>!x.del[m.id]).map(m=>x.ed[m.id]?Object.assign({},m,{t:x.ed[m.id],e:1}):m)};
 /* в примерах есть вечерние сообщения: если это время ещё не наступило, весь разговор сдвигаем на вчера */
 const seedDay=l=>{const t=mskHM();return l.some(m=>!m.day&&m.at>t)?l.map(m=>Object.assign({},m,{day:(m.day||0)-1})):l};
@@ -59,7 +59,7 @@ const brief=m=>m.iv?'Приглашение: '+(ivI(m.iv[0],m.iv[1])||{t:'тур
 const canW=c=>!guest()&&!isCh(c)&&!rqW(c)&&!(c.dm&&S.block[c.n])&&!(c.gr&&c.gr.wr==='adm'&&!grRole(c.gr))&&!pvShut(c);
 /* игрок открыл личные сообщения только друзьям. Начатый разговор остаётся */
 const pvShut=c=>c.dm&&!pvOk(c.n,'msg')&&!(SEED[c.id]||[]).length&&!(S.sent[c.id]||[]).length;
-const read_=m=>!m.ts||Date.now()-m.ts>1500;
+const read_=m=>NET?NT.read(V.cid,m):!m.ts||Date.now()-m.ts>1500;
 const lbl=d=>{const o=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(new Date().setHours(0,0,0,0)))/864e5);return o===0?'Сегодня':o===-1?'Вчера':d.getDate()+' '+MG[d.getMonth()]};
 const seen=c=>{if(V.ty[c.id])return`<span class="typ">${c.dm?'печатает':V.ty[c.id]+' печатает'}<i></i><i></i><i></i></span>`;if(c.gr)return pl(c.gr.m.length,'участник','участника','участников')+(l=>l?', '+l+' в сети':'')(c.gr.m.filter(m=>ON.includes(m[0])).length);if(c.dm)return S.block[c.n]?'Заблокирован':ON.includes(c.n)?'<span class="onl">в сети</span>':'недавно в сети';if(c.team){const r=roster();return pl(r.length,'участник','участника','участников')+', '+r.filter(m=>ON.includes(m[0])).length+' в сети'}return c.clan?(k=>k.mm?pl(k.mm.length,'участник','участника','участников'):pl(k.m,'участник','участника','участников')+', 12 в сети')(cwC(c.cid||'c-ryve')):c.org?nf(orgFo(c.org))+' следят':c.cu?'Чат участников, '+pl(cuN(c),'игрок','игрока','игроков'):c.id==='news'?'Канал, 12 480 подписчиков':c.id==='cup'?'56 участников, 31 в сети':c.id==='lfg'?'1 204 участника, 86 в сети':'3 910 участников, 214 в сети'};
 
@@ -82,7 +82,7 @@ function side(cur){const x=X(),q=V.q.trim().toLowerCase();let l=chats(cur);const
     body=(a.length?a.map(c=>row(c,cur)).join(''):'')+(h.length?`<p class="cl-h">Сообщения</p>`+h.map(([c,m])=>`<button class="ci" data-a="cgo" data-v="${esc(c.id)}|${m.id}">${ava(c)}<div><b>${esc(c.n)}</b><p>${isMe(m,c)?'Ты':m.by}: ${mk(m.t,V.q.trim())}</p></div><div class="ci-e"><time>${m.at}</time></div></button>`).join(''):'')||'<p class="cl-0">Ничего не нашлось</p>'}
   else body=(l.filter(c=>V.fd==='all'||kind(c)===V.fd).map(c=>row(c,cur)).join('')||`<div class="cl-0"><p>${guest()?'Войди, чтобы видеть свои чаты':FE[V.fd][0]}</p>${guest()?'<button class="b s" data-a="login">Войти</button>':FE[V.fd][1]}</div>`)+(V.fd==='all'?`<a class="ci" data-key="help" href="#/help"><span class="cav"><span class="in hlpi">${ic('help')}</span></span><div><b>Поддержка</b><p>Вопросы о заказах и турнирах</p></div>${unTk()?`<div class="ci-e"><u>${unTk()}</u></div>`:''}</a>`:'');
   return`<div class="clist"><div class="cl-t"><h1>Общение</h1><button class="ib" data-a="cnew" aria-label="Новое сообщение">${ic('pen')}</button></div><div class="cl-q">${ic('find')}<input class="inp" id="cq" type="search" placeholder="Поиск" aria-label="Поиск по чатам и сообщениям" autocomplete="off" value="${esc(V.q)}"></div>
-  <div class="cfd" role="group" aria-label="Папки">${F_.map(([k,n])=>{const u=l.filter(c=>(k==='all'||kind(c)===k)&&unr(c)&&!x.mute[c.id]).length;return`<button data-a="cfd" data-v="${k}" aria-pressed="${V.fd===k}">${n}${u?`<small>${u}</small>`:''}</button>`}).join('')}</div><div class="cl-b">${body}</div></div>`}
+  <div class="cfd" role="group" aria-label="Папки">${F_.map(([k,n])=>{const u=l.filter(c=>(k==='all'||kind(c)===k)&&unr(c)&&!x.mute[c.id]).length;return`<button data-a="cfd" data-v="${k}" aria-pressed="${V.fd===k}">${n}${u?`<small>${u}</small>`:''}</button>`}).join('')}</div><div class="cl-b">${NET?NT.invUI():''}${body}</div></div>`}
 
 function body(m,c,q){let h='';
   if(m.img)h+=`<div class="phs n${m.img.length}">${m.img.map(k=>`<button data-a="cph" data-v="${k}" aria-label="Открыть фото">${src(k)?`<img src="${src(k)}" alt="Фото" draggable="false">`:''}</button>`).join('')}</div>`;
@@ -133,7 +133,7 @@ const setT=(v,f)=>{const t=ta();if(!t)return;t.value=v;grow(t);t.closest('form')
 const find_=id=>{const c=chat(V.cid);return c&&msgs(c).find(m=>m.id===id)};
 
 /* ---- отправка и ответ собеседника ---- */
-function push(cid,o){const m=Object.assign({id:'s'+Date.now().toString(36)+uid++,by:me(),own:1,at:hm(),ts:Date.now()},o);(S.sent[cid]=S.sent[cid]||[]).push(m);X().top;V.sep='';if(cid===V.cid)V.bot=1;render();setTimeout(()=>{if(V.cid===cid)render()},1600);answer(cid);return m}
+function push(cid,o){if(NET)return NT.push(cid,o);const m=Object.assign({id:'s'+Date.now().toString(36)+uid++,by:me(),own:1,at:hm(),ts:Date.now()},o);(S.sent[cid]=S.sent[cid]||[]).push(m);X().top;V.sep='';if(cid===V.cid)V.bot=1;render();setTimeout(()=>{if(V.cid===cid)render()},1600);answer(cid);return m}
 function answer(cid){const c=chat(cid);if(!c||V.wt[cid]||isCh(c)||rqW(c)||c.clan&&c.cid!=='c-ryve')return;const L=REPLY[c.cu?'cup':cid]||REPLY.dm,by=c.gr?(c.gr.m.find(m=>m[0]!=='@')||[])[0]:c.dm?c.n:c.team?roster().map(m=>m[0]).filter(n=>n!==me())[0]:cid==='clan'?'Лидер':cid==='cup'||c.cu?'Nova':cid==='lfg'?'Tenzo':'Moss';if(!by)return;
   const n=(S.sent[cid]||[]).filter(m=>!m.own).length;if(!c.dm&&n>=L.length)return;
   V.wt[cid]=1;setTimeout(()=>{if(guest()||S.block[c.n]){delete V.wt[cid];return}V.ty[cid]=by;if(route()[0]==='chat')render();
@@ -189,13 +189,13 @@ const A={
  ccp(){shut();pick_('Поделиться турниром','ccp2',CUPS.filter(c=>c.off>=0).sort((a,b)=>a.off-b.off).map(c=>[c.id,`<span class="cav cpi">${pic(c.img)}</span>`,c.n,when(c)]))}, ccp2(v){closeSheet();push(V.cid,{t:'Идём?',cup:v})},
  cgid(){shut();const g=S.pid.pubg;if(!g){toast('Сначала укажи игровой ID в профиле');return}const t=ta();setT((t.value?t.value+' ':'')+'Мой PUBG ID: '+g,1);type(t)},
  cvote(v){const[id,i]=v.split('|');need(()=>{const x=X().vt;if(x[id]===+i)delete x[id];else x[id]=+i;render()})},
- cph(v){if(URLS[v])open_('Фото',`<img class="phb" src="${URLS[v]}" alt="Фото">`,1)}, cmic(){mic()}, crec(v){recEnd(+v)},
+ cph(v){const u=src(v);if(u)open_('Фото',`<img class="phb" src="${u}" alt="Фото">`,1)}, cmic(){mic()}, crec(v){recEnd(+v)},
  cpl(v){const m=find_(v);if(!m)return;if(auId===v&&au){au.paused?au.play():au.pause();return}if(au)au.pause();const u=src(m.voc.k);if(!u){toast('Запись загружается, нажми ещё раз');return}auId=v;au=new Audio(u);au.playbackRate=rate;au.ontimeupdate=prog;au.onplay=au.onpause=()=>{render();prog()};au.onended=()=>{au=null;auId='';render()};au.play().catch(()=>toast('Не получилось включить запись'))},
  crate(){rate=rate===1?1.5:rate===1.5?2:1;if(au)au.playbackRate=rate;render();prog()},
  cfind(){V.find=V.find?null:{q:'',i:0};render();const i=$('#cf');i&&i.focus()}, cfn(v){const f=V.find;if(!f.n)return;f.i=(f.i+ +v+f.n)%f.n;render();jump(f.id)},
  cnew(){need(()=>{pick_('Новое сообщение','dmto',PLAYERS.filter(p=>!S.block[p.n]).map(p=>[p.n,`<span class="cav">${ini(p.n,p.c)}${ON.includes(p.n)?'<i class="ond"></i>':''}</span>`,p.n,gmO(p.g).n+', '+p.role.toLowerCase()]));if(secOn('groups')){const b=$('.cpk',sheet);b&&b.insertAdjacentHTML('afterbegin',`<button data-a="grnew"><span class="cav ivi">${ic('team')}</span><span><b>Новая группа</b><small>Свой чат с картинкой и ссылкой</small></span></button>`)}})},
  cwho(v){if(guest()||v===me()||v==='Судья'||v==='RYVE ARENA'||v==='Лидер')return;const p=PLAYERS.find(p=>p.n===v),r=roster().find(m=>m[0]===v);open_(v,`<div class="cwh"><span class="cav">${ini(v,col(v))}</span><p>${r?r[1]+' в '+esc(MINE.n):p?p.role+', '+p.lv.toLowerCase():'Игрок'}</p>${p?`<p class="note">${p.about}</p>`:''}</div>${lkOf(v)}<div class="row"><button class="b go" data-a="cdm" data-v="${esc(v)}">Написать</button><button class="b" data-a="cat" data-v="${esc(v)}">Упомянуть</button></div>${pKnown(v)?`<a class="b w" style="margin-top:8px" href="#/player/${encodeURIComponent(v)}">Профиль игрока</a>`:''}`)},
- cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
+ cdm(v){closeSheet();location.hash='#/chat/'+(v==='Kite'&&!NET?'dm':'dm-'+v)}, cat(v){closeSheet();const t=ta();if(t){setT(t.value+(t.value&&!/\s$/.test(t.value)?' ':'')+'@'+v+' ',1);type(t)}},
  ctop(v){shut();const x=X().top,c=chat(v),t=x[v]===undefined?!!c.team:x[v];x[v]=t?0:1;render()}, cmute(v){shut();const x=X().mute;x[v]?delete x[v]:x[v]=1;const o=sheet.open;render();if(o)A.cinfo(v);toast(x[v]?'Звук выключен':'Звук включён')},
  cread(v){shut();const x=X(),c=chat(v);if(unr(c)){x.rd[v]=1;delete x.nw[v]}else x.nw[v]=1;render()},
  cinfo(v){if(innerWidth>=1280){S.ci=S.ci?0:1;return render()}open_('О чате',infoH(v))},
@@ -203,7 +203,7 @@ const A={
 window.A_copy=v=>{const ok=()=>toast('Скопировано');navigator.clipboard?navigator.clipboard.writeText(v).then(ok,()=>toast('Не получилось скопировать')):toast('Не получилось скопировать')};
 const F={
  send(f,v){const t=f.t.value.trim();if(!t)return;const x=X();delete x.dr[v];
-  if(V.ed){const m=(S.sent[v]||[]).find(m=>m.id===V.ed);if(m&&!Array.isArray(m)){m.t=t;m.e=1}else x.ed[V.ed]=t;V.ed='';setT('');render();return}
+  if(V.ed&&NET){NT.edit(V.ed,t);V.ed='';setT('');return}if(V.ed){const m=(S.sent[v]||[]).find(m=>m.id===V.ed);if(m&&!Array.isArray(m)){m.t=t;m.e=1}else x.ed[V.ed]=t;V.ed='';setT('');render();return}
   const re=V.re;V.re='';V.emo='';setT('');need(()=>push(v,{t,re}));const n=ta();n&&n.focus()},
  cphs(f){const t=f.t.value.trim(),ks=pend.map((p,i)=>{const k='p'+Date.now().toString(36)+i;put(k,p[1]);return k});pend=[];closeSheet();const re=V.re;V.re='';push(V.cid,{img:ks,t,re})},
  cpoll(f){const o=[1,2,3,4].map(i=>f['o'+i].value.trim()).filter(Boolean),q=f.q.value.trim();if(!q||o.length<2)return;closeSheet();push(V.cid,{poll:{q,o,n:o.map(()=>0)}})}};
@@ -228,4 +228,4 @@ document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t
 const gEnd=()=>{if(!g)return;clearTimeout(g.h);if(g.m&&g.d){const m=g.m,d=g.d;m.style.transition='transform .2s';m.style.transform='';m.classList.remove('rp');setTimeout(()=>m.style.transition='',220);if(d<-52)A.cre(m.dataset.m)}g=null};document.addEventListener('touchend',gEnd);document.addEventListener('touchcancel',gEnd);
 document.addEventListener('click',e=>{if(Date.now()-held<700&&!e.target.closest('#cm button')){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('hashchange',()=>{shut();if(R)recEnd(0);if(route()[0]!=='chat')V.cid=''});
-return{page,after,av:ava,list:()=>chats().filter(canW),un:total_,A,F,push}})();
+return{page,after,av:ava,V,URLS,ON,shut,list:()=>chats().filter(canW),un:total_,A,F,push}})();

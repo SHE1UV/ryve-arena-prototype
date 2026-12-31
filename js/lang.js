@@ -3,7 +3,7 @@
 'use strict';
 const LNS=[['ru','Русский'],['en','English'],['kk','Қазақша'],['uz','O‘zbekcha'],['tr','Türkçe'],['ar','العربية']];
 const LNG=(()=>{let v=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';try{if(v)localStorage.setItem('ryve-lang',v);else v=localStorage.getItem('ryve-lang')||''}catch(e){}return LNS.some(x=>x[0]===v)?v:'ru'})();
-if(LNG!=='ru'){document.documentElement.lang=LNG;if(LNG==='ar')document.documentElement.dir='rtl';document.write('<script src="js/lang/'+LNG+'.js?v=118"><\/script>')}
+if(LNG!=='ru'){document.documentElement.lang=LNG;if(LNG==='ar')document.documentElement.dir='rtl';document.write('<script src="js/lang/'+LNG+'.js?v=119"><\/script>')}
 const Lang=(()=>{const RU=/[А-Яа-яЁё]/,NO='.bub .tx,script,style,textarea,.nwa,.wdoc,[data-notr]',AT=['aria-label','placeholder','title','data-tip','alt'],C=new Map;let D=null,L=null;
  const MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],WR=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
  /* слова после числа: три русские формы и перевод. Для английского два числа */
@@ -15,6 +15,8 @@ const Lang=(()=>{const RU=/[А-Яа-яЁё]/,NO='.bub .tx,script,style,textarea,
   const w=WR.indexOf(k);if(w>=0)return WD[w];
   const u=k[0].toUpperCase()+k.slice(1);if(u!==k&&D[u]!==undefined)return LNG==='ar'?D[u]:D[u][0].toLowerCase()+D[u].slice(1);const dot=k.replace(/[.,]$/,'');if(dot!==k&&dot){const q=one(dot);if(typeof q==='string')return q+k.slice(-1)}
   const q=k.match(/^«(.+)»$/);if(q){const x=one(q[1]);if(typeof x==='string')return'«'+x+'»'}
+  /* ник в начале или в конце фразы: в словаре на его месте знак % */
+  {let m=k.match(/^(\S{2,20}) (.+)$/),q=m&&D['% '+m[2]];if(q)return q.replace('%',()=>m[1]);m=k.match(/^(.+) (\S{2,20})$/);q=m&&D[m[1]+' %'];if(q)return q.replace('%',()=>m[2])}
   for(const s of[' – ','. ',': ',', ']){if(!k.includes(s))continue;const p=k.split(s).map(x=>RU.test(x)?one(x):x);if(p.every(x=>x!==null))return{p,s}}return null};
  const put=(r,N)=>typeof r==='string'?r.replace(/#/g,()=>N.shift()??''):r.p?r.p.map(x=>put(x,N)).join(LNG==='ar'?r.s.replace(',','،'):r.s):(n=>r.n.replace(/#/g,()=>n=N.shift()??'')+' '+(r.w[1]&&+String(n).replace(/\D/g,'')!==1?r.w[1]:r.w[0]))('');
  const t=s=>{if(!D||!RU.test(s))return s;if(C.has(s))return C.get(s);const a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0],N=[],k=s.replace(/\s+/g,' ').trim().replace(/\d+(?:[\u00a0 .,:]\d+)*/g,x=>{N.push(x);return'#'}),r=one(k),v=r===null?s:a+put(r,N)+b;if(C.size>6e3)C.clear();C.set(s,v);return v};

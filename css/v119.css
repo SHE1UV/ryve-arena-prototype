@@ -1,0 +1,12 @@
+/* рабочий режим: приглашения над чатами, карточка игрока */
+.nti{border-bottom:1px solid var(--ln,rgba(255,255,255,.08));padding:4px 0 8px;margin-bottom:6px}
+.nti .uzr .cav,.nti .uzr .cav .crest{width:44px;height:44px;flex:none}
+.nti .uzr .g small{white-space:normal}
+.ntpw{max-width:720px;margin:26px auto 0}
+.ntp-h{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.ntp-h .in{width:72px;height:72px;font-size:26px;flex:none}
+.ntp-h h1{margin:0;overflow-wrap:anywhere}
+.ntp-h .note{margin:2px 0 0}
+.ntp-a{margin:0 0 16px;overflow-wrap:anywhere}
+.ntp .row{margin-top:18px;flex-wrap:wrap}
+@media(max-width:600px){.ntp .row .b:not(.ib){padding-inline:13px}}
