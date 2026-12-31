@@ -4,7 +4,7 @@
 'use strict';
 const NCT=[
  {id:'fast',img:'cups/night.webp',n:'Быстрый на вечер',d:'Один на один, 32 места, около трёх часов',o:{f:'1×1',sys:'Сетка на вылет',max:32,at:'20:00',in:0}},
- {id:'team',img:'cups/squad.webp',n:'Командный на выходных',d:'Сетка на вылет, 16 команд',o:{f:'T',sys:'Сетка на вылет',max:16,at:'17:00',in:6}},
+ {id:'team',img:'cups/c-gorod.webp',n:'Командный на выходных',d:'Сетка на вылет, 16 команд',o:{f:'T',sys:'Сетка на вылет',max:16,at:'17:00',in:6}},
  {id:'maps',img:'cups/miramar.webp',n:'Серия карт',d:'Одно лобби, три карты, очки за каждую',o:{g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',in:3,maps:3}},
  {id:'new',ic:'plus',n:'С чистого листа',d:'Выберешь всё сам',o:{}}];
 const NCF={pubg:['Соло','Дуо','Сквад','1×1'],cs2:['1×1','2×2','5×5'],dota:['1×1','5×5'],ml:['1×1','5×5'],valorant:['1×1','2×2','5×5']}, ncF=g=>NCF[g]||['Соло','1×1','Дуо','2×2','Трио','3×3','Сквад','5×5'];
@@ -12,9 +12,11 @@ const NCS=[['Сетка на вылет','Проиграл, значит выб�
 const ncSys=o=>isBR(o.g)&&!/×/.test(o.f)?['Серия карт']:['Сетка на вылет','Швейцарка'];
 const NCP=['Основа','Время и места','Приз и правила','Проверка'];
 const NCA=[['14','С 14 лет','Нужно согласие родителей'],['16','С 16 лет','До 18 с согласием родителей'],['18','Только 18+','Проверим перед выдачей приза']];
-const ncImg=g=>[...new Set([...(CFR.cups||CUPS).filter(c=>c.g===g).map(c=>c.img),`cups/g-${g}.webp`].filter(x=>!/g-(pubg|cs2|dota)\./.test(x)))].slice(0,6);
+/* обложки на выбор: у PUBG Mobile большой набор на разный формат, карту и время суток. Первой идёт подходящая формату */
+const NCV=['drop','c-poligon','c-vysadka','night','sprint','c-snajper','duo','duo-2','duo-3','river','pyatnica','c-gorod','c-most','miramar','winter'].map(x=>'cups/'+x+'.webp'), NCD={'Соло':'cups/night.webp','Дуо':'cups/duo.webp','Сквад':'cups/pyatnica.webp','1×1':'cups/c-snajper.webp'};
+const ncImg=(g,f)=>g==='pubg'?[...new Set([NCD[f]||NCV[0],...NCV])]:[...new Set([...(CFR.cups||CUPS).filter(c=>c.g===g).map(c=>c.img),`cups/g-${g}.webp`].filter(x=>!/g-(pubg|cs2|dota)\./.test(x)))].slice(0,6);
 const ncIso=n=>{const d=dayAt(n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const ncNew=o=>{const g=o.g||(gmOn(S.game,'cups')?S.game:Object.keys(AG).find(k=>gmOn(k,'cups'))),f=o.f==='T'?(g==='pubg'?'Сквад':'5×5'):o.f||ncF(g)[0],x=Object.assign({step:1,n:'',max:16,at:'19:00',maps:3,p:'',cur:g==='pubg'?'UC':'₽',age:'16',ow:'',sd:'По FACEIT',lv:'Любой',sh:1,vid:0,vo:0},o,{g,f,iso:o.iso||ncIso(o.in==null?7:o.in)});if(!ncF(g).includes(f))x.f=ncF(g)[0];if(!ncSys(x).includes(x.sys))x.sys=ncSys(x)[0];x.img=x.img||ncImg(g)[0];return x};
+const ncNew=o=>{const g=o.g||(gmOn(S.game,'cups')?S.game:Object.keys(AG).find(k=>gmOn(k,'cups'))),f=o.f==='T'?(g==='pubg'?'Сквад':'5×5'):o.f||ncF(g)[0],x=Object.assign({step:1,n:'',max:16,at:'19:00',maps:3,p:'',cur:g==='pubg'?'UC':'₽',age:'16',ow:'',sd:'По FACEIT',lv:'Любой',sh:1,vid:0,vo:0},o,{g,f,iso:o.iso||ncIso(o.in==null?7:o.in)});if(!ncF(g).includes(f))x.f=ncF(g)[0];if(!ncSys(x).includes(x.sys))x.sys=ncSys(x)[0];x.img=x.img||ncImg(g,x.f)[0];return x};
 /* сколько играть: раунды и примерное время */
 function ncPlan(o){const n=Math.max(2,+o.max||2),t=perTeam(o.f),br=o.sys==='Серия карт',r=br?+o.maps||1:o.sys==='Швейцарка'?Math.ceil(Math.log2(n)):Math.ceil(Math.log2(n)),m=r*(br?40:o.f==='1×1'?25:50),h=Math.round(m/30)/2;
  return{who:n*t,t:`${n} ${t>1?plw(n,'команда','команды','команд'):plw(n,'игрок','игрока','игроков')}${t>1?', '+pl(n*t,'игрок','игрока','игроков'):''}`,r:br?pl(r,'карта','карты','карт'):pl(r,'раунд','раунда','раундов'),h:'около\u00a0'+String(h).replace('.',',')+'\u00a0ч',end:hmOf(new Date(new Date(o.iso+'T'+(o.at||'19:00')).getTime()+m*6e4))}}
@@ -50,7 +52,7 @@ function createPage(){if(guest())return`<div style="margin-top:26px">${empty('br
  const e=U.nce?ncErr(o,o.step):'';
  return head(o.i!=null?'Изменить турнир':'Новый турнир',`Шаг ${o.step} из 4: ${NCP[o.step-1].toLowerCase()}`)+`<ol class="steps eq ncst">${NCP.map((n,i)=>`<li class="${i+1<o.step?'d':i+1===o.step?'c':''}">${i+1<o.step?`<button data-a="ncst" data-v="${i+1}">${n}</button>`:n}</li>`).join('')}</ol>
  <div class="two ncw" style="margin-top:0"><section class="card pane" data-key="nc-${o.step}">${ncStep(o)}<span class="err" role="alert">${e}</span><div class="row ncn">${o.step>1?'<button class="b" data-a="ncgo" data-v="-1">Назад</button>':''}<button class="b go" data-a="ncgo" data-v="1">${o.step<4?'Дальше':o.i!=null?'Сохранить изменения':'Сохранить черновик'}</button></div></section>
- <aside><p class="grp">Так увидят игроки</p>${ncCard(o)}<div class="ncis" role="group" aria-label="Обложка">${ncImg(o.g).map(x=>`<button data-a="nci" data-v="${x}" aria-pressed="${x===o.img}" aria-label="Обложка">${pic(x)}</button>`).join('')}</div></aside></div>`}
+ <aside><p class="grp">Так увидят игроки</p>${ncCard(o)}<p class="grp ncit">Обложка</p><div class="ncis${o.g==='pubg'?' all':''}" role="group" aria-label="Обложка">${ncImg(o.g).map(x=>`<button data-a="nci" data-v="${x}" aria-pressed="${x===o.img}" aria-label="Обложка">${pic(x)}</button>`).join('')}</div></aside></div>`}
 /* поля пишутся в черновик сразу, поэтому обновление страницы ничего не теряет */
 const ncSet=(t,go)=>{const o=S.nc,k=t.dataset.nc;if(!o||!k)return;let v=t.value;if(k==='max'||k==='p')v=t.value=v.replace(/\D/g,'');o[k]=v;if(k==='f'&&!ncSys(o).includes(o.sys))o.sys=ncSys(o)[0];go?render():save()};
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.nc)ncSet(t,1)});
@@ -73,3 +75,4 @@ const ACR={
 };
 {const b={r:'captain',cups:true,rec:true},d=()=>({n:'Турнир выходного дня',g:'pubg',f:'Сквад',sys:'Серия карт',max:16,at:'19:00',prize:'6 000 UC',maps:3,img:'cups/squad.webp',age:'16',sh:1,vid:0,vo:0,d:'14 декабря',iso:ncIso(-7),st:4});
 SCN.push({n:'Новый турнир, заготовки',...b,go:'#/create',set(){S.nc=null;S.org=[d()]}},{n:'Новый турнир, приз и правила',...b,go:'#/create',set(){S.nc=Object.assign(ncFrom(d()),{step:3})}},{n:'Турнир завершён, повторить',...b,go:'#/org/0',set(){S.org=[d()]}})}
+SCN.push({n:'Новый сезон, мягкий сброс',r:'solo',cups:true,rec:true,go:'#/profile/pubg',set(){szNew('pubg')}});SG.find(x=>x[0]==='Виджет, профиль, магазин')[1].push(SCN.length);

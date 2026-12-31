@@ -1,7 +1,6 @@
-/* Курица для раздела ПП: одна героиня на все количества.
-   10 000–90 000: звёзды по одной; от 100 000: огонь, жар и уголь; 1 000 000: рассыпается в пепел, собирается из искр и получает корону.
-   Рисунок и движение взяты из ролика pp-rebirth; здесь облик (звёзды, жар) отвязан от времени, чтобы его можно было менять выбором товара.
-   Hen(canvas).set(тысяч ПП, сразу ли); .tick(dt) рисует кадр */
+/* Курица для раздела ПП. До 100 000 она просто позирует, со 100 000 надевает очки, дальше греется от вспышек камер:
+   жар, огонь, уголь. На миллионе прогорает до пепла, и на горке пепла остаются очки.
+   Hen(canvas).set(тысяч ПП, сразу ли); .tick(dt) рисует кадр; .film правда, пока идёт превращение в пепел */
 window.Hen=(()=>{
 'use strict';
 
@@ -149,7 +148,7 @@ function oval(x,y,rx,ry,col,w=0,r=0,line=black){c.beginPath();c.ellipse(x,y,rx,r
 function grad(x,y,u,v,...colors){let g=c.createLinearGradient(x,y,u,v);colors.forEach((f,i)=>g.addColorStop(i/(colors.length-1),f));return g}
 function light(x,y,R,...colors){let g=c.createRadialGradient(x,y,0,x,y,R);colors.forEach((f,i)=>g.addColorStop(i/(colors.length-1),f));return g}
 function shine(x,y,r,A=0){if(r<.01)return;save();move(x,y);turn(A);scale(r);shape('M0 -1 Q.06 -.07 .83 0 Q.06 .07 0 1 Q-.06 .07 -.83 0 Q-.06 -.07 0 -1','#fffadc');pop()}
-const stage=time>=14.5?0:o.st;
+const stage=o.st;
 const toast=smooth(4.85,6.1,stage),scorch=smooth(6.89,8.08,stage),coal=smooth(8.12,9,stage),iris=smooth(5.1,5.9,stage)*(1-smooth(6.08,6.86,stage)),red=smooth(6,7,stage),small=smooth(4,5,stage)*(1-smooth(7,8,stage)),blaze=smooth(2,5,stage);
 const ash=mix(0x3c2927,0x382f2a,coal),bodyColor=grad(50,46,49,143,mix(0xffa500,0x362827,scorch),mix(0xff9d00,0x342525,scorch),mix(0xff9307,0x3c3028,scorch),mix(0xff7c12,0x332722,scorch));
 const down=0,push=0,knock=0;
@@ -163,31 +162,12 @@ let flap=strokeAt(e)+(o.fl||0),farFlap=strokeAt(e-.064)+(o.fl||0)*.9,drag=stroke
 let blink=0;for(let b of [.87,2.24,2.65,4.46,6.12,7.53,8.43,9.71,10.48,11.53]){
  let x=e-b;blink=max(blink,smooth(-.132,-.013,x)*(1-smooth(.019,.213,x)))
 }
-blink*=1-coal;blink=max(blink,time>=14.5?1-smooth(17.15,17.5,time):0);
+blink*=1-coal;
 const glance=(b,w=.43)=>bump((e-b)/w);
 const alert=glance(4.98,.34)+glance(8.95,.45)*.53+glance(11.04,.24)*.74;
 const crane=(glance(1.13)-.82*glance(2.94)+.98*glance(4.86)-glance(5.62)+.48*glance(6.88)-glance(10.82,.33))*(1-smooth(11.3,11.67,e));
 let breath=sin(t*3.93+.36*sin(t*1.52)),hop=0;
 for(let [b,w,h] of [[1.56,.35,5],[4.99,.39,8],[6.97,.41,5],[8.53,.34,4],[9.87,.32,3]])hop+=h*bump((e-b)/w)-1.9*bump((e-b+w*1.6)/.2);
-function stars(front){const P=o.Ps;
-/* звёзды стоят дугой над головой, как на исходных рисунках, и чуть покачиваются */
-if(front)return;const AN=[42,-42,62,-62,82,-82,102,-102,-120];
-for(let j=0;j<9;j++){const an=AN[j]*pi/180,x=76+(j===8?80:74)*sin(an),y=74-66*cos(an),r=9.2;
- const p=smooth(j*.515-.34,j*.515+.074,P), q=smooth(4.21+.026*j,4.91+.023*j,P);
- let k=p*(1+.117*sin(pi*p)**2)*(1-q);
- if(k<.0005)continue;
- const side=x>76?1:-1, th=t*3.13+j*.83, far=(1-p)*.55;
- const xr=x+(x-76)*far+(76-x)*q, yr=y+(y-71)*far+1.1*cos(th)+(104-y)*q;
- save();move(xr,yr);turn(-.015+.065*sin(t*4+j*.78)+.64*(1-p)+side*2.6*q);
- scale(k*r*(1+.04*cos(th)),k*r*(1-.04*cos(th)));
- let sp=shape('M0 -1 L.293 -.378 L.979 -.302 L.477 .19 L.606 .812 L0 .5 L-.627 .83 L-.49 .159 L-.98 -.317 L-.288 -.38 Z',grad(0,-1,0,1,'#fff8cd',mix(0xfff17d,0xffb330,q),mix(0xffe471,0xff6109,q)),.144);
- shape('M-.81 -.29 L-.21 -.31 L.02 -.86 L.08 -.47 L-.03 -.23Z','#fffbe7');
- save();c.clip(sp);move(-1.6+3.3*(.5+.5*sin(th*.83)),0);turn(.45);shape('M-.18 -2 H.19 V2 H-.18Z','#fffde375');pop();pop();
- shine(xr+7,yr-6,5*sin(pi*p)**2+2*k*max(0,sin(th))**8,t*.38);
- if(q>0){for(let h=0;h<3;h++){let a=q*5.2+h*2.1;shine(xr+cos(a)*8,yr+sin(a)*10,2.1*sin(pi*q)**2,a)}}
- }
-}
-
 const blend=stage<4?smooth(0,1.3,stage):stage-3;
 const frame=Math.min(6,Math.floor(blend)),fraction=blend-frame;
 // In the left half the wing and face are lifted from their resting positions.
@@ -252,22 +232,9 @@ if(toast){save();alpha(toast);shape('M92 101 L101 95 L98 106 L90 111 L94 105 L88
 if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40352d','#362a26','#160f10'));edge('M78 109 L86 108 L91 99 L98 98 L102 91',1);edge('M85 106 L90 101 M98 110 L101 107',1,'#ef713f');pop()}texture(72,85,41,41,.70+.13*toast);pop();
 shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);pop()
 }
-/* пиксельные очки: от 100 000 до 400 000. Опускаются сверху и садятся на глаза */
-function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g),u=4.06;save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);move(-12*u,-2.9*u);
-const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
-for(const n of[0,13]){b(n,1,11.5);b(n,2,11.5);b(n+1,3,10);b(n+2,4,8.2);b(n+3,5,6.2);for(const[x,y]of[[1,1],[3,1],[2,2],[4,2],[3,3],[5,3],[4,4]])b(n+x,y,1,'#fff')}pop()}
-/* корона на миллион: сидит на гребне и качается вместе с головой */
-function crown(){save();alpha(o.cr*4);move(73+crane*1.15,39.5-1.14*alert-(o.cy||0));turn(.07+.02*sin(t*4.8));scale(.0635);move(-487,-585);
-for(const d of['M300 285 L262 262 Q288 190 268 150 L304 150 Q316 214 392 262 L380 300Z','M690 285 L728 262 Q700 190 714 150 L676 150 Q664 214 598 262 L610 300Z'])shape(d,'#a8641f',26);oval(284,146,30,30,'#b87326',22);oval(692,142,30,30,'#b87326',22);
-const M='M190 480 L176 330 L128 170 L156 160 Q214 292 312 302 Q420 296 468 96 L506 96 Q556 296 660 302 Q762 292 822 160 L848 172 L800 330 L786 480Z';
-let b=shape(M,grad(180,0,800,0,'#f8c94a','#e2a03a','#ffe07a','#f3b830','#f0ad2c','#c98a26'),34);save();c.clip(b);shape('M190 480 L176 330 L128 170 L200 262 L268 482Z','#c9822a66');shape('M392 290 L420 290 L424 482 L396 482Z','#fff3a8cc');shape('M620 300 L800 260 L790 482 L600 482Z','#b9741f55');shape('M180 446 H800 V482 H180Z','#a8641f66');pop();c.lineWidth=16;c.strokeStyle='#120a08';c.stroke(b);
-let q=shape('M190 480 Q487 520 786 480 L782 566 Q487 604 194 566Z',grad(190,0,786,0,'#e0a236','#ffe58a','#f4bb36','#b97a22'),30);save();c.clip(q);shape('M396 480 H424 V620 H396Z','#fff3a8cc');pop();
-shape('M487 250 L548 312 L542 392 L487 440 L430 388 L428 312Z',grad(430,260,548,430,'#ff5a6e','#d8122c','#8c0a1e'),16);shape('M452 318 L486 274 L492 316 L456 346Z','#ffd9dc');
-shape('M664 340 L694 386 L664 424 L640 386Z','#2f8f7a',12);shape('M308 344 L330 380 L308 416 L284 380Z','#2f8f7a',12);shape('M176 326 L206 356 L200 402 L172 372Z','#c4142c',14);shape('M800 326 L826 352 L808 408 L780 392Z','#c4142c',14);
-oval(312,532,31,30,'#3f8f3a',13);oval(487,542,38,32,'#4f86c9',13);oval(650,534,29,28,'#3f8f3a',13);oval(476,528,10,7,'#cfe4ff');oval(302,520,9,7,'#c9f0bd');
-for(const[x,y,r]of[[128,142,38],[487,52,42],[846,142,40]]){oval(x,y,r,r,'#ffdf72',22);oval(x-r*.28,y-r*.3,r*.34,r*.28,'#fff8cf')}
-pop();save();shine(60,12,5*max(0,sin(t*1.7))**6,t*.3);pop()}
-function bird(){bird0();if(o.cr>.002)crown()}
+/* пиксельные очки опускаются сверху и садятся на глаза */
+function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);ochki(c);pop()}
+function bird(){bird0()}
 function bird0(){
 save();move(76+1.85*small-1.9*coal+.44*sin(t*3.6),144-hop+1.24*small+.45*scorch-.78*coal-43*down);
 scale((1-.107*small-.023*scorch-.008*breath)*(1-.17*down-.104*push+.019*knock), (1-.079*small+.034*scorch-.038*coal+.010*breath+.009*flap)*(1-.285*down-.306*push-.041*knock));
@@ -307,104 +274,53 @@ if(o.gl>.002)specs();
 pop();wing();pop()
 }
 const clock=time;
-function smolder(){
- save();
- alpha(smooth(11.87,12.31,clock)*(1-smooth(14.55,15.88,clock)));
- for(let j=0;j<7;j++){
- let p=(clock*(.32+j*.021)+j*.371)%1,st=sin(p*pi)**2;
- let y=(j%3===0?122:128)-p*(75+j*4.2);
- save();alpha(st*(.29+.10*cos(j*5))*smooth(11.98+j*.098,12.72+j*.098,clock));
- move(51+j*8+8*sin(j*.92+p*4)+13*p*p,y);
- turn(sin(j*2.5+p*3)*.52);scale(.6+p*.82,.6+p*.71);c.transform(1,0,-.22*p,1,0,0);
- shape('M-3 15 C-14 3 12 -2 -1 -13 Q-10 -25 6 -29 Q-2 -21 7 -14 C17 1 -8 2 -3 15Z',grad(-6,-29,-3,15,'#e7e1dc00','#d6cbce','#a196a2','#827b8700'));pop()
- }
- pop()
-}
 if(pose!==undefined){bird();pop();return}
-const reset=time>=14.5;if(o.Ps>-.42&&o.Ps<4.96)stars(false);
-if(!reset&&time<=12.86&&stage>0){save();let sink=smooth(11.95,12.87,time);move(76,144);scale(1-.14*sink,1-.88*sink);move(-76,-144);alpha(1-sink);drawFire(c,t,stage,false);pop()}
-if(time>11.87&&time<15.88)smolder();
-function ridge(x){return .041*sin(x*.164)+.018*cos(.57*x)+.011*sin(1.38*x)+.007*cos(3.1*x)}
-function grains(){
- let seed=976,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- function sample(at){
-  const cv=typeof document==="undefined"?createCanvas(360,360):document.createElement('canvas');
-  cv.width=cv.height=360;let sc=cv.getContext('2d');sc.scale(2,2);hen(sc,imgs,{m:o.m,Ps:-1,st:at===14?9:0,F:at===14?0:15,bo:1,cr:0});
-  let a=sc.getImageData(0,0,360,360).data,out=[];
-  for(let j=1;j<152;j+=1.94)for(let i=1;i<152;i+=1.94){
-   let x=i+rand()*1.5,y=j+rand()*1.5;
-   if(a[4*(360*Math.floor(27+y*2)+Math.floor(27+x*2))+3]>122)out.push({x,y,d:y/150+ridge(x)})
-  }
-  return out
- }
- let src=sample(14),dst=sample(15),list=[];
- for(let i=0;i<src.length;i++){
-  let h=1-sqrt(1-(i+rand())/src.length),s=rand()*2-1;
-  let x=77+63*s*(1-h),y=144-36*h+1.6*cos(.18*x)+.82*sin(.47*x)+rand()*2-1;
-  let depth=rand()*.63+h*.4-.13*s-.095*cos(.18*x);
-  list.push({a:src[i],b:dst[Math.floor(i*dst.length/src.length)],x,y,
-   hue:Math.floor(clamp(depth)*5.99),r:.84+rand()**1.5*1.14,w:rand()*2-1,spin:rand()*6.28,coal:rand()<.023})
- }
- return list
-}
-if(time<12.15||time>17.31)bird();
-else{
- let particles=hen.dust||(hen.dust=grains()),front=reset?(17.12-time)/1.21:(time-12.15)/1.21;
- function mask(d){
-  c.beginPath();c.moveTo(-14,170);
-  for(let x=-14;x<=168;x+=.5)c.lineTo(x,150*(front-ridge(x))+d);
-  c.lineTo(168,170);c.closePath()
- }
- if(front<1.08){
-  layerStart();save();mask(0);c.clip();bird();pop();
-  save();c.globalCompositeOperation="source-atop";
-  for(let [width,col] of [[9,reset?'#ffab2444':'#e6491744'],[4,reset?'#ffd24eaa':'#ff793379'],[1.6,'#ffe595de']]){
-   mask(width);c.rect(170,-20,-190,200);c.fillStyle=col;c.fill('evenodd')
-  }
-  pop();layerEnd(1)
- }
- let colors=['#211c24','#352f38','#4d444a','#645a5b','#90817a','#c2b1a2','#ee5721','#ff9d29','#ffdf77','#fff1b1'];
- let groups=colors.map(()=>new Path2D());
- for(let q of particles){
-  let p=reset?q.b:q.a,u=clamp((front-p.d+.025)*1.21/(.86+.15*q.w));if(!u)continue;
-  let k=ease(u),f=sin(pi*u)**2,dx=reset?-1:1;
-  let x=p.x+(q.x-p.x)*k+f*(16*q.w+dx*8*sin(5*u+p.y*.05+q.spin*.33)),
-      y=p.y+(q.y-p.y)*k*k-f*(5+q.w*8+4*sin(4*u+q.spin));
-  let r=q.r*smooth(0,.055,u)*(1.23-.45*f-.24*k),a=q.spin+dx*q.w*7*k,
-      v=r*cos(a),w=r*sin(a);
-  let idx=q.hue;
-  if(q.coal)idx=6+Math.floor(1.48+1.45*sin(time*6+q.spin));
-  if(reset){let heat=clamp((.88+.12*q.w-u)*1.5);idx=Math.round(q.hue+(9-q.hue)*heat);}
-  let path=groups[idx];path.moveTo(x-v,y-w);path.lineTo(x+w*.82-v*.25,y-v*.82-w*.25);path.lineTo(x+v*1.2,y+w*1.2);path.lineTo(x-w,y+v);path.closePath()
- }
- groups.forEach((g,i)=>{c.fillStyle=colors[i];c.fill(g)})
-}
-if(time<12.85&&stage>0){save();alpha(1-smooth(11.9,12.69,time));drawFire(c,t,stage,true);pop()}
-if(o.Ps>-.42&&o.Ps<4.96)stars(true);
+if(stage>0)drawFire(c,t,stage,false);bird();if(stage>0)drawFire(c,t,stage,true);
 pop()}
 
 
-const SRC=['assets/sceny/hen-detali.webp'];let IM=null;
-const load=()=>IM||(IM=Promise.all(SRC.map(s=>{const i=new Image;i.src=s;return i.decode().then(()=>i)})).then(a=>{return a}).catch(e=>{IM=null;throw e}));
-const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,Ps:-.45,st:0,F:0,cr:0,gl:0,o:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0},T={Ps:-.45,st:0,ml:0};let im=null,sp=1,v=0,hold=0,J=-1,JA=8,sv=0,ct=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
+const SRC=['assets/sceny/hen-detali.webp','assets/sceny/pepel.webp'];let IM=null;
+const load=()=>IM||(IM=Promise.all(SRC.map((s,n)=>{const i=new Image;i.src=s;const p=i.decode().then(()=>i);return n?p.catch(()=>null):p})).then(a=>{return a}).catch(e=>{IM=null;throw e}));
+/* очки отдельно: их видно и на курице, и на пепле */
+function ochki(c){const u=4.06;c.save();c.translate(-13.25*u,-2.9*u);const b=(x,y,w,f='#08090b')=>{c.fillStyle=f;c.fillRect(x*u-.06,y*u-.06,w*u+.12,u+.12)};b(0,0,26.5);b(25.5,1,1);
+ for(const n of[0,13]){b(n,1,11.5);b(n,2,11.5);b(n+1,3,10);b(n+2,4,8.2);b(n+3,5,6.2);for(const[x,y]of[[1,1],[3,1],[2,2],[4,2],[3,3],[5,3],[4,4]])b(n+x,y,1,'#fff')}c.restore()}
+/* ---------- пепел ----------
+   Уголь покрывается серой коркой, прогорает пятнами от краёв и сверху вниз, хлопья сносит вбок, они ложатся горкой. Очки падают последними.
+   Q: сторона рабочего кадра, D: когда прогорает каждая точка (0..1) */
+const Q=480,K=Q/180;
+const nz=(()=>{const h=(x,y)=>{const v=sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},n=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return(h(i,j)*(1-f)+h(i+1,j)*f)*(1-g)+(h(i,j+1)*(1-f)+h(i+1,j+1)*f)*g};return(x,y)=>n(x,y)*.5+n(x*2.1+7,y*2.1)*.26+n(x*4.3,y*4.3+3)*.15+n(x*9,y*9)*.09})();
+let DM=null;const dm=()=>{if(DM)return DM;DM=new Float32Array(Q*Q);for(let y=0;y<Q;y++)for(let x=0;x<Q;x++){const X=x/K,Y=y/K,h=clamp((Y-22)/136),e=clamp(Math.abs(X-89)/66);DM[y*Q+x]=clamp(.56*h+.62*(nz(X*.075,Y*.075)-.5)-.12*e+.24)}return DM};
+function pepel(im,m){const cv=document.createElement('canvas');cv.width=cv.height=Q;const g=cv.getContext('2d',{willReadFrequently:true});g.setTransform(K,0,0,K,0,0);hen(g,im,{m,st:8.95,F:0,gl:0,bo:1});
+ const src=g.getImageData(0,0,Q,Q),S=src.data,out=g.createImageData(Q,Q),O=out.data,D=dm(),F=[];let t=0,B=null,lit=0;
+ const L={y:55.6+13.5,v:0,r:-.08,w:0,x:70.4+13.5,n:0,on:0},GY=143;
+ return{get t(){return t},end(){t=9;L.y=GY;L.r=-.13;L.on=2},
+ tick(c,dt,W,img){t+=dt;const s=W/180,grey=ease(t/1.1),f=clamp((t-.75)/2.7)*1.12;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);
+  /* горка растёт снизу, пока сыплется пепел */const pk=ease((t-1.15)/2.5);if(pk>0&&img){const w=126*s,h=w*img.height/img.width,x=89*s-w/2,y=159.5*s-h;c.save();c.globalAlpha=clamp(pk*3);c.translate(89*s,159.5*s);c.scale(.52+.48*pk,.10+.90*pk);c.translate(-89*s,-159.5*s);c.drawImage(img,x,y,w,h);c.restore()}
+  if(f<1.1){for(let i=0,p=0;i<D.length;i++,p+=4){const a=S[p+3];if(!a){O[p+3]=0;continue}const d=D[i]-f;if(d<=0){O[p+3]=0;continue}const l=(S[p]*.4+S[p+1]*.4+S[p+2]*.2),q=grey*clamp(1.25-d*1.7),b=92+l*.72;let r=S[p]+(b-S[p])*q,G=S[p+1]+(b*.975-S[p+1])*q,z=S[p+2]+(b*.95-S[p+2])*q;
+    /* тлеющая кромка тонкая: белый жар, оранжевый, тёмная полоса */if(d<.07&&f>0){const e=1-d/.07;if(d<.022){r=255;G=150+90*(1-d/.022);z=60+90*(1-d/.022)}else{r=r*(1-e)+(200*e+30);G=G*(1-e)+70*e*e;z*=1-e}}O[p]=r;O[p+1]=G;O[p+2]=z;O[p+3]=a;
+    if(d<.02&&f>.02&&F.length<900&&Math.random()<.020)F.push({x:(i%Q)/K,y:(i/Q|0)/K,vx:0,vy:0,t:0,l:1.1+Math.random()*1.7,r:.35+Math.random()**2*1.5,a:Math.random()*6.28,w:(Math.random()-.5)*5,h:Math.random()<.24?1:0,g:70+Math.random()*110|0,k:Math.random()})}
+   g.putImageData(out,0,0);const sl=ease((t-1.6)/2)*.10;c.save();c.imageSmoothingQuality='high';c.translate(0,157.5*s);c.scale(1,1-sl);c.translate(0,-157.5*s);c.drawImage(cv,0,0,W,W);c.restore()}
+  /* хлопья: лёгкие уносит, тяжёлые падают на горку */c.setTransform(s,0,0,s,0,0);for(let i=F.length;i--;){const p=F[i];p.t+=dt;if(p.t>p.l){F.splice(i,1);continue}const u=p.t/p.l,T=t*1.7,up=p.k>.55?-15:30;p.vx+=((7+13*nz(p.x*.03+T,p.y*.03)*(p.k>.55?1.8:.5)-6)-p.vx)*dt*2.2;p.vy+=((up+22*(nz(p.x*.04,p.y*.04-T)-.5))-p.vy)*dt*2;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>153+p.k*4){p.y=153+p.k*4;p.vx*=.6}p.a+=p.w*dt;const hot=p.h?clamp(1-u*2.1):0,v=p.g;c.globalAlpha=Math.min(1,p.t*9,(1-u)*2.4)*.92;c.fillStyle=hot>.05?`rgb(255,${120+90*hot|0},${40*hot|0})`:`rgb(${v},${v*.97|0},${v*.94|0})`;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(1,.35+.5*Math.abs(Math.sin(p.a*1.3)));c.beginPath();c.moveTo(-p.r,-.2*p.r);c.lineTo(-.2*p.r,-.8*p.r);c.lineTo(p.r,-.1*p.r);c.lineTo(.3*p.r,.8*p.r);c.closePath();c.fill();c.restore()}
+  /* тонкий дым над пеплом */if(t>2.2)for(let j=0;j<4;j++){const p=(t*.16+j*.25)%1,x=74+j*10+6*sin(p*5+j*2)+10*p*p,y=146-74*p,R=5+15*p,a=.13*sin(p*pi)*clamp((t-2.2)/1.5);const G=c.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,`rgba(190,184,178,${a})`);G.addColorStop(1,'rgba(190,184,178,0)');c.globalAlpha=1;c.fillStyle=G;c.fillRect(x-R,y-R,R*2,R*2)}
+  /* очки держатся на голове, потом падают, подскакивают и ложатся чуть боком */if(L.on<2&&t>1.75){L.on=1;L.v+=330*dt;L.y+=L.v*dt;L.r+=L.w*dt;L.x+=(89-L.x)*dt*2.4;if(L.y>GY&&L.v>0){L.y=GY;L.n++;if(L.n===1)lit=1;L.v*=-.30;L.w=L.n===1?-.75:0;if(L.n>2||Math.abs(L.v)<14){L.on=2;L.v=0}}}if(L.on===2)L.r+=(-.13-L.r)*Math.min(1,dt*9);
+  c.globalAlpha=1;c.save();c.translate(L.x,L.y);c.rotate(L.r);ochki(c);c.restore();const q=lit;lit=0;return q}}}
+
+const Hen_=cv=>{const c=cv.getContext('2d'),o={m:1.9,st:0,F:0,gl:0,hy:0,sq:0,fl:0,lx:0,ly:0,lw:0};let im=null,T={st:0,gl:0,ml:0},hold=0,J=-1,JA=8,sv=0,v=0,B=null,heat=0,ev=()=>0;load().then(a=>im=a).catch(()=>0);
  const near=(a,b,s)=>a<b?Math.min(b,a+s):Math.max(b,a-s);
- /* прыжок: присела, взлетела, приземлилась и спружинила. Корона падает сверху и дважды подскакивает */
+ /* прыжок: присела, взлетела, приземлилась и спружинила */
  const body=d=>{if(J>=0){J+=d;const u=(J-.10)/.40;if(u<0)o.sq=.11*Math.sin(J/.10*Math.PI/2);else if(u<1){o.hy=JA*4*u*(1-u);o.sq=.11*(1-u*9)*(u<.11)-.05*Math.sin(Math.PI*u);o.fl=.62*Math.sin(Math.PI*Math.min(1,u*1.05))*(.65+.35*Math.cos(u*19))}else{J=-1;o.hy=o.fl=0;sv=2.7}}
   else{sv+=(-430*o.sq-17*sv)*d;o.sq+=sv*d;if(Math.abs(o.sq)+Math.abs(sv)<.002)o.sq=sv=0}};
- const cap=d=>{const a=ct;ct+=d;const F=.42;if(ct<F){const u=ct/F;o.cy=44*(1-u*u);o.cr=Math.min(1,ct*5)}else{if(a<F){sv=2.1;ev('crown')}o.cr=1;const b=ct-F;o.cy=b<.26?6*4*(b/.26)*(1-b/.26):b<.42?1.8*4*((b-.26)/.16)*(1-(b-.26)/.16):0}};
- return{rdy:load,on(f){ev=f},get film(){return o.F>0},get up(){return o.hy},hop(a=7){if(!o.F&&J<0){JA=a;J=0}},
-  /* взгляд: x и y от -1 до 1, w насколько курица увлечена */
+ /* сколько жара на каждом количестве, тысячи ПП */
+ const ST=k=>k<200?0:k>=1000?9:[[200,1.7],[300,3.1],[400,4.3],[500,5.2],[600,6],[700,6.9],[800,7.7],[900,8.6]].reduce((a,[x,s])=>k>=x?s:a,0);
+ return{rdy:load,on(f){ev=f},get film(){return!!B},get up(){return o.hy},hop(a=7){if(!B&&J<0){JA=a;J=0}},
   look(x,y,w){o.lx=x;o.ly=y;o.lw=w},
-  set(k,now){const w=v;v=k;T.ml=k>=1000;T.st=k>=1000?9:k>=100?Math.min(8.6,k/100*.955):0;T.Ps=k>=100?5.2:(k/10-1)*.515+.12;T.gl=k>=100&&k<500?1:0;hold=0;sp=1;
-   if(o.F){o.F=0;o.st=0;o.Ps=-.45;hen.dust=null}if(!T.ml||o.cr)o.cr=0;ct=0;o.cy=0;if(T.ml&&T.dn)o.Ps=4.21;
-   if(now){Object.assign(o,{gl:T.gl,Ps:T.ml?4.21:T.Ps,st:T.ml?0:T.st,cr:T.ml?1:0,hy:0,sq:0});ct=9;T.dn=T.ml}else{T.dn=0;if(w)this.hop(k>w?9:6)}},
+  /* вспышка камеры добавляет жара */flash(){heat=Math.min(1,heat+.5)},
+  get hot(){return T.st>0&&o.st<T.st-.05},
+  set(k,now){const w=v;v=k;T={ml:k>=1000?1:0,st:ST(k),gl:k>=100?1:0};hold=0;if(B){B=null;o.st=0;o.gl=0}
+   if(now){o.gl=T.gl;o.st=T.ml?9:T.st;o.hy=o.sq=0;heat=1;if(T.ml&&im){B=pepel(im,o.m);B.end()}}else if(w)this.hop(k>w?9:6)},
   size(px){const S=Math.max(300,Math.min(1200,Math.round(px)));if(cv.width!==S||cv.height!==S){cv.width=cv.height=S}},
-  tick(dt){if(!im)return;const d=Math.min(dt,.05);
-   if(o.F){o.F+=d*(o.F>13.4&&o.F<14.5?1.6:1);sp=o.F<14.5?Math.max(0,sp-d*4):smooth(17.05,17.7,o.F);if(o.F>=17.75){o.F=0;o.st=0;o.Ps=-.4;T.dn=1;sp=1;hen.dust=null}}
-   else if(T.dn){if(d)cap(d);if(ct>.7)o.Ps=near(o.Ps,4.21,d*3)}
-   else{const up=T.st>0;if(up){o.Ps=near(o.Ps,5.2,d*4.4);if(o.Ps>4.5){const a=o.st;o.st=near(o.st,T.st,d*3.2);if(Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}}else{o.st=near(o.st,0,d*9);if(!o.st){const a=Math.ceil((o.Ps-.07)/.515);o.Ps=o.Ps>T.Ps+1?near(o.Ps,T.Ps,d*9):near(o.Ps,T.Ps,d*2.6);const b=Math.ceil((o.Ps-.07)/.515);if(b>a)ev('star',b)}}
-    if(T.ml&&o.st>=9){hold+=d;if(hold>.7)sp=Math.max(0,sp-d*2.4);if(sp<=0){hen.dust=null;o.F=12;ev('ash')}}}
-   if(!T.gl||o.st>.6)o.gl=near(o.gl,T.gl||0,d*(T.gl?1.7:4));
-   if(!o.F)body(d);else o.hy=o.sq=o.fl=0;
-   o.m+=d*sp;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
+  tick(dt){if(!im)return;const d=Math.min(dt,.05);if(B){if(B.tick(c,d,cv.width,im[1]))ev('drop');return}
+   o.gl=near(o.gl,T.gl,d*(T.gl?1.7:4));if(T.gl&&o.gl>=1||!T.gl){const a=o.st;heat=Math.max(0,heat-d*.35);o.st=near(o.st,T.st,d*(T.st<a?9:1.0+heat*2.6));if(o.st>a&&Math.floor(o.st)>Math.floor(a))ev('fire',Math.floor(o.st))}
+   if(T.ml&&o.st>=9){hold+=d;if(hold>.45){B=pepel(im,o.m);ev('ash');return}}
+   body(d);o.m+=d;c.setTransform(cv.width/180,0,0,cv.width/180,0,0);hen(c,im,o)}}};
 Hen_.load=load;return Hen_})();

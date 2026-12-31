@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Концепты сцен магазина, RYVE ARENA</title>
+<link rel="stylesheet" href="css/app.css?v=109"><link rel="stylesheet" href="css/sceny.css?v=109"><link rel="stylesheet" href="css/v107.css?v=109"><link rel="stylesheet" href="css/v108.css?v=109"><link rel="stylesheet" href="css/v109.css?v=109">
+<style>
+:root{--pn:226px;--hh:calc(100dvh - var(--pn));--bw:max(100vw,calc(var(--hh)*16/9))}
+html,body{height:100%;margin:0;background:#050607;color:#fff;overflow:hidden;font-family:Onest,system-ui,sans-serif}
+.kst{position:absolute;inset:0 0 var(--pn);overflow:hidden;background:#050607}
+.kst .stg{position:absolute;inset:0;background:none}
+.kst:not(.liv) .stg{visibility:hidden}.kst:not(.liv) .stg *{visibility:hidden!important}
+.kst .svb{top:50%;translate:-50% -50%;width:var(--bw);height:calc(var(--bw)*9/16)}
+.ksc{position:absolute;left:50%;top:50%;width:var(--bw);aspect-ratio:16/9;transform:translate(-50%,-50%);opacity:0;visibility:hidden;transition:opacity .35s;overflow:hidden}.ksc .ysc{position:absolute;inset:0}
+.ksc.on{opacity:1;visibility:visible}.ksc>img,.ksc>canvas,.ksc>i{position:absolute;inset:0;width:100%;height:100%}
+.kst::after{content:"";position:absolute;inset:auto 0 0;height:12%;background:linear-gradient(#0000,#050607);pointer-events:none;z-index:2}
+.kst::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(#050607d0,#0000);pointer-events:none;z-index:2}
+.kh{position:absolute;z-index:3;left:max(20px,env(safe-area-inset-left));top:16px;right:20px;display:flex;align-items:center;gap:14px;pointer-events:none}
+.kh h1{font-size:clamp(19px,1.8vw,28px);line-height:1.15;font-weight:760;letter-spacing:-.02em;margin:0}.kh p{margin:3px 0 0;color:#ffffffc8;font-size:14px;line-height:1.35;max-width:62ch}
+.kn{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#CEFF43;color:#10140a;font-weight:800;font-size:22px;flex:none}
+.kb{position:absolute;z-index:3;inset:auto 0 0;height:var(--pn);box-sizing:border-box;padding:6px 0 max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;justify-content:center}
+.kr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 20px}.kr>:first-child{margin-left:auto}.kr>:last-child{margin-right:auto}
+.kr button{flex:none;min-height:50px;padding:0 18px;border-radius:15px;border:1px solid #ffffff1f;background:#111317;color:#fff;font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.kr button small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.kr button[aria-pressed=true]{background:#CEFF43;color:#10140a;border-color:#0000}
+.kr.t{gap:4px}.kr.t button{background:none;border-color:#0000;min-height:44px;color:#ffffffa8}.kr.t button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #CEFF43;border-radius:0}
+.kr.q button{min-height:44px;font-size:14px;background:#0b0d10}.kr.q button[aria-pressed=true]{background:#23272e;color:#fff;border-color:#ffffff57}
+.kr button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pbt .pbr{display:none!important}
+.tbl{position:absolute;left:22%;top:20%;width:56%;height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7%;color:#ffd890;font-weight:750;container-type:size}
+.tbl .fl{display:flex;gap:.06em;font-size:min(46cqh,15cqw);line-height:1}.tbl .fl span{position:relative;width:.72em;height:1.12em;display:grid;place-items:center;background:linear-gradient(#1a1b1d 49%,#050505 50% 51%,#141517 52%);border-radius:.06em;font-variant-numeric:tabular-nums}.tbl .fl span.g{width:.22em;background:none}
+.tbl p{margin:0;font-size:max(13px,8.5cqh);color:#ffffffd0;font-weight:600}.tbl p b{color:#CEFF43}
+.znk{position:absolute;left:50%;top:15.5%;translate:-50% 0;font-weight:760;font-size:clamp(18px,2.4vw,38px);color:#CEFF43;font-variant-numeric:tabular-nums}
+.ksm{position:absolute;left:50%;top:73%;translate:-50% 0;text-align:center;font-weight:760;font-size:clamp(24px,3.2vw,50px);line-height:1.05;text-shadow:0 2px 18px #000c;white-space:nowrap}.ksm small{display:block;font-size:14px;font-weight:600;color:#ffffffd0;margin-top:4px}
+@media(max-width:700px){:root{--pn:218px}.kh p{font-size:13px}.kr{padding:2px 14px}.kr>*{margin:0!important}}
+@media(max-height:520px){:root{--pn:150px}.kb{gap:3px}.kr button,.kr.q button,.kr.t button{min-height:40px;font-size:13px}.kr button small{display:none}.kh p{display:none}}
+</style></head><body>
+<div class="kst" id="s"><div class="stg"><div class="svb"></div></div></div><header class="kh"><span class="kn" id="n"></span><div><h1 id="t"></h1><p id="d"></p></div></header>
+<nav class="kb" aria-label="Концепты"><div class="kr t" id="g" role="group" aria-label="Товар"></div><div class="kr" id="k" role="group" aria-label="Вариант"></div><div class="kr q" id="p" role="group" aria-label="Что показать"></div></nav>
+<script>
+/* заглушки того, что сцены берут у сервиса */
+const S={cart:{},bl:2,bs:null},Lite={on:false,see(){}},ic=()=>'',HC={};const BLS=[[300,'5 минут'],[180,'3 минуты'],[60,'1 минуту']];
+const bat=()=>({i:2,e:'21:00',q:1259,t:'20:59',l:'1 минуту'});
+</script>
+<script src="js/hen.js?v=109"></script><script src="js/arena3.js?v=109"></script><script src="js/yashchik.js?v=109"></script><script src="js/sceny.js?v=109"></script><script src="js/koncepty.js?v=109"></script>
+</body></html>

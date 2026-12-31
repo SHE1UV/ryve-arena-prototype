@@ -14,12 +14,12 @@ const ORGS={
   posts:[{id:'p1',off:0,at:'11:10',t:'Открыли запись на Тихая охота',d:'Двенадцать сквадов, две карты, приз 9 000 UC. Старт в 20:00 МСК.',go:['К турниру','#/cups/iv1'],img:'cups/studio.webp',l:176},{id:'p2',g:'cs2',img:'cups/cs-dvoe.webp',off:-2,at:'18:30',t:'Теперь и CS2',d:'Первая «Тёмная дуэль» один на один пройдёт на этой неделе. Вход бесплатный.',go:['К турниру','#/cups/iv2'],l:98}],
   clans:[{id:'c-inv',n:'Invisible Squad',m:31,max:40,lv:'Средний и выше',c:['#FFF38A','#3A3400'],k:0,d:'Собираемся по выходным, играем без токсичности.'}],teams:['night'],air:[['Пятница','20:00','Тихая охота, прямой эфир','pubg']]}};
 CUPS.push(
- {id:'gn1',org:'genesis',g:'pubg',n:'Вечер трёх карт',f:'Сквад',off:1,at:'21:00',c:14,max:16,prize:'6 000 UC',map:'Erangel, Miramar',len:'3 карты',img:'cups/squad.webp'},
+ {id:'gn1',org:'genesis',g:'pubg',n:'Вечер трёх карт',f:'Сквад',off:1,at:'21:00',c:14,max:16,prize:'6 000 UC',map:'Erangel, Miramar',len:'3 карты',img:'cups/c-gorod.webp'},
  {id:'gn2',org:'genesis',g:'pubg',n:'Дуэт в снегах',f:'Дуо',off:5,at:'20:00',c:21,max:50,prize:'3 000 UC',own:1,map:'Vikendi',len:'2 карты',img:'cups/duo-3.webp'},
- {id:'gn0',org:'genesis',g:'pubg',n:'Вечер трёх карт, выпуск 11',f:'Сквад',off:-3,at:'21:00',c:16,max:16,prize:'6 000 UC',map:'Erangel',len:'3 карты',img:'cups/miramar.webp',win:'Midnight Four'},
- {id:'iv1',org:'invisible',g:'pubg',n:'Тихая охота',f:'Сквад',off:2,at:'20:00',c:7,max:12,prize:'9 000 UC',map:'Miramar, Vikendi',len:'2 карты',img:'cups/night.webp'},
+ {id:'gn0',org:'genesis',g:'pubg',n:'Вечер трёх карт, выпуск 11',f:'Сквад',off:-3,at:'21:00',c:16,max:16,prize:'6 000 UC',map:'Erangel',len:'3 карты',img:'cups/c-most.webp',win:'Midnight Four'},
+ {id:'iv1',org:'invisible',g:'pubg',n:'Тихая охота',f:'Сквад',off:2,at:'20:00',c:7,max:12,prize:'9 000 UC',map:'Miramar, Vikendi',len:'2 карты',img:'cups/c-snajper.webp'},
  {id:'iv2',org:'invisible',g:'cs2',n:'Тёмная дуэль',f:'1×1',off:3,at:'21:30',c:18,max:32,prize:'4 000 ₽',map:'Mirage',len:'BO1',img:'cups/cs-map.webp'},
- {id:'iv0',org:'invisible',g:'pubg',n:'Тихое соло',f:'Соло',off:-5,at:'20:00',c:60,max:60,prize:'2 400 UC',map:'Livik',len:'2 карты',img:'cups/drop.webp',win:'Moss'});
+ {id:'iv0',org:'invisible',g:'pubg',n:'Тихое соло',f:'Соло',off:-5,at:'20:00',c:60,max:60,prize:'2 400 UC',map:'Livik',len:'2 карты',img:'cups/night.webp',win:'Moss'});
 {const d=n=>{const x=new Date(Date.now()+n*864e5);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 EVENTS.push(
  {id:'gg1',ty:'gift',k:'Genesis',org:'genesis',g:'pubg',n:'1 800 UC от Genesis',img:'events/uc3.webp',from:d(-2),to:d(6),gf:{w:3,tk:6},d:'Три победителя получат по 600 UC. Розыгрыш для тех, кто пришёл от Genesis. Участие бесплатное, билет можно брать каждый день.'},

@@ -11,10 +11,10 @@ const pKnown=n=>n===me()||PLAYERS.some(p=>p.n===n)||LDN.includes(n)||NICKS.inclu
 const pInfo=n=>PLAYERS.find(p=>p.n===n)||{n,g:'',role:(MINE.m.find(m=>m[0]===n)||[])[1]||'',lv:'',c:(MINE.m.find(m=>m[0]===n)||[])[2]||lgT(n).c[1]};
 const pSk=(n,g)=>{const l={'Опытные':.72,'Средний':.45,'Новички':.18}[pInfo(n).lv];return l==null?.3+lgR(n+g+'sk')*.55:l+lgR(n+g+'sk')*.12};
 /* матчи, сыгранные прямо в прототипе: ладдер, серия и турниры */
-function pReal(g){const o=[];if(guest())return o;const m=ldMy(g);if(m)m.log.forEach(x=>o.push({op:x.op,a:x.a,b:x.b,w:x.w,cup:(LD.find(l=>l.id===g)||{}).n,s:x.s}));
+function pReal(g){const o=[];if(guest())return o;const z=S.sz&&S.sz[g],cutz=l=>z?l.slice(0,Math.max(0,l.length-z.fr)):l,m=ldMy(g);if(m)m.log.forEach(x=>o.push({op:x.op,a:x.a,b:x.b,w:x.w,cup:(LD.find(l=>l.id===g)||{}).n,s:x.s}));
  if(g==='cs2'&&lgMy()){const r=lgRun(LG[0]).mm;Object.keys(r).sort((a,b)=>b-a).forEach(k=>r[k].s&&o.push({op:r[k].op,a:r[k].s[0],b:r[k].s[1],w:r[k].s[0]>r[k].s[1],cup:'Серия дуэлей',s:'l'+k}))}
  if(g==='pubg'&&S.x==='result')o.push({p:3,k:7,cup:'Большое соло',s:'o'});
- Object.entries(S.mt).forEach(([id,x])=>{const c=x&&x.s===4&&CUPS.find(c=>c.id===id&&c.g===g);if(c)o.push(/^\d×\d$/.test(c.f)?{op:'Kite',a:+x.a,b:+x.b,w:+x.a>+x.b,cup:c.n,s:id}:{p:+x.a,k:+x.b,cup:c.n,s:id})});return o}
+ Object.entries(S.mt).forEach(([id,x])=>{const c=x&&x.s===4&&CUPS.find(c=>c.id===id&&c.g===g);if(c)o.push(/^\d×\d$/.test(c.f)?{op:'Kite',a:+x.a,b:+x.b,w:+x.a>+x.b,cup:c.n,s:id}:{p:+x.a,k:+x.b,cup:c.n,s:id})});return cutz(o)}
 const pRealN=()=>['pubg','cs2','dota'].reduce((s,g)=>s+pReal(g).length,0), pRealW=()=>['pubg','cs2','dota'].reduce((s,g)=>s+pReal(g).filter(x=>x.w||x.p===1).length,0);
 /* двадцать четыре последних матча, самый свежий первым */
 function pHist(n,g){const sk=pSk(n,g),mx=n===me()?pReal(g):[],md=mx.length?rtRun(g).d:[],o=[],pc=pmN(n,g),N=pc==null?24:Math.min(24,pc);
@@ -25,7 +25,7 @@ function pHist(n,g){const sk=pSk(n,g),mx=n===me()?pReal(g):[],md=mx.length?rtRun
   if(re){x.cup=re.cup||x.cup;x.d=md[i]}o.push(x)}
  return o}
 const avg=(l,f)=>l.reduce((s,x)=>s+f(x),0)/(l.length||1), dc=(n,k=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:k,maximumFractionDigits:k});
-const pRate=(n,g)=>Math.round(1040+pSk(n,g)*760+(n===me()?rtRun(g).r-rBase(n,g):0));
+const pRate=(n,g)=>n===me()?rtRun(g).r:rBase(n,g);
 /* четыре главных числа: у каждой игры свои */
 function pKpi(n,g){const h=pHist(n,g);if(!h.length)return[];const w=h.filter(x=>x.w).length;
  if(g==='pubg')return[['В тройке',Math.round(h.filter(x=>x.p<=3).length/h.length*100),'%'],['Устранений за матч',+avg(h,x=>x.k||0).toFixed(1),''],['Урон за матч',Math.round(avg(h,x=>x.dmg||0)),''],['Среднее место',+avg(h,x=>x.p||10).toFixed(1),'',1]];
@@ -59,10 +59,10 @@ const pForm=(h,g)=>`<div class="pfm" role="img" aria-label="Последние �
 const pRow=(x,g)=>`<li data-key="h${x.i}"><span class="pr0 num ${x.ok?'w':''}">${x.p?'#'+x.p:x.a+':'+x.b}</span><span class="g"><b>${x.op?`${x.w?'Победа над':'Поражение от'} ${pn(x.op,g)}`:x.p===1?'Победа':x.p+'-е место'}</b><small>${x.cup},<i class="d-only"> ${x.map},</i> ${x.off===0?'сегодня':dm(x.off)}</small></span><span class="pr1 num">${x.p?`${x.k}<small>устр.</small>`:`${x.k}/${x.de}<small>K/D</small>`}</span><span class="pr2 num ${x.d>0?'up':''}">${sg(x.d)}</span></li>`;
 function pView(n,g,mi){const h=pHist(n,g),k=pKpi(n,g),aw=pAw(n),got=aw.filter(a=>a.on).length,al=U.awA||0,mp=[...new Set(h.map(x=>x.map))].map(m=>{const l=h.filter(x=>x.map===m);return[m,l.length,Math.round(l.filter(x=>x.ok).length/l.length*100)]}).sort((a,b)=>b[2]-a[2]),L=U.hsA?h:h.slice(0,6),d10=h.slice(0,10).reduce((s,x)=>s+x.d,0),lp=ldOrd(g).indexOf(n)+1;
  return`<div class="two pfw"><div>${pmOn(n,g)?pmPane(n,g,mi,h,k):`<section class="card pane">${lvHead(n,g,mi,d10)}${pChart(n,g)}<div class="pfr-f lvf"><small>Последние матчи</small>${pForm(h,g)}</div><dl class="pkp">${k.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${kv(x)}</dd></div>`).join('')}</dl></section>`}
- ${clPane(n,g,mi)}<section class="card pane"><h2>История матчей</h2><ul class="list phl">${L.map(x=>pRow(x,g)).join('')}</ul>${h.length>6?`<button class="b w" style="margin-top:14px" data-a="hsa">${U.hsA?'Свернуть':'Показать все '+h.length}</button>`:''}</section></div>
+ ${clPane(n,g,mi)}${h.length?`<section class="card pane"><h2>История матчей</h2><ul class="list phl">${L.map(x=>pRow(x,g)).join('')}</ul>${h.length>6?`<button class="b w" style="margin-top:14px" data-a="hsa">${U.hsA?'Свернуть':'Показать все '+h.length}</button>`:''}</section>`:''}</div>
  <aside>${mi?`<a class="card bpr" href="#/bonus"><span>${ic('gift')}</span><div><b>${bonW(bo().bal)}</b><small>${TIERS[tierOf(bo().paid)][0]}, кешбэк ${TIERS[tierOf(bo().paid)][2]}%</small></div>${ic('r')}</a>`:pAbout(n)+pCmp(n,g)}${lkPl(n,mi)}
  ${aw.length?`<section class="card pane"><div class="phd"><h2>Награды</h2><span class="note num">${got} из ${aw.length}</span></div><div class="awg">${(al?aw:aw.slice(0,6)).map(a=>`<div class="aw ${a.on?'':'off'}">${med(a)}<b>${a.n}</b><small>${a.d}</small>${a.on?'':`<div class="bar"><i style="width:${a.v/a.g*100}%"></i></div><em class="num">${a.v} из ${a.g}</em>`}</div>`).join('')}</div><button class="b w" style="margin-top:16px" data-a="awa">${al?'Свернуть':'Все награды'}</button></section>`:''}
- <section class="card pane"><h2>${g==='dota'?'Режимы':'Карты'}</h2><ul class="pmp">${mp.map(m=>`<li><span>${m[0]}<small class="num">${pl(m[1],'матч','матча','матчей')}</small></span><b class="num">${m[2]}%</b><div class="bar"><i style="width:${m[2]}%"></i></div></li>`).join('')}</ul><p class="note" style="margin-top:12px">${g==='pubg'?'Доля матчей с местом в тройке':'Доля побед'}</p></section>
+ ${mp.length?`<section class="card pane"><h2>${g==='dota'?'Режимы':'Карты'}</h2><ul class="pmp">${mp.map(m=>`<li><span>${m[0]}<small class="num">${pl(m[1],'матч','матча','матчей')}</small></span><b class="num">${m[2]}%</b><div class="bar"><i style="width:${m[2]}%"></i></div></li>`).join('')}</ul><p class="note" style="margin-top:12px">${g==='pubg'?'Доля матчей с местом в тройке':'Доля побед'}</p></section>`:''}
  ${lp?`<a class="card orgr" href="#/ladder/${g}">${ic('lad')}<span class="g"><b>${lp}-е место в недельных дуэлях</b><small>${(LD.find(l=>l.id===g)||{}).n}, ещё ${ldLeft()}</small></span>${ic('r')}</a>`:''}</aside></div>`}
 /* сравнение: видно только вошедшему игроку */
 function pCmp(n,g){if(guest())return'';const rt=n=>pmOn(n,g)?null:pRate(n,g),a=[['Рейтинг',rt(me()),''],...pKpi(me(),g)],b=[['',rt(n),''],...pKpi(n,g)],m=pHist(me(),g).filter(x=>x.op===n),w=m.filter(x=>x.w).length;

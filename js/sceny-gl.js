@@ -21,10 +21,10 @@ function obraz(c){let P,m,T={},L={};const o=Sc3.base(c,g=>{P=o.prog(`layout(loca
  `in vec2 q;out vec4 o;uniform sampler2D uHa,uHb,uFa,uFb;uniform vec4 uS;/* волна 0..1, время, мышь x,y */uniform vec4 uF;/* верх, высота, ширина образа, низ */uniform vec2 uMa,uMb;uniform vec3 uCa,uCb;const float A=1.7775;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-vec4 fig(sampler2D t,vec2 b,vec2 p){vec2 l=(p-vec2(.5-uF.z*.5,uF.x))/vec2(uF.z,uF.y);l.x+=uS.z*.006;if(l.x<0.||l.x>1.||l.y<0.||l.y>1.)return vec4(0.);
+vec4 fig(sampler2D t,vec2 b,vec2 p){vec2 l=(p-vec2(.5-uF.z*.5,uF.x))/vec2(uF.z,uF.y);if(l.x<0.||l.x>1.||l.y<0.||l.y>1.)return vec4(0.);
  /* образ стоит неподвижно и резко, за мышью чуть сдвигается целиком: глубину даёт зал позади */
  vec2 e=smoothstep(vec2(0.),vec2(.006),l)*smoothstep(vec2(0.),vec2(.006),1.-l);return texture(t,l)*e.x*e.y;}
-vec3 one(sampler2D h,sampler2D f,vec2 b,vec3 ac){vec3 c=texture(h,(q-.5)*.972+.5-uS.zw*vec2(.011,.006)).rgb;vec2 d=(q-vec2(.5,.50))*vec2(A,1.);c+=ac*.17*exp(-dot(d,d)*7.);
+vec3 one(sampler2D h,sampler2D f,vec2 b,vec3 ac){vec3 c=texture(h,(q-.5)*.972+.5).rgb;vec2 d=(q-vec2(.5,.50))*vec2(A,1.);c+=ac*.17*exp(-dot(d,d)*7.);
  /* пол: тень у ног и отражение, которое гаснет к зрителю */float ft=uF.x+uF.y*.968,dy=q.y-ft;vec2 sh=(q-vec2(.5,ft+.004))*vec2(A,1.)/vec2(.25,.036);c*=1.-.62*exp(-dot(sh,sh)*1.4);vec2 s2=(q-vec2(.5,ft))*vec2(A,1.)/vec2(.10,.011);c*=1.-.70*exp(-dot(s2,s2)*1.3);
  if(dy>-.02){float dd=dy+.014,j=sin(q.y*420.)*.0009*smoothstep(0.,.08,dd);vec4 m=fig(f,b,vec2(q.x+j,ft-.010-dd*1.15))*.6+fig(f,b,vec2(q.x-j*2.,ft-.014-dd*1.15))*.4;c+=m.rgb*.30*exp(-max(dd,0.)*11.)*smoothstep(-.004,.012,dd);}
  vec4 x=fig(f,b,q);return c*(1.-x.a)+x.rgb;}

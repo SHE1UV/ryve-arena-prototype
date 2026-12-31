@@ -1,0 +1,66 @@
+/* v109 */
+/* пп к концу битвы: последняя зона */
+.svx .znw{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.svx .znw.on{opacity:1;visibility:visible;transition:opacity .4s}
+.znw .arn{top:77%;transition:opacity .25s}
+.pbt .pbr{justify-content:center;margin-top:10px;gap:14px}.pbr span{opacity:1}
+.pbt p b{display:inline-block;min-width:2.9em;text-align:left}
+.og.blq button{white-space:nowrap}
+@media(max-width:860px){.pbt .pbr{margin-top:6px}}
+@media(max-width:860px) and (orientation:landscape){.znw .arn{top:70%}}
+@media(max-width:700px) and (max-height:640px) and (orientation:portrait){.pbt .pbr{margin:0}}
+.lvz{display:block;margin-top:4px;color:var(--t3)}
+/* наборы: ящик стоит прямо, меняется вместе с движением сцены (js/yashchik.js) */
+.svx .ysc{position:absolute;inset:0}
+.ysc{overflow:hidden}
+.ybg{position:absolute;inset:0;will-change:transform}
+.ybg img{width:100%;height:100%;object-fit:cover;display:block}
+.ybg.polka{display:flex;width:max-content;right:auto}.ybg.polka img{width:auto;height:100%;flex:none}
+.ybg.lift::after{content:"";position:absolute;left:29%;right:29%;top:76.400%;height:2.200%;background:#000;opacity:var(--sh,0)}
+.ycv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ywr{position:absolute;inset:0 0 22.700%;overflow:hidden;pointer-events:none}
+.ysc.k-lenta .ywr,.ysc.k-polka .ywr,.ysc.k-pole .ywr,.ysc.k-kran .ywr{overflow:visible}
+.yit{position:absolute;left:50%;bottom:0;visibility:hidden;will-change:transform}
+.yit>img{display:block;width:100%;transform-origin:50% 100%;filter:brightness(.92) saturate(.96)}
+.yit>i{position:absolute;left:-3%;right:-3%;bottom:-1.8%;height:5%;background:radial-gradient(closest-side,#000 40%,#000b 70%,#0000);filter:blur(3px)}
+.yit>.ykr{position:absolute;left:0;bottom:99%;width:100%;filter:none}
+.yit.hv{padding-bottom:9%}.yit.hv>img:last-child{animation:yhv 4.4s ease-in-out infinite alternate}.yit.hv>i{bottom:0;height:9%;opacity:.7}
+@keyframes yhv{from{translate:0 -6%}to{translate:0 -10%}}
+.ynb{position:absolute;left:50%;translate:-50% -50%;font:800 2.7vw/1 Onest,sans-serif;font-size:clamp(20px,2.7vw,46px);letter-spacing:.02em;color:#d9d3c2;opacity:.9;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.yit.hv>img:last-child{animation:none}}
+/* шапка турнира: картинка во всю ширину, слева под текстом мягкая тень */
+@media(min-width:861px){
+ .cupage,.cupage.evpg,.cupage.csw{height:clamp(230px,20vw,400px);padding:24px 28px 24px 84px}
+ .cupage>img:not(.cbl),.cupage>picture,.cupage.evpg>img:not(.cbl),.cupage.csw>img{left:0!important;right:0;width:100%!important;aspect-ratio:auto;object-position:var(--p,60% 50%);-webkit-mask:none;mask:none}
+ .cupage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#07080bea 0,#07080bb0 28%,#07080b00 60%)}
+ .cupage>h1,.cupage .meta{max-width:min(46%,760px)}
+}
+.ncw aside .grp.ncit{margin:20px 0 10px}.ncis.all{grid-template-columns:repeat(4,minmax(0,1fr))}.ncis img{object-position:82% 50%}
+/* баннер магазина: кейс виден целиком. На ПК справа, на телефоне сверху */
+.wcp>img{-webkit-mask:linear-gradient(90deg,#0000,#000 34%);mask:linear-gradient(90deg,#0000,#000 34%)}.wcp::after{content:none!important}
+@media(min-width:601px){.wcp{--wh:clamp(176px,15vw,280px);min-height:var(--wh)}.wcp>img{-webkit-mask:none;mask:none;inset:0 0 0 auto;left:auto;width:auto;height:100%;aspect-ratio:21/9;object-fit:cover;object-position:100% 50%;opacity:1;filter:none}
+/* арена продолжается влево зеркально, шва не видно */.wcp::before{content:"";inset:0 calc(var(--wh)*21/9 - 1px) 0 auto;width:calc(var(--wh)*1.33);z-index:-2;transform:scaleX(-1);background:url(../assets/promo/b-uc.webp) 0 50%/auto 100% no-repeat;-webkit-mask:linear-gradient(90deg,#000 10%,#0000 92%);mask:linear-gradient(90deg,#000 10%,#0000 92%);box-shadow:none;border-radius:0}}
+@media(max-width:600px){.wcp::before{content:none}.wcp{padding-top:172px}.wcp>img{inset:0 0 auto;width:100%;height:190px;object-fit:cover;object-position:92% 50%;opacity:1;filter:none;-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}}
+/* мягкий объём: края ящика чуть темнее середины */
+.yit>img[role]{filter:brightness(.96) saturate(.98) drop-shadow(0 0 1px #000)}
+/* курица стоит на полу студии: узкая тень под самым низом и широкая мягкая вокруг, ниже слабое отражение */
+.svx .hsh{height:5.4%;background:radial-gradient(50% 24% at 50% 46%,#000 0 55%,#000b 78%,#0000),radial-gradient(closest-side,#000a,#0000)}
+.svx .hrf{opacity:.26;filter:blur(1.6px);pointer-events:none;-webkit-mask:linear-gradient(#000,#0000 88%);mask:linear-gradient(#000,#0000 88%)}
+.svr.gift .hrf{display:none}
+/* сейф */
+.svx .sjo{perspective:110vw;perspective-origin:50% 47%}
+.svx .sjv{background:url(../assets/sceny/sejf-otkryt.webp) 50%/100% 100%}
+.sjg{position:absolute;inset:0;opacity:0;background:radial-gradient(32% 50% at 50% 47%,#ffd98a66 0,#ffb84a38 45%,#ffb84a00);mix-blend-mode:screen}
+.svx .sjd{transform-origin:2% 50% -1.6vw;font-size:0}
+.svx .sjd i{background:radial-gradient(#1b2024 0 60%,#2d343a 78%,#11151a 92%,#4a525a)}
+.svx .sjd i:first-child{background:url(../assets/sceny/dver.webp) 50%/100% 100%}
+.svx .sjd i:last-child{background:radial-gradient(#23292e 0 34%,#12161a 35% 38%,#2f373e 39% 70%,#161b1f 71% 74%,#39424a 75%)}
+/* наборы на ночном поле чуть темнее, как от того же света */
+.ysc.k-pole .yit>img[role]{filter:brightness(.80) saturate(.94)}.ysc.k-lift .yit>img[role]{filter:brightness(.90) sepia(.12)}.ysc.k-polka .yit>img[role]{filter:brightness(.90)}
+.svx .sjv{-webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000)}.svx.opn>.bg{-webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000)}
+@media(max-width:480px){.pbt .pbr{gap:8px}}
+/* главный баннер: новая картинка стоит справа почти целиком, влево уходит в цвет баннера */
+@media(min-width:1001px){.promo .pr .pr-bg[style*="/b-"]{inset:0 0 0 auto;width:62%;background-size:cover;background-position:100% var(--py,30%);-webkit-mask:linear-gradient(90deg,#0000,#000 38%);mask:linear-gradient(90deg,#0000,#000 38%)}}
+@media(max-width:1000px){.promo .pr .pr-bg[style*="/b-"]{inset:0;width:100%;background-size:cover;background-position:100% var(--py,30%);-webkit-mask:none;mask:none}}
+@media(max-width:600px){.promo .pr .pr-bg[style*="/b-"]{inset:0 0 0 auto;width:78%;background-position:84% var(--py,30%);-webkit-mask:linear-gradient(90deg,#0000,#000 55%);mask:linear-gradient(90deg,#0000,#000 55%)}}
+.promo .pr .pr-bg[style*="b-solo"]{--py:20%}.promo .pr .pr-bg[style*="b-mira"]{--py:24%}.promo .pr .pr-bg[style*="b-car"]{--py:62%}

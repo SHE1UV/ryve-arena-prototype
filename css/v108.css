@@ -28,10 +28,8 @@
 /* сейф: открытая дверь */
 .svx .sjo{inset:0;visibility:hidden;perspective:120vw;perspective-origin:50% 47%}
 .opn .sjo{visibility:visible}
-.sjv{position:absolute;inset:0;background:url(../assets/sceny/sejf-vnutri.webp) 50%/100% 100%}
 .sjd{position:absolute;left:29.860%;top:10.900%;width:40.260%;height:71.570%;transform-origin:3% 50%;transform-style:preserve-3d;font-size:.9vw}
 .sjd i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,#33474b,#0c1416 60%,#1d2b2e)}
-.sjd i:first-child{background:url(../assets/sceny/sejf.webp);background-size:248.400% 139.700%;background-position:50% 38.300%}
 .opn>.sf:not(.bg),.opn>.shd{opacity:0;transition:opacity .25s}
 /* баннер ближайшего турнира: пейзаж тянется, ящик стоит отдельно и всегда виден целиком */
 .wcp .wcd{position:absolute;z-index:-1;right:7%;bottom:6%;height:92%;aspect-ratio:1;pointer-events:none}

@@ -10,7 +10,7 @@ function pmN(n,g){if(n===me()&&!guest()){const p=pmMe()[g];return p==null?null:p
 const pmOn=(n,g)=>{const c=pmN(n,g);return c!=null&&c<PM};
 const pmRing=c=>`<span class="psr" style="--p:${c*10}%"><b class="num">${c}</b></span>`;
 function pmPane(n,g,mi,h,k){const c=h.length,l=[...h].reverse();
- return`<section class="card pane pmp0"><div class="pfr"><div><h2>Стартовые матчи</h2><strong class="num">${c}<i> из ${PM}</i></strong></div><p>${mi?`Рейтинг скрыт. Он откроется после десятого матча, осталось ${PM-c}.`:'Рейтинг откроется после десятого матча.'}</p></div>
+ return`<section class="card pane pmp0"><div class="pfr"><div><h2>Стартовые матчи</h2><strong class="num">${c}<i> из ${PM}</i></strong></div><p>${mi?`${szOf(n,g)?'Новый сезон. ':''}Рейтинг скрыт до десятого матча, осталось ${PM-c}. Очки сейчас весят вдвое.${szOf(n,g)?' В прошлом сезоне был уровень '+lvOf(szOf(n,g).mx).n+'.':''}`:'Рейтинг откроется после десятого матча.'}</p></div>
  <ol class="pmd" aria-label="Сыграно ${c} из ${PM}">${Array.from({length:PM},(_,i)=>{const x=l[i];return x?`<li class="${x.ok?'w':'l'}"><b class="num">${x.p?'#'+x.p:x.w?'В':'П'}</b></li>`:`<li class="${i===c?'n':''} ${i===PM-1?'e':''}">${i===PM-1?ic('crown'):`<b class="num">${i+1}</b>`}</li>`}).join('')}</ol>
  ${k.length?`<dl class="pkp">${k.map(x=>`<div><dt>${x[0]}</dt><dd class="num">${kv(x)}</dd></div>`).join('')}</dl>`:''}
  ${mi?`<div class="pmb"><button class="b go" data-a="pmgo" data-v="${g}">${ic('swords')}Найти соперника</button><button class="lnk" data-a="pmx" data-v="${g}">Сыграть матч (пример)</button></div>`:''}</section>`}
@@ -99,6 +99,8 @@ function widgetPage(r){const x=LV.find(l=>l.id===r[1])||LV[0],v=WGV[U.wv]?U.wv:'
 /* ---------- действия ---------- */
 function momAfter(){const lt=$('.lgt h1');if(lt){const b=lt.parentNode;if(b.scrollWidth>b.clientWidth&&!b._s){b._s=1;b.scrollLeft=lt.offsetLeft-b.offsetLeft-(b.clientWidth-lt.offsetWidth)/2}}const e=$('.clp');if(!e){CL.on=0;CL.el=null}else if(e!==CL.el||CL.id!==e.dataset.cl){CL.el=e;CL.id=e.dataset.cl;CL.c=clGet(CL.id);CL.t=0;CL.k=-1;if(calm.matches&&!CL.c.src)CL.t=CL.c.ev[CL.c.k-1][0]+.2;clDraw();CL.c.src?clSet(0):clSet(!calm.matches&&!document.hidden)}
  if(!guest()&&!sheet.open&&!$('.tv'))for(const g in pmMe())if(gmOn(g)&&pmN(me(),g)>=PM&&!(S.pmd&&S.pmd[g])){S.pmd=S.pmd||{};S.pmd[g]=1;setTimeout(()=>pmShow(g),350);break}}
+/* новый сезон: мягкий сброс, дальше десять скрытых матчей. На сервере запускать по календарю */
+function szNew(g){const n=me(),r=pRate(n,g),mx=rtMax(n,g),tot=pHist(n,g).length,fr=(S.sz&&S.sz[g]?S.sz[g].fr:0)+pReal(g).length;S.sz=S.sz||{};S.sz[g]={b:szSoft(r,tot),fr,mx};pmMe()[g]=0;if(S.pmd)delete S.pmd[g]}
 Object.assign(A4,{
  pmgo(v){S.game=v;A.qm()}, pmok(v){closeSheet();if(route()[0]==='profile'){U.pg=v;render()}},
  pmx(v){const p=pmMe();if(p[v]==null||pmN(me(),v)>=PM)return;p[v]++;render();if(pmOn(me(),v))toast(`Матч сыгран, осталось ${PM-pmN(me(),v)}`,{ic:'swords'})},

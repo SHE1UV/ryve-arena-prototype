@@ -12,10 +12,15 @@ const rtE=(a,b)=>1/(1+Math.pow(10,(b-a)/400));
 const rtD=(a,b,w)=>w?Math.max(1,Math.round(RTK*(1-rtE(a,b)))):-Math.max(1,Math.round(RTK*rtE(a,b)));
 /* матч на много отрядов: очки зависят от места */
 const rtPl=p=>p===1?25:p<=3?18:p<=10?6:-12;
-const rBase=(n,g)=>Math.round(1040+pSk(n,g)*760);
+/* сезон длится три месяца. Новый сезон притягивает рейтинг к середине: сыграл 20 матчей и больше, сохраняешь 80% отрыва, меньше, 60%.
+   S.sz[игра]={b:с чего начал, fr:сколько матчей было до сброса, mx:рекорд прошлого сезона}. Первые десять матчей сезона скрыты и весят вдвое */
+const SZM=1300, SZK=n=>n>=20?.8:.6, szOf=(n,g)=>n===me()&&!guest()&&S.sz&&S.sz[g]||null;
+const szSoft=(r,n)=>Math.round(SZM+(r-SZM)*SZK(n));
+const szEnd=()=>{const y=now.getFullYear(),q=Math.floor(now.getMonth()/3)*3+3,d=new Date(y,q,0);return'до '+d.getDate()+' '+['марта','июня','сентября','декабря'][q/3-1]};
+const rBase=(n,g)=>{const z=szOf(n,g);return z?z.b:Math.round(1040+pSk(n,g)*760)};
 const rtReal=(x,g)=>x.op?rtD(rBase(me(),g),rBase(x.op,g),x.w):rtPl(x.p);
 /* свои матчи по порядку. Защита уровня: одно поражение на границе не отнимает уровень, снизить его могут только два подряд */
-const rtRun=g=>{const l=pReal(g),d=l.map(()=>0);let r=rBase(me(),g),ls=0;for(let i=l.length;i--;){let x=rtReal(l[i],g);if(x<0){const lo=lvOf(r).lo;if(!ls&&r+x<lo)x=lo-r;ls=1}else ls=0;d[i]=x;r+=x}return{d,r,ls}};
+const rtRun=g=>{const l=pReal(g),d=l.map(()=>0),pm=pmMe()[g];let r=rBase(me(),g),ls=0;for(let i=l.length,k=pm||0;i--;k++){let x=rtReal(l[i],g);if(pm!=null&&k<PM)x*=2;if(x<0){const lo=lvOf(r).lo;if(!ls&&r+x<lo)x=lo-r;ls=1}else ls=0;d[i]=x;r+=x}return{d,r,ls}};
 /* все, кого видно в рейтинге игры */
 const rtAll=g=>{const l=[...new Set([...PLAYERS.map(p=>p.n),...LDN,...NICKS,...MINE.m.map(m=>m[0]),...(guest()?[]:[me()])])].filter(n=>!pmOn(n,g)&&!(n===me()&&guest()));return l.map(n=>({n,r:pRate(n,g)})).sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1))};
 const rtPos=(n,g)=>rtAll(g).findIndex(x=>x.n===n)+1;
@@ -24,7 +29,7 @@ const sg=d=>d?(d>0?'+':'−')+Math.abs(d):'0';
 const lvStep=L=>`<i class="lv10" role="img" aria-label="Уровень ${L.n} из 10">${LVT.map((_,i)=>`<i style="--c:${rkC(i+1)};--w:${i+1<L.n?100:i+1===L.n?Math.max(6,Math.round(L.k*100)):0}%"${i+1===L.n?' class="on"':''}></i>`).join('')}</i>`;
 const rtMax=(n,g)=>{let r=pRate(n,g),m=r;for(const x of pHist(n,g)){r-=x.d;m=Math.max(m,r)}return m};
 /* верх рейтинга в профиле */
-const lvHead=(n,g,mi,d10)=>{const r=pRate(n,g),L=lvOf(r),p=rtPos(n,g),mx=rtMax(n,g);return`<div class="lvh" style="--lc:${rkC(L.n)}">${rkB(L.n,'xl')}<div class="lvh-n"><h2>Рейтинг</h2><strong class="num">${nf(r)}</strong><small class="num"><span class="${d10>0?'up':''}">${sg(d10)} за 10 матчей</span><button class="lnk" data-a="rtTop" data-v="${g}">${p}-е место</button>${mx>r?`<span>Рекорд ${nf(mx)}</span>`:''}</small></div>
+const lvHead=(n,g,mi,d10)=>{const r=pRate(n,g),L=lvOf(r),p=rtPos(n,g),mx=rtMax(n,g);return`<div class="lvh" style="--lc:${rkC(L.n)}">${rkB(L.n,'xl')}<div class="lvh-n"><h2>Рейтинг</h2><strong class="num">${nf(r)}</strong><small class="num"><span class="${d10>0?'up':''}">${sg(d10)} за 10 матчей</span><button class="lnk" data-a="rtTop" data-v="${g}">${p}-е место</button>${mx>r?`<span>Рекорд ${nf(mx)}</span>`:''}</small>${n===me()?`<small class="lvz">Сезон ${szEnd()}${szOf(n,g)?', в прошлом был уровень '+lvOf(szOf(n,g).mx).n:''}</small>`:''}</div>
  <div class="lvh-p"><div><span>Уровень ${L.n}</span><span>${L.hi?'Уровень '+(L.n+1):'Высший'}</span></div>${lvStep(L)}<p>${L.hi?(mi?'Осталось ':'До следующего ')+pl(L.left,'очко','очка','очков'):'Выше только места в таблице'}<button class="lnk" data-a="rtHow">Как считается</button></p></div></div>`};
 /* шансы и очки до начала матча */
 function rtFc(g,op,done){if(!GAMES[g]||guest()||!pKnown(op))return'';if(pmOn(me(),g))return`<section class="card rfc n">${rkB(0)}<p>Стартовый матч ${pmN(me(),g)+1} из ${PM}. Рейтинг откроется после десятого.</p></section>`;
@@ -38,5 +43,5 @@ function rtTable(g){const l=rtAll(g),i=l.findIndex(x=>x.n===me()),all=U.rAll?l:l
 Object.assign(A4,{
  rtk(v){U.rk=v;U.rAll=0;render()},
  rtTop(g){const l=rtAll(g),i=l.findIndex(x=>x.n===me()),L=l.slice(0,10).map((x,k)=>[x,k]);if(i>9)L.push([l[i],i]);open_('Лучшие игроки',`<ol class="rtl">${L.map(([x,k])=>`<li class="${x.n===me()?'my':''}"><b class="num">${k+1}</b>${ini(x.n,ldCol(x.n))}<span class="g">${pn(x.n,g)}</span>${rkB(lvOf(x.r).n)}<b class="num">${nf(x.r)}</b></li>`).join('')}</ol>`)},
- rtHow(){open_('Как считается рейтинг',`<ol class="lvl10">${LVT.map((t,i)=>`<li>${rkB(i+1)}<small class="num">${i?nf(t):'до 900'}</small></li>`).join('')}</ol><ul class="ivl rtx"><li>${ic('spark')}Первые ${PM} матчей рейтинг скрыт. После них сразу откроется твой уровень.</li><li>${ic('swords')}В матче один на один очки зависят от соперника. Победа над сильным даёт больше, над слабым меньше.</li><li>${ic('cup')}В турнире считается место: победа ${sg(25)}, тройка ${sg(18)}, десятка ${sg(6)}, ниже ${sg(-12)}.</li><li>${ic('shield')}Одно поражение на границе не снизит уровень. Он падает только после двух подряд.</li><li>${ic('check')}Если соперника накажут за нечестную игру, потерянные очки вернём.</li></ul>`)}
+ rtHow(){open_('Как считается рейтинг',`<ol class="lvl10">${LVT.map((t,i)=>`<li>${rkB(i+1)}<small class="num">${i?nf(t):'до 900'}</small></li>`).join('')}</ol><ul class="ivl rtx"><li>${ic('spark')}Первые ${PM} матчей сезона рейтинг скрыт, а очки весят вдвое. Так уровень быстрее станет честным.</li><li>${ic('swords')}В матче один на один очки зависят от соперника. Победа над сильным даёт больше, над слабым меньше.</li><li>${ic('cup')}В турнире считается место: победа ${sg(25)}, тройка ${sg(18)}, десятка ${sg(6)}, ниже ${sg(-12)}.</li><li>${ic('shield')}Одно поражение на границе не снизит уровень. Он падает только после двух подряд.</li><li>${ic('clock')}Новый сезон раз в три месяца. Рейтинг мягко сдвигается к ${nf(SZM)}: кто сыграл от 20 матчей, сохраняет 80% отрыва, остальные 60%.</li><li>${ic('check')}Если соперника накажут за нечестную игру, потерянные очки вернём.</li></ul>`)}
 });
