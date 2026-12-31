@@ -1,5 +1,5 @@
 /* RYVE ARENA: виджет для чужих страниц. Размер подстраивается под окно, в которое его вставили */
-@font-face{font-family:Onest;src:url(../assets/fonts/Onest-Variable.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Onest;src:url(../assets/fonts/Onest-Variable.woff2) format('woff2'),url(../assets/fonts/Onest-Variable.ttf);font-weight:100 900;font-display:swap}
 :root{--bg:#0A0B0E;--p:#14161B;--line:#262A31;--tx:#F7F9FF;--t2:#ADB1B9;--lime:#CEFF43;--u:clamp(10px,min(3.3vw,5.900vh),30px)}
 .t-light{--bg:#FFFFFF;--p:#F1F3F6;--line:#DDE1E7;--tx:#0C0E12;--t2:#555B66;--lime:#3F6212}
 .t-clear{--bg:#07090DE0;--p:#14161BE6;--line:#ffffff24}

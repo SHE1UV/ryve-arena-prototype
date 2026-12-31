@@ -14,7 +14,7 @@ Object.assign(FC,NPOS);EVENTS.forEach(e=>{if(e.pos&&!FC[e.img])FC[e.img]=e.pos})
 // обложки турниров и событий ниже экрана грузятся по мере прокрутки; уже загруженные рисуются сразу, без мигания при перерисовке
 const seenPic=new Set();document.addEventListener('load',e=>{const t=e.target;if(t.tagName!=='IMG')return;seenPic.add(t.getAttribute('src'));
   const row=t.loading==='lazy'&&t.closest(ROWS);if(row)row.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')},true); // строка на экране: грузим её целиком, чтобы при листании не было пустых мест
-const lazy=src=>/^(cups|events)\//.test(src)&&!seenPic.has(IMG+src)&&/^#\/(cups|events)$/.test(location.hash)?' loading="lazy" decoding="async"':'';
+const lazy=src=>/^(cups|events|news|clips)\//.test(src)&&!seenPic.has(IMG+src)&&(/^#\/(cups|events|news|home)?$/.test(location.hash)||!location.hash)?' loading="lazy" decoding="async"':'';
 /* своя картинка из редактора хранится целиком, остальные лежат в папке сайта */
 const imU=s=>/^data:/.test(s)?s:IMG+s;
 const pic=(src,alt='',c='')=>`<img${lazy(src)}${FC[src]?` style="object-position:${FC[src]}"`:''} src="${imU(src)}" alt="${esc(alt)}"${c?` class="${c}"`:''} draggable="false">`;
@@ -88,7 +88,7 @@ const qtyUI=(q,k,a='q')=>`<div class="qty"><button data-a="${a}" data-v="${k}|-1
 
 /* ---------- каркас ---------- */
 const NAV=[['home','Главная','home'],['cups','Турниры','cup'],['teams','Команды','team'],['chat','Общение','chat'],['news','Новости','news'],['shop','Магазин','shop']];
-const route=()=>{const r=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);return r.length?r:['home']};
+const route=()=>{const r=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);if(r[0]==='tournaments')r.splice(0,2,'cups',...(r[1]&&!/^(pubg|cs2|dota|ml|valorant)$/.test(r[1])?[r[1]]:[]));/* старый адрес, его шлёт Telegram-бот */return r.length?r:['home']};
 const chN=()=>{const n=CH.un();return n?`<i class="nbd num" aria-label="Непрочитанных: ${n}">${n>99?'99+':n}</i>`:''};
 const avr=()=>S.bo&&S.bo.on?'fr-'+S.bo.on:'';
 /* розыгрыш относится к «Бонусам», турнир к «Турнирам», остальные события к «Новостям» */
@@ -98,15 +98,16 @@ const top_=r=>{const n=count(),cur=parOf(r);return`<div><a class="logo" href="#/
 <div class="acts"><a class="ib" href="#/help" aria-label="Помощь${unTk()?', есть ответ':''}"${r[0]==='help'?' aria-current="page"':''}>${ic('help')}${unTk()?'<i class="dot"></i>':''}</a><a class="ib" href="#/checkout" aria-label="Корзина${n?', товаров: '+n:''}">${ic('cart')}${n?`<b class="num">${n}</b>`:''}</a>${guest()?'<button class="b go s" data-a="login">Войти</button>':`${FEAT.pass&&secOn('pass')?`<a class="ptop" href="#/pass" aria-label="RYVE Pass, уровень ${psL()}" data-tip="RYVE Pass, уровень ${psL()}"${r[0]==='pass'?' aria-current="page"':''}>${psRing()}${psOpen().length?'<i class="dot"></i>':''}</a>`:''}<button class="ib" data-a="bell" aria-label="Уведомления">${ic('bell')}${unN()?`<b class="num">${unN()}</b>`:''}</button><a class="ava ${avr()}" href="#/profile" aria-label="Профиль">${pic('brand/player.webp')}</a>`}</div></div>`};
 const tabs_=r=>{const cur=parOf(r);return NAV.filter(x=>secOn(x[0])).map(([k,n,i])=>`<a href="#/${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${n}</span>${k==='chat'?chN():k==='cups'?ckN():''}</a>`).join('')};
 /* этого требуют правила сторонних турниров PUBG MOBILE: видно, кто проводит турнир */
-const NOTGAME='Турниры проводит RYVE ARENA. PUBG MOBILE и KRAFTON их не организуют и не спонсируют.';
-const foot_=()=>`<div class="fdocs">${docsL().map(d=>`<a href="${d[1]}">${d[0]}</a>`).join('')}${secOn('payouts')?'<a href="#/payouts">Выплаты призов</a>':''}<a href="#/help">Помощь</a></div><div class="fy"><span>© ${now.getFullYear()} RYVE ARENA</span><button class="lnb" data-a="lang" data-key="lnb" aria-label="Язык сайта: ${lnName()}">${ic('globe')}<span data-notr>${lnName()}</span></button>${secOn('demo')?`<span class="fyb2"><button data-a="scn">${ic('gear')}Сценарии</button><a href="#/admin">${ic('grid')}Управление</a>${secOn('control')?`<a href="#/control">${ic('eye')}Место судьи</a>`:''}</span>`:''}</div>${secOn('cups')&&gmOn('pubg','cups')?`<p class="fyd">${NOTGAME}</p>`:''}`;
+const foot_=()=>`<div class="fdocs">${docsL().map(d=>`<a href="${d[1]}">${d[0]}</a>`).join('')}${secOn('payouts')?'<a href="#/payouts">Выплаты призов</a>':''}<a href="#/help">Помощь</a></div><div class="fy"><span>© ${now.getFullYear()} RYVE ARENA</span><button class="lnb" data-a="lang" data-key="lnb" aria-label="Язык сайта: ${lnName()}">${ic('globe')}<span data-notr>${lnName()}</span></button>${secOn('demo')?`<span class="fyb2"><button data-a="scn">${ic('gear')}Сценарии</button><a href="#/admin">${ic('grid')}Управление</a>${secOn('control')?`<a href="#/control">${ic('eye')}Место судьи</a>`:''}</span>`:''}</div>`;
 const empty=(img,h,p,b='')=>`<div class="card empty">${img?img[0]==='<'?img:pic(img):''}<h2>${h}</h2><p>${p}</p>${b?`<div class="row">${b}</div>`:''}</div>`;
 const gchips=(a='game')=>g1()?'':`<div class="chips" role="group" aria-label="Игра">${Object.entries(games()).map(([k,g])=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${S.game===k}">${g.n}</button>`).join('')}</div>`;
 
 /* ---------- главная ---------- */
 function promos(){if(!secOn('promo')||S.x==='nobanner'||S.x==='nogames')return[];if(S.x==='one')return PROMO.slice(0,1);const f=S.x==='p-ice'?'ice':S.x==='p-cup'?'cup':0;const l=PROMO.filter(p=>(p.id!=='cup'||S.cups&&!joined('open')||f==='cup')&&(!p.g||isMy(p.g)||p.id===f));return f&&l.some(p=>p.id===f)?[l.find(p=>p.id===f),...l.filter(p=>p.id!==f)]:l}
+/* картинки баннеров: сразу только текущая, следующая после загрузки страницы, остальные перед показом */
+const prBg=(i,n,m,id)=>{const s=U.prs||(U.prs=new Set);if(i===n||U.prl&&i===(n+1)%m)s.add(id);return s.has(id)};addEventListener('load',()=>setTimeout(()=>{U.prl=1;if($('.promo'))render()},1500));
 function promoUI(){const l=promos();if(!l.length)return'';const n=U.pi%l.length,to=p=>p.to?`href="${p.to}"`:`href="#/home" data-a="event" data-v="${p.ev}"`;
-  return`<section class="promo" data-key="promo" aria-label="Предложения">${l.map((p,i)=>`<div class="pr ${i===n?'on':''}" data-key="${p.id}" style="--c:${p.c};--c2:${p.c2}"${i===n?'':' inert'}><div class="pr-bg" style="background-image:url(${IMG+p.bg});--pp:${p.pos||'100% 50%'};--pm:${p.pm||p.pos||'100% 50%'};--pb:${p.pb||'100% 50%'}"></div>${p.fg?`<i class="prf">${pic(p.fg)}</i>`:''}<a ${to(p)}><div><h2>${p.n}</h2><p>${p.d}</p></div><span class="cta">${p.cta}${ic('r')}</span></a></div>`).join('')}
+  return`<section class="promo" data-key="promo" aria-label="Предложения">${l.map((p,i)=>`<div class="pr ${i===n?'on':''}" data-key="${p.id}" style="--c:${p.c};--c2:${p.c2}"${i===n?'':' inert'}><div class="pr-bg" style="--im:'/${p.bg}';${prBg(i,n,l.length,p.id)?`background-image:url(${IMG+p.bg});`:''}--pp:${p.pos||'100% 50%'};--pm:${p.pm||p.pos||'100% 50%'};--pb:${p.pb||'100% 50%'}"></div>${p.fg?`<i class="prf">${pic(p.fg)}</i>`:''}<a ${to(p)}><div><h2>${p.n}</h2><p>${p.d}</p></div><span class="cta">${p.cta}${ic('r')}</span></a></div>`).join('')}
   ${l.length>1?`<div class="pr-c"><button class="pr-nav" data-a="pr" data-v="-1" aria-label="Предыдущее">${ic('l')}</button><div class="dots">${l.map((p,i)=>`<button data-a="prto" data-v="${i}" aria-label="${p.n}"${i===n?' aria-current="true"':''}><i><u></u></i></button>`).join('')}</div><button class="pr-nav" data-a="pr" data-v="1" aria-label="Следующее">${ic('r')}</button></div>`:''}</section>`}
 function strip(){const open=CUPS[0],w=CUPS[2],j=Object.entries(S.join).filter(([k,v])=>(v==='joined'||v==='ready')&&joined(k)!=='missed')[0];
   const s=(c,i,t,d,b,to)=>`<section class="card strip ${c}">${ic(i)}<div><b>${t}</b><span>${d}</span></div><a class="b ${c?'go':''}" href="${to}">${b}</a><a class="open" href="${to}" aria-label="${b}"></a></section>`;
@@ -224,12 +225,13 @@ function lightUp(){if(LIT.on||LIT.iv||!$('.live3d'))return;LIT.t0=Date.now();LIT
   if(arena?arena.age>=3.3||!arena.ready&&Date.now()-LIT.t0>7e3||Date.now()-LIT.t0>14e3:LIT.fail||Date.now()-LIT.t0>8e3){clearInterval(LIT.iv);LIT.iv=0;LIT.on=true;U.dir='up';render()}},80)}
 /* файлы ангара идут все сразу, а не по очереди. Свет включаем, как только готов сам ангар, плитки и ящик подключаются следом */
 function load3d(){if(load3d.p)return load3d.p;
-  const VQ='?'+((document.querySelector('script[src*="js/app.js"]')||{src:''}).src.split('?')[1]||'');/* версия сайта, чтобы не смешались старые и новые файлы сцены */
+  const VQ='?'+((document.querySelector('script[src*="js/site.js"],script[src*="js/app.js"]')||{src:''}).src.split('?')[1]||'');/* версия сайта, чтобы не смешались старые и новые файлы сцены */
   const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.async=false;/* качаются вместе, выполняются по порядку */e.src=s+(/assets\.js$/.test(s)?'':VQ);e.onload=ok;e.onerror=no;document.head.append(e)});
   const st=IMG+'stage/',base=Promise.all([add(st+'arena-assets.js'),add(st+'arena.js')]),rest=['plitka.js','uc-sloj.js','box-sim.js','box.js'].map(f=>add(st+f));
   load3d.rest=Promise.allSettled(rest);return load3d.p=base.catch(e=>{load3d.p=null;throw e})}
-/* пока человек на других страницах, ангар загружается заранее */
-addEventListener('load',()=>setTimeout(()=>{const n=navigator.connection||{};if(calm.matches||n.saveData||/2g/.test(n.effectiveType||''))return;const f=()=>load3d().catch(()=>0);window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):f()},1200));
+/* ангар весит больше всего сайта, поэтому заранее грузим его только в магазине или когда человек туда идёт */
+const pre3d=()=>{if(load3d.p||!location.hash.startsWith('#/shop'))return;const n=navigator.connection||{};if(calm.matches||n.saveData||/2g/.test(n.effectiveType||''))return;const f=()=>load3d().catch(()=>0);window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):f()};
+addEventListener('load',()=>setTimeout(pre3d,900));addEventListener('hashchange',()=>setTimeout(pre3d,400));
 /* живая арена: один экземпляр на всё время, между перерисовками не создаётся заново */
 function mountArena(){const slot=$('.live3d');if(!slot){syncTile();arena&&arena.pause&&arena.pause();return}
   if(calm.matches)return;const wide=!matchMedia('(max-width:600px)').matches;

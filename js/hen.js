@@ -208,7 +208,7 @@ if(red>0){save();alpha(red*.71);for(let n=0;n<11;n++){save();turn(n*.571+side*.1
 const rightUp=eyeTarget(.96,1.56)+eyeTarget(4.66,5.13),leftUp=eyeTarget(2.71,3.17),leftDown=eyeTarget(5.38,5.83)+eyeTarget(10.61,10.87),rightDown=eyeTarget(11.02,11.4)+eyeTarget(6.35,6.65);
 const focus=Math.min(1,rightUp+leftUp+leftDown+rightDown)*(1-iris);
 let look=4.25*(rightUp+rightDown-leftUp-leftDown)*(1-iris);
-const lw=(o.lw||0)*(1-iris)*(1-coal),gx=side*(4.26-3.54*iris)*(1-.93*focus)+look+.15*sin(t*4.8),gy=(-side*.82-.45)*(1-focus)+.3*sin(t*2.8)+4.0*(leftDown+rightDown)-4.5*(rightUp+leftUp);turn(-r);move(gx+((o.lx||0)*4.3+side*.5-gx)*lw,gy+((o.ly||0)*4.4-gy)*lw);
+const lw=(o.lw||0)*(1-iris)*(1-coal),gx=side*(4.26-3.54*iris)*(1-.93*focus)+look+.15*sin(t*4.8),gy=(-side*.82-.45)*(1-focus)+.3*sin(t*2.8)+4.0*(leftDown+rightDown)-4.5*(rightUp+leftUp);turn(-r);move(gx+((o.lx||0)*4.3+side*.5-gx)*lw,gy+((o.ly||0)*4.4-gy)*lw);/* окно шлема режет левый глаз выше: зрачок держим в окне */if(o.hat&&!right)move(0,-2.8*lw-1.2*(1-lw));
 let R=1.63+iris*5.15+red*1.12-.29*alert;
 oval(0,0,R,R*1.1,'#0c0907');
 oval(-.48,-.77,.44,.49,'#fff9');if(iris+red>0){save();alpha(min(1,iris+red*.68));oval(0,0,R*.94,R*1.01,grad(0,-R,0,R,'#261412','#6f3d16',mix(0xfcb94f,0x612512,red)));oval(0,-R*.13,R*.64,R*.69,'#1b0e09');oval(-.33*R,-.4*R,.315*R,.315*R,'#fff');oval(.48*R,.28*R,.128*R,.128*R,'#ffe9b7');pop()}pop();
@@ -221,7 +221,16 @@ c.beginPath();c.ellipse(0,0,rx-.6,ry-.64,0,0,pi*2);c.clip();turn(-r);move(-x,-y)
 texture(x-14,y-15,28,30,(1-blink)**4*(.29+.27*toast+.16*iris)*(1-target*.999)*(.15+.85*(2*fraction-1)**6));
 pop();oval(0,0,rx,ry,null,1.98+.57*toast);pop()
 }
-function wing(){
+/* рука с часами: одна форма от плеча до перьев. k=0 опущена вдоль тела, k=1 поднята перед грудью, часы на запястье */
+function ruka(){const k=clamp((o.wr||0)/.95),z=o.wz||0,L=41+15*k,A=(127+58*k)/180*pi+(-.04*sin(t*3.52)-flap*.5*(1-k))+sin(z*52)*.05*min(1,z*2);
+ const px=104+6*k,py=90+13*k;save();move(px,py);turn(A);
+ /* ось руки идёт вправо от плеча, верх руки при подъёме смотрит вверх, поэтому по вертикали зеркало */scale(1,-1);
+ const w=8.6+1.2*k,p=`M-3 ${-w} C${L*.25} ${-w-1.6} ${L*.5} ${-w-.6} ${L*.74} ${-w+1.2} C${L*.86} ${-w+.2} ${L*1.02} ${-w+1} ${L} -3.4 C${L*1.08} -3.6 ${L*1.1} 1.4 ${L*.99} 1.6 C${L*1.04} 3.6 ${L} 6.6 ${L*.9} 6 C${L*.86} 9.6 ${L*.76} ${w} ${L*.68} ${w-.8} C${L*.46} ${w+1.8} ${L*.22} ${w+1.4} -3 ${w}`;
+ /* к плечу цвет и тень руки сходят на нет, поэтому она растёт из тела, а не приклеена */const q=new Path2D(p+'Z'),al=(y0,y1,a,b)=>{const g=c.createLinearGradient(L*.02,y0,L*.42,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};save();move(1.2,2.6);c.fillStyle=al(0,0,'rgba(108,32,8,0)','rgba(108,32,8,.3)');c.fill(q);pop();c.fillStyle=al(0,0,'rgba(255,152,2,0)','rgb(255,152,2)');c.fill(q);
+ save();c.clip(q);shape(`M${L*.80} -14 Q${L*.72} 0 ${L*.80} 14 L${L*1.2} 14 V-14Z`,grad(L*.76,0,L*1.05,0,'#8e5c33','#5b3a26'));shape(`M${L*.80} 14 Q${L*.76} 6 ${L*.79} 3 L${L*.9} 5Z`,'#c98d4f88');shape(`M${L*.2} ${w+3} V${w-3.4} Q${L*.5} ${w-4.6} ${L*.8} ${w-3.6} V${w+3}Z`,al(0,0,'rgba(196,84,12,0)','rgba(196,84,12,.55)'));edge(`M${L*.26} ${-w+1.6} Q${L*.33} ${-w+1.1} ${L*.4} ${-w+1.3}`,1.5,'#fff0b0b8');pop();
+ /* у плеча контура нет: рука растёт из тела */edge(p,2.3,black);edge(`M${L*.99} -3.4 L${L*.86} -2.2 M${L*.98} 1.7 L${L*.86} 2`,1.5,black);
+ chasy(c,o.wm,L*.55,-A,z,o.we,w);pop()}
+function wing(){if(o.wm!=null)return ruka();
 const wr=o.wr||0,wk=1-min(1,abs(wr));save();move(102,91);turn(wr+(-flap*1.33-.046*sin(t*3.52)-.13*drag)*(.25+.75*wk));scale(1-.095*flap,1+.043*flap);c.transform(1,.15*drag,-.14*drag,1,0,0);move(-102,-91);
 const p='M92.6 86.6 C91.4 98 82 104 77.3 110.6 Q73.6 117.1 82.4 114.9 Q74.8 122.8 86.4 121.3 Q84 127.5 96.6 120 C105 114 111.2 104 110.4 94.6';
 save();move(0,2.3);shape('M76 111 Q79 136 101 118 Q111 106 111 97 Q99 117 81 110Z','#6c20084d');pop();
@@ -230,7 +239,7 @@ shape('M74 112 L84 110 L85 116 L89 115 L88 119 L95 117 L89 126 L73 124Z',grad(76
 shape('M94 87 Q96 96 79 113 L76 114 L84 99Z','#fff7ccbf');
 if(toast){save();alpha(toast);shape('M92 101 L101 95 L98 106 L90 111 L94 105 L88 106Z M105 96 L109 103 L102 113 L99 108Z',mix(0xab4810,0x150f0e,scorch));pop()}
 if(coal){save();alpha(coal);shape('M69 87 H117 V126 H66Z',grad(78,93,98,118,'#40352d','#362a26','#160f10'));edge('M78 109 L86 108 L91 99 L98 98 L102 91',1);edge('M85 106 L90 101 M98 110 L101 107',1,'#ef713f');pop()}texture(72,85,41,41,.70+.13*toast);pop();
-shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);if(o.wm!=null)chasy(c,o.wm,wr,o.wz||0,o.we);pop()
+shape('M92.7 85.4 C91.3 96.4 82 103 77.1 109.7 Q72.5 116.9 79 116.6 Q75.5 123 83.8 123 Q85 128.7 97.4 121 C107 113.8 112.6 102 110.4 94.4 C109.4 108.4 96.7 121.7 86.6 122.8 Q87.1 121 91.8 118.1 C84.9 121.3 74.4 123.6 84.4 113.9 Q72.1 116.8 80.9 108 C88.3 100.5 93.8 93.3 92.7 85.4Z',black);pop()
 }
 /* пиксельные очки опускаются сверху и садятся на глаза */
 function specs(){const g=clamp(o.gl),q=1-(1-g)*(1-g);save();alpha(g*4);move(70.4,55.6-46*(1-q));turn(-.08);if(o.hat)scale(.94);ochki(c);pop()}
@@ -303,8 +312,8 @@ pop()}
 
 const SRC=['assets/sceny/hen-detali.webp','assets/sceny/pepel.webp'];let IM=null;
 const load=()=>IM||(IM=Promise.all(SRC.map((s,n)=>{const i=new Image;i.src=s;const p=i.decode().then(()=>i);return n?p.catch(()=>null):p})).then(a=>{return a}).catch(e=>{IM=null;throw e}));
-/* наручные часы: ремешок поперёк крыла, циферблат всегда стоит ровно. m: минуты после 20:00 */
-function chasy(c,m,a,z,e=60){c.save();c.translate(90.5,107);c.save();c.rotate(-.88);c.beginPath();c.roundRect(-4.2,-14,8.4,28,2.2);c.fillStyle='#2b2f27';c.fill();c.lineWidth=1.5;c.strokeStyle='#120a08';c.stroke();c.restore();c.rotate(-a+Math.sin(z*60)*.13*Math.min(1,z*3));
+/* наручные часы: ремешок обхватывает руку поперёк, циферблат всегда стоит ровно. m: минуты после 20:00, x: место на руке, a: обратный поворот */
+function chasy(c,m,x,a,z,e=60,w=9){c.save();c.translate(x,0);c.beginPath();c.moveTo(-4,-w-.9);c.quadraticCurveTo(0,-w-2.6,4,-w-.9);c.quadraticCurveTo(5.6,0,4,w+.9);c.quadraticCurveTo(0,w+2.6,-4,w+.9);c.quadraticCurveTo(-2.4,0,-4,-w-.9);c.fillStyle='#2b2f27';c.fill();c.lineWidth=1.5;c.strokeStyle='#120a08';c.stroke();c.scale(1,-1);c.rotate(a+Math.sin(z*60)*.13*Math.min(1,z*3));c.scale(.84,.84);
  c.beginPath();c.arc(0,0,11,0,7);c.fillStyle='#4a4f45';c.fill();c.lineWidth=1.7;c.strokeStyle='#120a08';c.stroke();c.beginPath();c.arc(0,0,8.7,0,7);c.fillStyle='#f6ecd2';c.fill();c.lineWidth=.8;c.stroke();
  /* красный кусочек: последние минуты перед концом битвы */{const E=e*Math.PI/30-Math.PI/2;c.fillStyle='#e2452f';c.beginPath();c.moveTo(0,0);c.arc(0,0,8.2,E-Math.PI/15,E);c.fill()}c.lineCap='round';c.strokeStyle='#120a08';for(let i=0;i<12;i++){const q=i*Math.PI/6;c.lineWidth=i%3?.6:1.2;c.beginPath();c.moveTo(Math.sin(q)*7.6,-Math.cos(q)*7.6);c.lineTo(Math.sin(q)*(i%3?6.7:6),-Math.cos(q)*(i%3?6.7:6));c.stroke()}
  const h=(q,l,w)=>{c.lineWidth=w;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(q)*l,-Math.cos(q)*l);c.stroke()};h((8+m/60)*Math.PI/6,4.1,1.7);h(m*Math.PI/30,6.4,1.2);c.beginPath();c.arc(0,0,.95,0,7);c.fillStyle='#d13a26';c.fill();c.restore()}
